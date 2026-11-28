@@ -384,7 +384,7 @@ legend{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercas
 .off-vibe:hover,.off-vibe:focus-visible,.off-vibe[aria-pressed="true"]{opacity:1}
 .chip.vibe{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .vibe-key{font-size:11px}
-.drawer.start-panel{width:min(920px,96vw)}
+.drawer.start-panel{width:min(1100px,96vw)}
 .start-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .start-sw{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px}
 .start-sw .swatch{width:14px;height:14px}
@@ -427,3 +427,17 @@ nav.tabs.subtabs button{font-size:14px;padding:6px 12px 7px;margin-bottom:-1px}
 .apply-fig .face-lg{height:auto}
 .lz-head .pill.own{flex:none;margin-left:auto}
 .liner-opts{justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* Start a look: the picked mode large on the left, with its variations (looks.js lookStart) */
+.start-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.start-layout > *{min-width:0}
+.start-pick{position:sticky;top:0}
+.start-big .face-lg{width:100%;max-width:min(440px,max(240px,calc((100vh - 400px) * 1.03)));height:auto;display:block;margin:0}
+.start-vars{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.start-var{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:3px;background:var(--raised)}
+.start-var .look-ph svg{width:100%;height:auto;display:block}
+.start-var .start-sw{display:flex;flex-wrap:wrap;gap:2px;padding:3px 2px 1px}
+.start-var .start-sw .swatch{width:8px;height:8px}
+.start-var[aria-pressed="true"]{border-color:var(--accent)}
+.start-var:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.start-grid .card[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:760px){.start-layout{grid-template-columns:1fr}.start-pick{position:static}.start-big .face-lg{max-width:300px;margin:0 auto}}
