@@ -110,10 +110,10 @@ function lookFace(l, big) {
   const hair = `fill="${esc(hh)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"`;
   return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
     <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    <g transform="translate(120 0) scale(.82 1) translate(-120 0)">
+    <g transform="translate(120 0) scale(.87 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
     <path d="M100 240 L98 272 M140 240 L142 272" ${ink} stroke-width="1.6" opacity=".55"/>
-    <path d="M120 34 C168 34 196 70 197 122 C197 160 186 196 164 224 C150 246 136 260 120 260 C104 260 90 246 76 224 C54 196 43 160 43 122 C44 70 72 34 120 34Z" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
+    <path d="M120 34 C168 34 196 70 197 122 C197 160 187 194 166 222 C152 243 137 256 120 256 C103 256 88 243 74 222 C54 196 43 160 43 122 C44 70 72 34 120 34Z" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
     <path d="M44 100 C44 56 76 26 124 26 C170 26 200 58 197 102 C188 80 172 66 152 60 C132 74 100 84 72 82 C60 84 50 90 44 100Z" ${hair}/>
     <path d="M152 60 C140 50 118 40 96 40" fill="none" stroke="var(--surface)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
     ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 10, .45)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 10, .45)}/>`)}
