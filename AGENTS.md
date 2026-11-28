@@ -92,6 +92,10 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   `shadeUses()` and Suggest only take shades whose colour suits a zone (`zoneMiss()` ≤ 6). `gapRows()` (Shades view, placed by `shadeTiles()` under the first shelf whose type fits each zone; `cos.gapsOff` hides them) and the look picker use
   `zoneMissing()`: season targets no `zoneHave()` colour comes near (only ✓ shades, each `parts` colour of a multicolour one). Multicolour shades keep `parts` and `multi`; `hex` stays the main colour,
   so anything else that matches colours (looks, the Colour tab) reads `hex`, and anything that draws one uses `shadeBg()`.
+- **Vibes**: `data/vibes.json` (`look.vibe`). `vibeScore()` is relative to `vibeRange()` (the zone's season targets and
+  your suited shades), so a vibe never adds colours outside the season. Suggest with a vibe takes only shades scoring
+  ≥ `VIBE_FIT` (not for `ownFirst` zones), else a season colour. `zoneFit()` badges are information only; never block
+  a choice on them. `lookStart()` is the New look screen (`lookStarts` holds its drafts).
 - The design and roadmap are in the README (*Next steps*).
 
 Checked against General as of 2026-11-28.

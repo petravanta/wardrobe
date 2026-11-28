@@ -287,7 +287,15 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   *Suggest* fills the empty parts (your shades in the palette first, a season colour only where you have none) and
   *Mix it up* picks again for every part. Each zone in `data/face-zones.json` says which make-up types fit it and
   which part of the palette to suggest (colours or neutrals, with lightness, chroma and hue ranges), and `ownFirst` makes Suggest take your best-suited shade even outside the palette. Looks keep a
-  season, a name, notes and tags.
+  season, a vibe, a name, notes and tags.
+- **Vibes** (`data/vibes.json`): natural, classic, dramatic, bold pop, soft romantic, warm glow and glam. A vibe sits on
+  top of the season: for each part of the face it prefers the lightest, middle or deepest (and softest or brightest) of
+  the colours on offer, so each season reads it its own way (dramatic on a Light season is depth within its light
+  palette), plus hue ranges and, for your own shades, finishes. *New look* opens with a starting point for each vibe
+  (and the season's best), drawn as a mini face with its swatches, built from your shades that fit the vibe and a season
+  colour to look for where none does; or start blank. In the editor, the vibe chips rank your shades (ringed: fits the
+  vibe) and narrow the season colours to look for. Each part shows whether its colour is in the season's palette and
+  fits the vibe, for information only: nothing stops you choosing anything.
 
 ## Next steps
 
@@ -380,6 +388,7 @@ What the app knows is data, in `data/`. Each file has a JSON Schema in `data/sch
 | Colour questions | `data/colour-quiz.json` | `data/schema/colour-quiz.schema.json` | The *Colour* tab's questions and answers, how each answer scores, and which ones a photo sample can suggest |
 | Make-up types | `data/cosmetic-types.json` | `data/schema/cosmetic-types.schema.json` | Two-level list of make-up types on the *Make-up* tab (Lips › Lip liner); `multi` marks palettes, which open the shade picker on their first photo |
 | Face zones | `data/face-zones.json` | `data/schema/face-zones.schema.json` | The parts of a make-up look, the make-up types that fit each, and which season colours to suggest for it |
+| Vibes | `data/vibes.json` | `data/schema/vibes.schema.json` | Moods for a look: which colours each prefers for each part of the face, relative to the season |
 | Finishes | `data/finishes.json` | `data/schema/finishes.schema.json` | Finishes a make-up shade can have (matte, satin, shimmer…) |
 
 Check the data locally with `node scripts/check-data.js`.

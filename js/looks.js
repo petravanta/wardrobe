@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Looks ---------- */
 // A look is a face palette: one colour per zone of data/face-zones.json (lips, cheeks, eyelid…), saved in doc.looks
-// {id, u, name, season, zones: {<zone id>: {cos, shade, hex} | {hex, name, find: true}}, notes, words}. A zone holds a
+// {id, u, name, season, vibe, zones: {<zone id>: {cos, shade, hex} | {hex, name, find: true}}, notes, words}. A zone holds a
 // shade of your make-up (its hex is kept too, so the look still shows if the product goes), or a colour from the
 // season's palette to look for. Suggestions rank your shades by how close they are to the season's palette (the same
 // rule as the closet on the Colour tab: within CS_MATCH of a palette colour and nearer it than any colour to avoid).
@@ -30,6 +30,45 @@ function zoneShades(z, s) {
     const l = labOf(x.hex), g = good.length ? Math.min(...good.map(t => dE(l, t))) : 0, b = Math.min(Infinity, ...bad.map(t => dE(l, t)));
     return { c, x, d: g, fits: !!s && g <= CS_MATCH && g < b, suits: zoneMiss(z, x.hex) <= 6 };
   })).sort((a, b) => (b.fits - a.fits) || a.d - b.d);
+}
+/* Vibes (data/vibes.json): a mood on top of the season. A vibe prefers the lightest, middle or deepest (and softest or
+   brightest) of the colours on offer for a part of the face, so each season reads it its own way: dramatic on a Light
+   season is depth within its light palette, not black. Hue ranges and finishes count too. */
+const vibeOf = l => l && l.vibe ? K.byId.vibes.get(l.vibe) || null : null;
+const vibeRule = (vb, z) => !vb ? null : vb.zones && vb.zones[z.id] ? { finishes: vb.finishes, ...vb.zones[z.id] } : vb;
+// The spread of lightness and chroma among the colours on offer for a zone: the season's and your shades that suit it
+function vibeRange(z, s) {
+  const ls = [...zoneTargets(z, s).map(c => c.hex), ...zoneShades(z, s).filter(m => m.suits).map(m => m.x.hex)].map(lchOf);
+  if (!ls.length) return null;
+  const L = ls.map(x => x.L), C = ls.map(x => x.C);
+  return { L: [Math.min(...L), Math.max(...L)], C: [Math.min(...C), Math.max(...C)] };
+}
+const vibeLevel = (v, [a, b], want, lo, hi) => { const t = b - a < 1 ? .5 : (v - a) / (b - a); return want === hi ? t : want === lo ? 1 - t : 1 - Math.abs(t - .5) * 2; };
+const hueGap = (h, rg) => inHue(h, rg) ? 0 : Math.min(...rg.map(x => { const d = Math.abs(h - x) % 360; return Math.min(d, 360 - d); }));
+// 0 to 1: how well a colour (and a shade's finish; undefined for a season colour) fits a vibe for a zone
+function vibeScore(vb, z, hex, rg, finish) {
+  const ru = vibeRule(vb, z); if (!ru) return 1;
+  const { L, C, h } = lchOf(hex), parts = [];
+  if (ru.lightness && rg) parts.push(vibeLevel(L, rg.L, ru.lightness, 'deep', 'light'));
+  if (ru.chroma && rg) parts.push(vibeLevel(C, rg.C, ru.chroma, 'low', 'high'));
+  if (ru.hue) parts.push(C < 8 ? .5 : Math.max(0, 1 - hueGap(h, ru.hue) / 90));
+  if (ru.finishes && ru.finishes.length && finish !== undefined) parts.push(ru.finishes.includes(finish) ? 1 : 0);
+  return parts.length ? parts.reduce((a, b) => a + b) / parts.length : 1;
+}
+const VIBE_FIT = .6; // a score this high counts as fitting the vibe
+// in: in the season's palette (the ✓ rule); avoid: nearer a colour the season avoids; out: neither
+function seasonFit(s, hex) {
+  const l = labOf(hex), g = Math.min(...[...s.colours, ...s.neutrals].map(c => dE(l, labOf(c.hex)))), b = Math.min(Infinity, ...s.avoid.map(c => dE(l, labOf(c.hex))));
+  return g <= CS_MATCH && g < b ? 'in' : b < g && b <= CS_MATCH ? 'avoid' : 'out';
+}
+const zoneFinish = v => { if (!v || v.find) return undefined; const c = cosById(v.cos), x = c && (c.shades || []).find(y => y.id === v.shade); return (x && x.finish) || ''; };
+// Information only: does this part's colour sit in the season, and fit the vibe? Never stops anything.
+function zoneFit(z, s, vb, v) {
+  const h = zoneHex(v); if (!h) return '';
+  const sf = s ? seasonFit(s, h) : null, sc = vb ? vibeScore(vb, z, h, vibeRange(z, s), zoneFinish(v)) : null;
+  const sp = !sf ? '' : `<span class="pill${sf === 'in' ? ' ok' : sf === 'avoid' ? ' warn' : ''}" title="${esc(s.name)}: ${sf === 'in' ? 'in its palette' : sf === 'avoid' ? 'nearer a colour it avoids' : 'not in its palette'}">${sf === 'in' ? '✓ ' + esc(s.name) : sf === 'avoid' ? esc(s.name) + ' avoids' : 'Outside ' + esc(s.name)}</span>`;
+  const vp = sc === null ? '' : `<span class="pill${sc >= VIBE_FIT ? ' ok' : ''}" title="How well it fits ${esc(vb.name)}">${sc >= VIBE_FIT ? '✓ ' + esc(vb.name) : 'Less ' + esc(vb.name.toLowerCase())}</span>`;
+  return `<span class="lz-fit">${sp}${vp}</span>`;
 }
 const zoneHex = v => v && okHex(v.hex) ? v.hex : null;
 function zoneText(v) {
@@ -77,7 +116,7 @@ function renderLooks() {
     ${s ? '' : '<button type="button" class="btn sm" data-tab="colour">Find my season</button>'}</div>
   ${doc.looks.length ? `<ul class="grid look-grid">${[...doc.looks].sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(l => {
       const find = Object.values(l.zones || {}).filter(v => v && v.find).length, ls = K.byId.colourSeasons.get(l.season);
-      return `<li><button type="button" class="card" data-look="${esc(l.id)}"><span class="ph look-ph">${lookFace(l)}</span><span class="cap"><b>${esc(l.name || 'Look')}</b><span>${esc([ls && ls.name, find ? `${find} to look for` : ''].filter(Boolean).join(' · '))}</span></span></button></li>`;
+      return `<li><button type="button" class="card" data-look="${esc(l.id)}"><span class="ph look-ph">${lookFace(l)}</span><span class="cap"><b>${esc(l.name || 'Look')}</b><span>${esc([ls && ls.name, vibeOf(l) && vibeOf(l).name, find ? `${find} to look for` : ''].filter(Boolean).join(' · '))}</span></span></button></li>`;
     }).join('')}</ul>`
     : '<div class="empty">No looks yet. A look is a face palette, a colour each for lips, cheeks, eyes and nails, picked from your make-up or suggested from your colour season. Tap <i>New look</i>, then <i>Suggest</i>.</div>'}`;
 }
@@ -90,16 +129,18 @@ function lookRead() {
 function lookForm(l, zone) {
   if (!lookEd || lookEd.look.id !== l.id) lookEd = { look: l, zone: zone || null }; else { lookEd.look = l; if (zone !== undefined) lookEd.zone = zone; }
   const keep = $('#layer .op-side') ? $('#layer .op-side').scrollTop : 0, same = !!$(`#layer [data-look-ed="${CSS.escape(l.id)}"]`);
-  const s = K.byId.colourSeasons.get(l.season), saved = !!lookById(l.id), zid = lookEd.zone;
+  const s = K.byId.colourSeasons.get(l.season), vb = vibeOf(l), saved = !!lookById(l.id), zid = lookEd.zone;
   const zoneRow = z => {
     const v = (l.zones || {})[z.id], h = zoneHex(v), open = zid === z.id;
-    return `<div class="lz${open ? ' open' : ''}"><button type="button" class="lz-head" data-look-zone="${z.id}" aria-expanded="${open}"><i class="lz-sw" style="${h ? `background:${esc(h)}` : ''}"></i><b>${esc(z.name)}</b><span class="small muted">${esc(zoneText(v))}</span></button>${open ? zonePicker(z, s, v) : ''}</div>`;
+    return `<div class="lz${open ? ' open' : ''}"><button type="button" class="lz-head" data-look-zone="${z.id}" aria-expanded="${open}"><i class="lz-sw" style="${h ? `background:${esc(h)}` : ''}"></i><b>${esc(z.name)}</b><span class="small muted">${esc(zoneText(v))}</span>${zoneFit(z, s, vb, v)}</button>${open ? zonePicker(z, s, v, vb) : ''}</div>`;
   };
   openDrawer(`<div class="op-fig" data-look-ed="${esc(l.id)}">${lookFace(l, true)}<p class="small muted fig-hint">Tap a part of the face to choose its colour.</p></div>
   <div class="op-side">
     <label class="sr-only" for="lkName">Look name</label><input type="text" id="lkName" class="title-edit" value="${esc(l.name || '')}" placeholder="Name this look" autocomplete="off" enterkeyhint="done">
     <div class="row"><label class="small muted" for="lkSeason">Season</label><select id="lkSeason"><option value="">None</option>${Object.entries(CS_FAMILY).map(([f, name]) => `<optgroup label="${name}">${K.colourSeasons.filter(x => x.family === f).map(x => `<option value="${esc(x.id)}"${l.season === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       <span class="grow"></span><button type="button" class="btn sm" data-look-act="suggest" title="Fill the empty parts">Suggest</button><button type="button" class="btn sm" data-look-act="mix" title="Pick again for every part">Mix it up</button></div>
+    <div class="chips lk-vibes" role="group" aria-label="Vibe"><span class="small muted">Vibe</span>${[{ id: '', name: 'Any' }, ...K.vibes].map(x => `<button type="button" class="chip" data-look-vibe="${esc(x.id)}" aria-pressed="${(l.vibe || '') === x.id}"${x.blurb ? ` title="${esc(x.blurb)}"` : ''}>${esc(x.name)}</button>`).join('')}</div>
+    ${vb ? `<p class="small muted" style="margin:0">${esc(vb.blurb)} Suggestions and colours to look for lean this way; tap <i>Mix it up</i> to apply it to every part.</p>` : ''}
     ${s ? '' : '<p class="small muted" style="margin:0">With a season, suggestions come from its palette and your shades in it are marked ✓.</p>'}
     <div class="stack lz-list">${K.faceZones.map(zoneRow).join('')}</div>
     <form class="form" id="lookForm">
@@ -111,15 +152,21 @@ function lookForm(l, zone) {
   if (same && $('#layer .op-side')) $('#layer .op-side').scrollTop = keep;
   $('#layer .x').focus();
 }
-function zonePicker(z, s, v) {
-  const mine = zoneShades(z, s), all = s ? zoneTargets(z, s) : [], left = s ? zoneMissing(z, s) : [];
+function zonePicker(z, s, v, vb) {
+  const rg = vb ? vibeRange(z, s) : null, sc = (hex, fin) => vb ? vibeScore(vb, z, hex, rg, fin) : 1;
+  const mine = zoneShades(z, s).map(m => ({ ...m, sc: sc(m.x.hex, m.x.finish || '') }));
+  if (vb) mine.sort((a, b) => (b.fits - a.fits) || b.sc - a.sc);
+  let all = s ? zoneTargets(z, s) : [];
+  // with a vibe, the season's colours that fit it (always the best three)
+  if (vb) all = all.map(t => ({ t, sc: sc(t.hex) })).sort((a, b) => b.sc - a.sc).filter((x, i) => i < 3 || x.sc >= VIBE_FIT || (v && v.find && v.hex === x.t.hex)).map(x => x.t);
+  const left = s ? zoneMissing(z, s) : [];
   const targets = all.filter(t => left.some(m => m.hex === t.hex) || (v && v.find && v.hex === t.hex)); // the chosen one stays even if you have it now
   const cur = x => v && !v.find && v.shade === x.id;
   return `<div class="lz-pick stack">
-    ${mine.length ? `<div><p class="small muted lz-sub">From your make-up</p><ul class="lz-shades">${mine.map(({ c, x, fits }) => `<li><button type="button" class="shade-chip${cur(x) ? ' on' : ''}" data-look-shade="${esc(c.id)}|${esc(x.id)}" aria-pressed="${cur(x)}" title="${esc([x.name, c.brand, c.name].filter(Boolean).join(' · '))}"><i style="background:${esc(shadeBg(x))};color:${inkOn(x.hex)}">${fits ? '✓' : ''}</i><span>${esc(x.name || c.name || cosTypeName(c))}</span><span class="muted">${esc(c.brand || '')}</span></button></li>`).join('')}</ul>${s && !mine.some(m => m.fits) ? '<p class="small muted" style="margin:4px 0 0">None of these is in your season’s palette; a season colour below is something to look for.</p>' : ''}</div>`
+    ${mine.length ? `<div><p class="small muted lz-sub">From your make-up${vb ? ` <span class="vibe-key">(ringed: fits ${esc(vb.name.toLowerCase())})</span>` : ''}</p><ul class="lz-shades">${mine.map(({ c, x, fits, sc: vs }) => `<li><button type="button" class="shade-chip${cur(x) ? ' on' : ''}${vb && vs >= VIBE_FIT ? ' vibe' : ''}" data-look-shade="${esc(c.id)}|${esc(x.id)}" aria-pressed="${cur(x)}" title="${esc([x.name, c.brand, c.name].filter(Boolean).join(' · '))}"><i style="background:${esc(shadeBg(x))};color:${inkOn(x.hex)}">${fits ? '✓' : ''}</i><span>${esc(x.name || c.name || cosTypeName(c))}</span><span class="muted">${esc(c.brand || '')}</span></button></li>`).join('')}</ul>${s && !mine.some(m => m.fits) ? '<p class="small muted" style="margin:4px 0 0">None of these is in your season’s palette; a season colour below is something to look for.</p>' : ''}</div>`
       : `<p class="small muted" style="margin:0">No ${esc(z.name.toLowerCase())} make-up with a colour yet.</p>`}
     ${s && all.length && !targets.length ? `<p class="small muted" style="margin:0">Your ✓ shades already cover every ${esc(s.name)} colour for this.</p>` : ''}
-    ${targets.length ? `<div><p class="small muted lz-sub">${esc(s.name)} colours to look for</p><div class="chips">${targets.map(c => `<button type="button" class="chip" data-look-find="${esc(c.hex)}|${esc(c.name)}" aria-pressed="${!!(v && v.find && v.hex === c.hex)}"><i class="swatch" style="background:${esc(c.hex)}"></i>${esc(c.name)}</button>`).join('')}</div></div>` : ''}
+    ${targets.length ? `<div><p class="small muted lz-sub">${esc(s.name)} colours to look for${vb ? ` · ${esc(vb.name.toLowerCase())}` : ''}</p><div class="chips">${targets.map(c => `<button type="button" class="chip" data-look-find="${esc(c.hex)}|${esc(c.name)}" aria-pressed="${!!(v && v.find && v.hex === c.hex)}"><i class="swatch" style="background:${esc(c.hex)}"></i>${esc(c.name)}</button>`).join('')}</div></div>` : ''}
     ${v ? '<div><button type="button" class="btn ghost sm" data-look-clear>Clear this part</button></div>' : ''}
   </div>`;
 }
@@ -127,24 +174,42 @@ function zonePicker(z, s, v) {
 // in the palette come first; a season colour to look for only where you have none. No shade is used twice.
 function lookSuggest(l, all) {
   const s = K.byId.colourSeasons.get(l.season), zones = { ...(all ? {} : l.zones || {}) }, used = new Set(Object.values(zones).map(v => v && v.shade).filter(Boolean));
-  const pick = a => all ? a[Math.floor(Math.random() * Math.min(3, a.length))] : a[0];
+  const pick = a => all ? a[Math.floor(Math.random() * Math.min(3, a.length))] : a[0], vb = vibeOf(l);
   for (const z of K.faceZones) {
     if (zones[z.id]) continue;
+    const rg = vb ? vibeRange(z, s) : null, sc = (hex, fin) => vb ? vibeScore(vb, z, hex, rg, fin) : 1;
     // only shades that suit the part (a blue eyeshadow is no highlighter), even when they are in the palette
     // Parts marked ownFirst (contour, bronzer, highlight) take the pan of yours that suits them best, in the palette or not
-    const mine = zoneShades(z, s).filter(m => !used.has(m.x.id) && m.suits), fit = mine.filter(m => m.fits);
-    if (z.ownFirst) mine.sort((a, b) => zoneMiss(z, a.x.hex) - zoneMiss(z, b.x.hex) || (b.fits - a.fits) || a.d - b.d);
+    const mine = zoneShades(z, s).filter(m => !used.has(m.x.id) && m.suits);
+    // With a vibe, only your shades that fit it (a season colour to look for where none does), best first; the palette counts as a lift
+    if (vb) { mine.forEach(m => { m.sc = sc(m.x.hex, m.x.finish || ''); }); mine.sort((a, b) => (b.sc + (b.fits ? .3 : 0)) - (a.sc + (a.fits ? .3 : 0))); if (!z.ownFirst) mine.splice(0, mine.length, ...mine.filter(m => m.sc >= VIBE_FIT)); }
+    const fit = mine.filter(m => m.fits);
+    if (z.ownFirst) mine.sort((a, b) => zoneMiss(z, a.x.hex) - zoneMiss(z, b.x.hex) || (b.fits - a.fits) || (vb ? b.sc - a.sc : a.d - b.d));
     if (fit.length || ((!s || z.ownFirst) && mine.length)) { const m = pick(z.ownFirst ? mine : fit.length ? fit : mine); zones[z.id] = { cos: m.c.id, shade: m.x.id, hex: m.x.hex }; used.add(m.x.id); continue; }
-    const t = zoneTargets(z, s); if (t.length) { const c = pick(t); zones[z.id] = { hex: c.hex, name: c.name, find: true }; }
+    const t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex)); if (t.length) { const c = pick(t); zones[z.id] = { hex: c.hex, name: c.name, find: true }; }
   }
   return { ...l, zones };
+}
+let lookStarts = [];
+function lookStart() {
+  const season = doc.settings.colourSeason || '', s = K.byId.colourSeasons.get(season);
+  lookStarts = [null, ...K.vibes].map(vb => ({ vb, look: lookSuggest({ id: '', season, vibe: vb ? vb.id : undefined, zones: {} }) }));
+  const card = (i, look, name, blurb, cls = '') => `<li><button type="button" class="card${cls}" data-look-start="${i}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap"><span class="start-sw">${K.faceZones.map(z => zoneHex(look.zones[z.id])).filter(Boolean).map(h => `<i class="swatch" style="background:${esc(h)}"></i>`).join('')}</span><b>${esc(name)}</b><span>${esc(blurb)}</span></span></button></li>`;
+  openDrawer(`<h2>Start a look</h2>
+  <p class="small muted">${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'} Pick one to start from; you can change every part after.</p>
+  <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card(i, look, vb ? vb.name : 'Season best', vb ? vb.blurb : 'The closest matches, with no particular mood.')).join('')}${card('blank', { zones: {} }, 'Blank', 'Start empty and choose every part yourself.', ' start-blank')}</ul>`, 'start-panel');
 }
 const setZone = (id, v) => { const l = lookRead(); const zones = { ...(l.zones || {}) }; if (v) zones[id] = v; else delete zones[id]; lookForm({ ...l, zones }); };
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-zone]'); if (!t) return;
   const d = t.dataset;
   if (d.look && !t.closest('#layer')) { lookEd = null; return lookForm(structuredClone(lookById(d.look))); }
-  if (d.lookAct === 'new') { lookEd = null; return lookForm({ id: uid(), name: '', season: doc.settings.colourSeason || '', zones: {} }, 'lips'); }
+  if (d.lookAct === 'new') { lookEd = null; return lookStart(); }
+  if (d.lookStart !== undefined && t.closest('#layer')) {
+    lookEd = null; const st = lookStarts[+d.lookStart];
+    if (!st) return lookForm({ id: uid(), name: '', season: doc.settings.colourSeason || '', zones: {} }, 'lips');
+    return lookForm({ ...st.look, id: uid(), name: st.vb ? st.vb.name : '' });
+  }
   if (!lookEd || !t.closest('#layer')) return;
   if (d.zone || d.lookZone) { const id = d.zone || d.lookZone; return lookForm(lookRead(), lookEd.zone === id && d.lookZone ? null : id); }
   if (d.lookAct === 'suggest' || d.lookAct === 'mix') {
@@ -155,6 +220,7 @@ document.addEventListener('click', e => {
   if (d.lookShade) { const [cid, sid] = d.lookShade.split('|'), c = cosById(cid), x = c && (c.shades || []).find(s => s.id === sid); return x && setZone(lookEd.zone, { cos: cid, shade: sid, hex: x.hex }); }
   if (d.lookFind) { const i = d.lookFind.indexOf('|'); return setZone(lookEd.zone, { hex: d.lookFind.slice(0, i), name: d.lookFind.slice(i + 1), find: true }); }
   if (d.lookClear !== undefined) return setZone(lookEd.zone, null);
+  if (d.lookVibe !== undefined) return lookForm({ ...lookRead(), vibe: d.lookVibe || undefined });
   if (d.lookDel) { if (!confirm('Delete this look? Your make-up stays.')) return; remove('looks', d.lookDel); lookEd = null; closeDrawer(); render(); return toast('Look deleted'); }
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.zone && lookEd) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } if (e.key === 'Enter' && e.target.id === 'lkName') { e.preventDefault(); e.target.blur(); } });

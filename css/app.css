@@ -372,3 +372,15 @@ legend{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercas
 .gaps{margin-bottom:14px}
 .gap-row{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line);border-radius:var(--r)}
 .gap-chip{display:inline-flex;align-items:center;gap:5px;cursor:default}
+/* Vibes: fit badges on a look's parts, the vibe chips, and the starting points */
+.lz-head .lz-fit{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%;padding-left:36px}
+.lz-head .lz-fit .pill{flex:none}
+.lk-vibes{align-items:center}
+.shade-chip.vibe i{box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px var(--ink)}
+.vibe-key{font-size:11px}
+.drawer.start-panel{width:min(920px,96vw)}
+.start-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.start-sw{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px}
+.start-sw .swatch{width:14px;height:14px}
+.start-blank .look-ph{opacity:.6}
+@media (max-width:640px){.drawer.start-panel{width:100%}.start-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.start-grid .cap span:last-child{display:none}}

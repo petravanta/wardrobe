@@ -1,9 +1,9 @@
 [
-  {"id": "natural", "name": "Natural", "blurb": "Your own colouring, a touch brighter: soft, close to your skin.", "lightness": "mid", "chroma": "low"},
+  {"id": "natural", "name": "Natural", "blurb": "Your own colouring, a touch brighter: soft, close to your skin.", "lightness": "mid", "chroma": "low", "zones": {"lips": {"lightness": "mid", "chroma": "mid"}, "cheeks": {"lightness": "mid", "chroma": "mid"}, "liner": {"lightness": "mid", "chroma": "low"}}},
   {"id": "classic", "name": "Classic", "blurb": "Polished and timeless: neutral eyes, a defined line and a clear lip.", "zones": {"lips": {"chroma": "mid"}, "lid": {"chroma": "low"}, "crease": {"chroma": "low", "lightness": "mid"}, "liner": {"lightness": "deep"}}},
-  {"id": "dramatic", "name": "Dramatic", "blurb": "High contrast: the deepest colours your season has, on eyes and lips.", "lightness": "deep", "zones": {"highlight": {"lightness": "light"}, "cheeks": {"chroma": "low", "lightness": "mid"}}},
+  {"id": "dramatic", "name": "Dramatic", "blurb": "High contrast: the deepest colours your season has, on eyes and lips.", "lightness": "deep", "zones": {"highlight": {"lightness": "light"}, "cheeks": {"chroma": "mid"}, "lips": {"lightness": "deep", "chroma": "high"}}},
   {"id": "bold", "name": "Bold pop", "blurb": "Your season’s brightest, clearest colours, worn proudly.", "chroma": "high", "zones": {"contour": {}, "highlight": {}}},
-  {"id": "romantic", "name": "Soft romantic", "blurb": "Light, rosy and blended, with nothing hard-edged.", "lightness": "light", "chroma": "low", "hue": [330, 30], "zones": {"liner": {"lightness": "mid", "chroma": "low"}}},
-  {"id": "glow", "name": "Warm glow", "blurb": "Sunlit warmth: the peachiest, most golden colours your season allows.", "hue": [25, 85], "zones": {"liner": {"lightness": "deep"}}},
+  {"id": "romantic", "name": "Soft romantic", "blurb": "Light, rosy and blended, with nothing hard-edged.", "lightness": "light", "chroma": "low", "hue": [330,30], "zones": {"liner": {"lightness": "mid", "chroma": "low"}, "lips": {"lightness": "light", "hue": [330,30]}, "cheeks": {"lightness": "light", "hue": [330,30]}}},
+  {"id": "glow", "name": "Warm glow", "blurb": "Sunlit warmth: the peachiest, most golden colours your season allows.", "hue": [25,85], "zones": {"liner": {"lightness": "deep"}}},
   {"id": "glam", "name": "Glam", "blurb": "Shimmer and sparkle, a richer eye and a defined line.", "finishes": ["shimmer", "metallic", "frost", "glitter", "duochrome"], "zones": {"lid": {"chroma": "high"}, "liner": {"lightness": "deep"}}}
 ]
