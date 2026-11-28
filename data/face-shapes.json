@@ -1,8 +1,8 @@
 [
-  {"id":"oval","name":"Oval","tell":"A little longer than wide, the forehead a touch wider than the chin, gently rounded jaw."},
-  {"id":"round","name":"Round","tell":"About as wide as long, full cheeks, a soft rounded jaw and chin."},
-  {"id":"square","name":"Square","tell":"Forehead, cheekbones and jaw about the same width, with a strong, angular jaw."},
-  {"id":"heart","name":"Heart","tell":"A wider forehead and cheekbones narrowing to a smaller, pointed chin."},
-  {"id":"long","name":"Long","tell":"Clearly longer than wide, with forehead, cheeks and jaw of similar width."},
-  {"id":"diamond","name":"Diamond","tell":"Cheekbones the widest part, with a narrower forehead and chin."}
+  {"id":"oval","name":"Oval","tell":"A little longer than wide, the forehead a touch wider than the chin, gently rounded jaw.","quiz":{"length":["little"],"widest":["cheeks","forehead"],"jaw":["soft"]},"outline":{"sx":0.87,"fw":70,"cw":77,"jw":46,"chin":256,"point":17}},
+  {"id":"round","name":"Round","tell":"About as wide as long, full cheeks, a soft rounded jaw and chin.","quiz":{"length":["equal"],"widest":["cheeks","same"],"jaw":["soft"]},"outline":{"sx":0.97,"fw":72,"cw":80,"jw":56,"chin":246,"point":24}},
+  {"id":"square","name":"Square","tell":"Forehead, cheekbones and jaw about the same width, with a strong, angular jaw.","quiz":{"length":["equal","little"],"widest":["same"],"jaw":["angular"]},"outline":{"sx":0.93,"fw":76,"cw":77,"jw":64,"chin":248,"point":22,"angular":true}},
+  {"id":"heart","name":"Heart","tell":"A wider forehead and cheekbones narrowing to a smaller, pointed chin.","quiz":{"length":["little","equal"],"widest":["forehead"],"jaw":["pointed"]},"outline":{"sx":0.9,"fw":80,"cw":78,"jw":40,"chin":256,"point":8}},
+  {"id":"long","name":"Long","tell":"Clearly longer than wide, with forehead, cheeks and jaw of similar width.","quiz":{"length":["clearly"],"widest":["same","cheeks","forehead"],"jaw":["soft","angular"]},"outline":{"sx":0.8,"fw":70,"cw":72,"jw":50,"chin":262,"point":18}},
+  {"id":"diamond","name":"Diamond","tell":"Cheekbones the widest part, with a narrower forehead and chin.","quiz":{"length":["little","clearly"],"widest":["cheeks"],"jaw":["pointed"]},"outline":{"sx":0.88,"fw":56,"cw":80,"jw":40,"chin":256,"point":8}}
 ]

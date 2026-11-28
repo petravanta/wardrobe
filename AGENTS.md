@@ -101,7 +101,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   it empty and the editor says why, but it can still be filled. Suggested parts carry `auto: true` (`lookSuggest()` redoes them on a vibe or season change and on
   *Shuffle*); your own picks and `none: true` (left out) are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
 - **How to apply**: `applyPane()` (`lookEd.pane`, ticks in `lookEd.done`, never saved), steps from `data/application.json`,
-  shapes from `data/face-shapes.json`. Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
+  shapes from `data/face-shapes.json` (`quiz` answers for `shapeQuiz()`, `outline` for `faceOutline()`, which every face chart uses). Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
   match by type. **Leave out**: `lookOut()` / `outShade()`; `zoneSkip()` checks your opt-outs first.
 - The design and roadmap are in the README (*Next steps*).
 

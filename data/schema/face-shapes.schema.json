@@ -4,9 +4,17 @@
   "title": "Wardrobe face shapes",
   "description": "Face shapes for the How to apply guide. Only settings.faceShape (an id) is saved.",
   "type": "array",
-  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "tell"], "properties": {
+  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "tell", "quiz", "outline"], "properties": {
     "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id. Never renamed or reused."},
     "name": {"type": "string", "minLength": 1},
-    "tell": {"type": "string", "minLength": 1, "description": "How to recognise it."}
+    "tell": {"type": "string", "minLength": 1, "description": "How to recognise it."},
+    "quiz": {"type": "object", "additionalProperties": false, "required": ["length", "widest", "jaw"], "description": "Quiz answers that point to this shape; the shape matching most answers wins.", "properties": {
+      "length": {"type": "array", "items": {"enum": ["equal", "little", "clearly"]}},
+      "widest": {"type": "array", "items": {"enum": ["forehead", "cheeks", "jaw", "same"]}},
+      "jaw": {"type": "array", "items": {"enum": ["soft", "angular", "pointed"]}}
+    }},
+    "outline": {"type": "object", "additionalProperties": false, "required": ["sx", "fw", "cw", "jw", "chin", "point"], "description": "The face chart's outline for this shape: horizontal scale, half-widths at forehead, cheekbones and jaw, chin height and chin half-width (small is pointed).", "properties": {
+      "sx": {"type": "number"}, "fw": {"type": "number"}, "cw": {"type": "number"}, "jw": {"type": "number"}, "chin": {"type": "number"}, "point": {"type": "number"}, "angular": {"type": "boolean"}
+    }}
   }}
 }
