@@ -186,7 +186,7 @@ function lookFace(l, big, shown) {
     ${g('liner', `${z('liner') && l.linerStyle === 'smoky' ? `<path d="M${cx - 22} 131 Q${cx} 108 ${cx + 22} 130 Q${cx} 142 ${cx - 22} 131Z" fill="url(#smk${esc(z('liner').slice(1))})" filter="url(#fzSoft)"/>` : ''}<path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131 ${l.linerStyle === 'wing' ? `L${cx + 21 + d * 13} 121` : `L${cx + 21 + d * 6} 127`}" fill="none" ${st('liner', l.linerStyle === 'smoky' ? 3.2 : 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
   // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline. Powders are drawn as the
   // sheer wash they are on skin, not the pan colour; the vibe sets how strong (Barely there faint, Dramatic strong)
-  const vbi = vibeOf(l), ki = vbi && vbi.intensity ? vbi.intensity : 1, sheer = op => Math.min(.85, op * ki).toFixed(2);
+  const vbi = vibeOf(l), ki = vbi && vbi.intensity ? vbi.intensity : 1, sheer = op => Math.min(.5, op * ki).toFixed(2);
   const pw = (id, op) => z(id) ? `fill="${esc(z(id))}" opacity="${sheer(op)}" filter="url(#fzBlend)"` : f(id);
   const ps = (id, w, op) => z(id) ? `fill="none" stroke="${esc(z(id))}" stroke-width="${w}" stroke-linecap="round" opacity="${sheer(op)}" filter="url(#fzBlend)"` : st(id, 1.5) + ' fill="none"';
   // A clean jaw-length bob in a hair colour typical of the look's season, else your own season's, else a soft brown
@@ -195,7 +195,7 @@ function lookFace(l, big, shown) {
   // A backdrop of the season out in the world (the look's season, else yours), tinted with its palette
   const bg = seasonScene(K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason));
   return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
-    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzBlend" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6.5"/></filter>${z('liner') && l.linerStyle === 'smoky' ? `<linearGradient id="smk${esc(z('liner').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="139" x2="0" y2="112"><stop offset="0" stop-color="${esc(z('liner'))}" stop-opacity=".9"/><stop offset=".55" stop-color="${esc(z('liner'))}" stop-opacity=".45"/><stop offset="1" stop-color="${esc(z('liner'))}" stop-opacity="0"/></linearGradient>` : ''}</defs>
+    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzBlend" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>${z('liner') && l.linerStyle === 'smoky' ? `<linearGradient id="smk${esc(z('liner').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="139" x2="0" y2="112"><stop offset="0" stop-color="${esc(z('liner'))}" stop-opacity=".9"/><stop offset=".55" stop-color="${esc(z('liner'))}" stop-opacity=".45"/><stop offset="1" stop-color="${esc(z('liner'))}" stop-opacity="0"/></linearGradient>` : ''}</defs>
     ${bg}
     <g class="face-art" transform="translate(120 0) scale(${fo.sx} 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
@@ -203,13 +203,13 @@ function lookFace(l, big, shown) {
     <path d="${fo.d}" fill="${esc(av.skin)}" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
     <path d="M44 100 C44 56 76 26 124 26 C170 26 200 58 197 102 C188 80 172 66 152 60 C132 74 100 84 72 82 C60 84 50 90 44 100Z" ${hair}/>
     <path d="M152 60 C140 50 118 40 96 40" fill="none" stroke="var(--surface)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
-    ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 13, .36)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 13, .36)}/>`)}
-    ${g('bronze', `<ellipse cx="60" cy="112" rx="9" ry="22" transform="rotate(12 60 112)" ${pw('bronze', .36)}/><ellipse cx="180" cy="112" rx="9" ry="22" transform="rotate(-12 180 112)" ${pw('bronze', .36)}/>`)}
+    ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 13, .2)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 13, .2)}/>`)}
+    ${g('bronze', `<ellipse cx="60" cy="112" rx="9" ry="22" transform="rotate(12 60 112)" ${pw('bronze', .2)}/><ellipse cx="180" cy="112" rx="9" ry="22" transform="rotate(-12 180 112)" ${pw('bronze', .2)}/>`)}
     <path d="M64 108 Q84 97 106 104 M134 104 Q156 97 176 108" ${ink} stroke-width="2.4" opacity=".55"/>
     ${eye(86, -1)}${eye(154, 1)}
     <path d="M117 150 Q114 176 111 185 Q116 190 121 188" ${ink} stroke-width="1.4" opacity=".45"/>
-    ${g('cheeks', `<ellipse cx="80" cy="176" rx="22" ry="15" transform="rotate(-12 80 176)" ${pw('cheeks', .44)}/><ellipse cx="160" cy="176" rx="22" ry="15" transform="rotate(12 160 176)" ${pw('cheeks', .44)}/>`)}
-    ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .55)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .55)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .45)}/>`)}
+    ${g('cheeks', `<ellipse cx="80" cy="176" rx="22" ry="15" transform="rotate(-12 80 176)" ${pw('cheeks', .26)}/><ellipse cx="160" cy="176" rx="22" ry="15" transform="rotate(12 160 176)" ${pw('cheeks', .26)}/>`)}
+    ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .32)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .32)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .26)}/>`)}
     <path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z M100 212 Q120 230 140 212 Q120 217 100 212Z" fill="${esc(av.lips)}"/>
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
     </g>
