@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const DATA = path.join(__dirname, '..', 'data');
-const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes'];
+const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application'];
 const errors = [];
 const load = set => {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, `${set}.json`), 'utf8')); }
@@ -76,7 +76,17 @@ data['colour-quiz'].forEach(q => {
 const photoUses = data['colour-quiz'].map(q => q.photo).filter(Boolean);
 if (new Set(photoUses).size !== photoUses.length) errors.push('colour-quiz.json: each photo kind may be used by only one question');
 
+data['colour-seasons'].forEach(s => Object.keys(s.skip || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`colour-seasons.json: "${s.id}" skips zone "${z}", which face-zones.json doesn't have`)));
+// How to apply: zones, types, tools and face shapes must exist
+const shapeIds = new Set(data['face-shapes'].map(x => x.id)), toolIds = new Set(data['cosmetic-types'].filter(t => t.parent === 'tools').map(t => t.id).concat('fingers'));
+data.application.forEach(st => {
+  if (!st.zone === !st.types) errors.push(`application.json: "${st.id}" needs either a zone or types`);
+  if (st.zone && !zoneIds.has(st.zone)) errors.push(`application.json: "${st.id}" has zone "${st.zone}", which face-zones.json doesn't have`);
+  (st.types || []).filter(t => !ctypes.has(t)).forEach(t => errors.push(`application.json: "${st.id}" has type "${t}", which cosmetic-types.json doesn't have`));
+  st.tools.filter(t => !toolIds.has(t)).forEach(t => errors.push(`application.json: "${st.id}" has tool "${t}", which isn't in the tools group`));
+  Object.keys(st.shapes || {}).filter(x => !shapeIds.has(x)).forEach(x => errors.push(`application.json: "${st.id}" has shape "${x}", which face-shapes.json doesn't have`));
+});
+
 if (errors.length) { console.error(errors.map(e => '✗ ' + e).join('\n')); process.exit(1); }
 console.log(`✓ ${SETS.length} datasets, ${Object.values(data).reduce((n, r) => n + r.length, 0)} entries`);
 
-data['colour-seasons'].forEach(s => Object.keys(s.skip || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`colour-seasons.json: "${s.id}" skips zone "${z}", which face-zones.json doesn't have`)));

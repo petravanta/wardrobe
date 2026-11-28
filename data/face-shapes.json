@@ -1,0 +1,8 @@
+[
+  {"id":"oval","name":"Oval","tell":"A little longer than wide, the forehead a touch wider than the chin, gently rounded jaw."},
+  {"id":"round","name":"Round","tell":"About as wide as long, full cheeks, a soft rounded jaw and chin."},
+  {"id":"square","name":"Square","tell":"Forehead, cheekbones and jaw about the same width, with a strong, angular jaw."},
+  {"id":"heart","name":"Heart","tell":"A wider forehead and cheekbones narrowing to a smaller, pointed chin."},
+  {"id":"long","name":"Long","tell":"Clearly longer than wide, with forehead, cheeks and jaw of similar width."},
+  {"id":"diamond","name":"Diamond","tell":"Cheekbones the widest part, with a narrower forehead and chin."}
+]

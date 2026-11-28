@@ -300,6 +300,12 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   Soft romantic. Suggest leaves those empty and the part says why; you can still fill it. Nails are on a hand beside
   the face, and the face has a jaw-length bob in a hair colour typical of the look's season (`hair` in
   `data/colour-seasons.json`; only a picture, nothing is judged by it).
+- **How to apply** (a tab in the look editor): a checklist in order for the parts of the look (and the base, brows,
+  mascara and setting steps when you own those products), each with its area and technique, placement for your face
+  shape (`settings.faceShape`) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
+  *Brushes and tools* types on the Make-up tab), else the kind to use. Ticks are not saved.
+- **Leave out** (Looks view): parts, finishes and make-up types suggestions never use (`settings.lookOut`); you can
+  still pick them yourself.
 
 ## Next steps
 
@@ -393,6 +399,8 @@ What the app knows is data, in `data/`. Each file has a JSON Schema in `data/sch
 | Make-up types | `data/cosmetic-types.json` | `data/schema/cosmetic-types.schema.json` | Two-level list of make-up types on the *Make-up* tab (Lips › Lip liner); `multi` marks palettes, which open the shade picker on their first photo |
 | Face zones | `data/face-zones.json` | `data/schema/face-zones.schema.json` | The parts of a make-up look, the make-up types that fit each, and which season colours to suggest for it |
 | Vibes | `data/vibes.json` | `data/schema/vibes.schema.json` | Moods for a look: which colours each prefers for each part of the face, relative to the season |
+| Face shapes | `data/face-shapes.json` | `data/schema/face-shapes.schema.json` | Face shapes for the How to apply guide, each with how to recognise it |
+| Application | `data/application.json` | `data/schema/application.schema.json` | The How to apply checklist in order: area, technique, placement per face shape and tool options |
 | Finishes | `data/finishes.json` | `data/schema/finishes.schema.json` | Finishes a make-up shade can have (matte, satin, shimmer…) |
 
 Check the data locally with `node scripts/check-data.js`.
