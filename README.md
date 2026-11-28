@@ -308,9 +308,9 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   takes it off, and *Show me* replays it. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
   family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
-  set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes and hair are typical of the season unless you pick your own
-  (Settings, *Make-up face*). Blush, contour, bronzer and highlight are drawn as the sheer wash they are on skin; a vibe's
-  `intensity` makes them fainter (Barely there) or stronger (Dramatic, Glam). In the editor the face opens its eyes now and then, glances at your pointer and closes them
+  set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes, hair and natural lip colour (shown under the lipstick, or alone when lips are left out) are typical of the season unless you pick your own
+  (Settings, *Make-up face*). The neck is filled in skin colour. Blush, contour, bronzer and highlight are drawn as the soft, well blended wash they are on skin; a vibe's
+  `intensity` makes them fainter (Barely there) or stronger (Dramatic, Glam). The liner part has a style (*Line*, *Wing*, or *Smoky*, a soft gradient up from the lash line; `look.linerStyle`) and a *Waterline too* tick (`look.waterline`, the lower inner rim, seen when the eyes are open); How to apply adds their steps (`variants` in `data/application.json`). The big face charts open their eyes now and then, glance at your pointer and close them
   again, so the eyeshadow shows most of the time (not with reduced motion).
 - **Leave out** (Looks view): parts, finishes and make-up types that generated looks (starting points, Shuffle, vibe
   changes) never use; the editor doesn't flag them (`settings.lookOut`); you can

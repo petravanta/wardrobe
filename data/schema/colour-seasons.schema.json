@@ -42,6 +42,7 @@
       "metals": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "description": "Jewellery and hardware metals that suit the season."},
       "skin": {"$ref": "#/definitions/swatch", "description": "A typical skin tone for the season, for the face chart. Only a picture."},
       "eyes": {"$ref": "#/definitions/swatch", "description": "A typical eye colour for the season, for the face chart. Only a picture."},
+      "lips": {"$ref": "#/definitions/swatch", "description": "A typical natural lip colour for the season, shown under any lipstick on the face chart. Only a picture."},
       "hair": {"$ref": "#/definitions/swatch", "description": "A typical natural hair colour for the season, used to draw the face chart's hair. Only a picture: nothing is judged by it."},
       "avoid": {"type": "array", "items": {"$ref": "#/definitions/swatch"}, "description": "Colours that tend to be hardest to wear for this season. Closet items nearest one of these are listed as outside the palette."},
       "why": {"type": "string", "minLength": 1, "description": "Why the colours to avoid don't suit, so people can judge colours not listed."},

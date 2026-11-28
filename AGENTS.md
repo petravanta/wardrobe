@@ -105,9 +105,9 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   `applyPlay()` fades a part in with a brush on `BRUSH[zone]` (SMIL animateMotion), steps from `data/application.json`,
   shapes from `data/face-shapes.json` (`quiz` answers for `shapeQuiz()`, `outline` for `faceOutline()`, which every face chart uses). Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
   match by type. **Leave out**: `lookOut()` / `outShade()`; `zoneSkip()` checks your opt-outs first.
-- **Make-up face**: `avatarColours()` (skin, eyes, hair: `settings.avatar` hex, else the season's `skin`/`eyes`/`hair`), set in
-  Settings (`avatarSettings()`). `faceWake()` opens the big chart's eyes now and then (class `awake`, `.eye-open` over `.shut`)
-  and the irises follow the pointer; nothing runs with reduced motion.
+- **Make-up face**: `avatarColours()` (skin, eyes, hair, natural lips: `settings.avatar` hex, else the season's `skin`/`eyes`/`hair`/`lips`), set in
+  Settings (`avatarSettings()`). `faceWake()` opens every big chart's eyes now and then (class `awake`, `.eye-open` over `.shut`)
+  and the irises follow the pointer; nothing runs with reduced motion. Liner options live on the look (`linerStyle`: `wing`/`smoky`, unset is a line; `waterline`); the waterline is drawn inside `.eye-open`.
 - The design and roadmap are in the README (*Next steps*).
 
 Checked against General as of 2026-11-28.
