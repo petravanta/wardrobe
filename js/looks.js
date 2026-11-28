@@ -106,12 +106,18 @@ function faceOutline() {
   return { sx: o.sx, d: `M120 34 ${r.join(' ')} ${rev(-1).join(' ')}Z` };
 }
 // Spring blossom, summer sea and sun, autumn leaves, winter snow: line art in the corners, clear of the face and hand.
-// The sky gradients are the same for every season of a family, so their ids can repeat across charts safely
-const SKY = { spring: ['#dcefff', '#fff3e4'], summer: ['#cfe7f3', '#f4efe2'], autumn: ['#f7dcc0', '#efe2cf'], winter: ['#d9e4f2', '#f5f7fb'] };
+// The sky takes the season's tone from its traits: warm seasons a golden sky, cool ones a blue one; light seasons pale,
+// deep ones dusky; clear seasons saturated, soft ones hazy. Each season's gradient has its own id
+const SEASON_FAMILIES = ['spring', 'summer', 'autumn', 'winter'];
+function seasonSky(s) {
+  const { warmth: w = 0, depth: d = 0, clarity: c = 0 } = s.traits || {}, warm = w >= 0, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const sat = cl(22 + 40 * Math.abs(w) + 22 * c, 6, 85), top = cl(88 - 13 * d, 70, 95);
+  return [`hsl(${warm ? 30 : 212} ${sat}% ${top}%)`, `hsl(${warm ? 44 : 250} ${cl(sat - 8, 5, 80)}% ${cl(top + 5, 74, 97)}%)`];
+}
 function seasonScene(s) {
-  if (!s || !SKY[s.family]) return '';
+  if (!s || !SEASON_FAMILIES.includes(s.family)) return '';
   const pal = s.colours.filter(c => okHex(c.hex)), hue = (a, b, k = 0) => { const m = pal.filter(c => { const { C, h } = lchOf(c.hex); return C > 15 && inHue(h, [a, b]); }); return (m.length ? m : pal)[k % (m.length || pal.length)].hex; };
-  const sky = `<defs><linearGradient id="sky-${s.family}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[s.family][0]}"/><stop offset="1" stop-color="${SKY[s.family][1]}"/></linearGradient></defs><rect width="300" height="290" fill="url(#sky-${s.family})" opacity=".6"/>`;
+  const [s0, s1] = seasonSky(s), sky = `<defs><linearGradient id="sky-${esc(s.id)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s0}"/><stop offset="1" stop-color="${s1}"/></linearGradient></defs><rect width="300" height="290" fill="url(#sky-${esc(s.id)})" opacity=".85"/>`;
   const ln = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
   let art = '';
   if (s.family === 'spring') {

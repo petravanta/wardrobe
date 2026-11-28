@@ -305,7 +305,8 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   shape (`settings.faceShape`, picked or found with a three-question quiz) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
   *Brushes and tools* types on the Make-up tab), else the kind to use. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
-  family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette.
+  family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
+  set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity).
 - **Leave out** (Looks view): parts, finishes and make-up types suggestions never use (`settings.lookOut`); you can
   still pick them yourself.
 
