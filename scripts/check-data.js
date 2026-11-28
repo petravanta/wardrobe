@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const DATA = path.join(__dirname, '..', 'data');
-const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones'];
+const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes'];
 const errors = [];
 const load = set => {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, `${set}.json`), 'utf8')); }
@@ -56,6 +56,13 @@ for (const set of ['types', 'colours', 'materials', 'occasions', 'finishes']) {
     owner.set(w, r.id);
   }));
 }
+
+// Vibes: finishes and zones they name exist
+const finIds = new Set(data.finishes.map(f => f.id)), zoneIds = new Set(data['face-zones'].map(z => z.id));
+data.vibes.forEach(v => {
+  (v.finishes || []).filter(f => !finIds.has(f)).forEach(f => errors.push(`vibes.json: "${v.id}" lists finish "${f}", which finishes.json doesn't have`));
+  Object.keys(v.zones || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`vibes.json: "${v.id}" has zone "${z}", which face-zones.json doesn't have`));
+});
 
 // Colour quiz: option ids unique within a question; the photo code relies on the undertone and contrast option ids
 data['colour-quiz'].forEach(q => {

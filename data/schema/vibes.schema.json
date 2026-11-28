@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/vibes.schema.json",
+  "title": "Wardrobe make-up vibes",
+  "description": "Moods a look can have. Each one ranks a season's colours (and your shades) for each part of the face. Lightness and chroma are relative to the colours on offer, so each season reads a vibe its own way.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "blurb"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id, saved on looks. Never renamed or reused."},
+      "name": {"type": "string", "minLength": 1},
+      "blurb": {"type": "string", "minLength": 1, "description": "One line on what it looks like."},
+      "lightness": {"$ref": "#/definitions/level", "description": "Prefer the lightest, middle or deepest of the colours on offer."},
+      "chroma": {"$ref": "#/definitions/level2", "description": "Prefer the softest, middle or brightest of the colours on offer."},
+      "hue": {"$ref": "#/definitions/hue"},
+      "finishes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "Finish ids (finishes.json) your shades get a lift for."},
+      "zones": {
+        "type": "object",
+        "description": "Per face zone (face-zones.json id): replaces the vibe's own preferences for that part. {} means no preference there.",
+        "additionalProperties": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"lightness": {"$ref": "#/definitions/level"}, "chroma": {"$ref": "#/definitions/level2"}, "hue": {"$ref": "#/definitions/hue"}}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "level": {"enum": ["light", "mid", "deep"]},
+    "level2": {"enum": ["low", "mid", "high"]},
+    "hue": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 360}, "minItems": 2, "maxItems": 2, "description": "CIE LCh hue range in degrees, from, to (may wrap past 360)."}
+  }
+}
