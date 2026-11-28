@@ -64,11 +64,18 @@ function seasonFit(s, hex) {
 const zoneFinish = v => { if (!v || v.find) return undefined; const c = cosById(v.cos), x = c && (c.shades || []).find(y => y.id === v.shade); return (x && x.finish) || ''; };
 // Information only: does this part's colour sit in the season, and fit the vibe? Never stops anything.
 function zoneFit(z, s, vb, v) {
-  const h = zoneHex(v); if (!h) return '';
+  const sk = zoneSkip(z, s, vb), kp = sk ? `<span class="pill${zoneHex(v) ? ' warn' : ''}" title="${esc(sk[1])}">${esc(sk[0])} skips this</span>` : '';
+  const h = zoneHex(v); if (!h) return kp ? `<span class="lz-fit">${kp}</span>` : '';
   const sf = s ? seasonFit(s, h) : null, sc = vb ? vibeScore(vb, z, h, vibeRange(z, s), zoneFinish(v)) : null;
   const sp = !sf ? '' : `<span class="pill${sf === 'in' ? ' ok' : sf === 'avoid' ? ' warn' : ''}" title="${esc(s.name)}: ${sf === 'in' ? 'in its palette' : sf === 'avoid' ? 'nearer a colour it avoids' : 'not in its palette'}">${sf === 'in' ? '✓ ' + esc(s.name) : sf === 'avoid' ? esc(s.name) + ' avoids' : 'Outside ' + esc(s.name)}</span>`;
   const vp = sc === null ? '' : `<span class="pill${sc >= VIBE_FIT ? ' ok' : ''}" title="How well it fits ${esc(vb.name)}">${sc >= VIBE_FIT ? '✓ ' + esc(vb.name) : 'Less ' + esc(vb.name.toLowerCase())}</span>`;
-  return `<span class="lz-fit">${sp}${vp}</span>`;
+  return `<span class="lz-fit">${kp}${sp}${vp}</span>`;
+}
+// Parts the season or vibe usually leaves out (a cool season and bronzer): [who, why] or null. Advice only
+function zoneSkip(z, s, vb) {
+  if (s && s.skip && s.skip[z.id]) return [s.name, s.skip[z.id]];
+  if (vb && vb.skip && vb.skip[z.id]) return [vb.name, vb.skip[z.id]];
+  return null;
 }
 const zoneHex = v => v && okHex(v.hex) ? v.hex : null;
 function zoneText(v) {
@@ -167,6 +174,7 @@ function zonePicker(z, s, v, vb) {
   const targets = all.filter(t => left.some(m => m.hex === t.hex) || (v && v.find && v.hex === t.hex)); // the chosen one stays even if you have it now
   const cur = x => v && !v.find && v.shade === x.id;
   return `<div class="lz-pick stack">
+    ${(sk => sk ? `<p class="small lz-skip"><b>Often skipped for ${esc(sk[0])}.</b> ${esc(sk[1])} Still yours to choose.</p>` : '')(zoneSkip(z, s, vb))}
     ${mine.length ? `<div><p class="small muted lz-sub">From your make-up${vb ? ` <span class="vibe-key">· <b>fits ${esc(vb.name.toLowerCase())}</b> marked, the rest faded</span>` : ''}</p><ul class="lz-shades">${mine.map(({ c, x, fits, sc: vs }) => `<li><button type="button" class="shade-chip${cur(x) ? ' on' : ''}${vb ? (vs >= VIBE_FIT ? ' vibe' : ' off-vibe') : ''}" data-look-shade="${esc(c.id)}|${esc(x.id)}" aria-pressed="${cur(x)}" title="${esc([x.name, c.brand, c.name].filter(Boolean).join(' · '))}"><i style="background:${esc(shadeBg(x))};color:${inkOn(x.hex)}">${fits ? '✓' : ''}</i><span>${esc(x.name || c.name || cosTypeName(c))}</span><span class="muted">${esc(c.brand || '')}</span></button></li>`).join('')}</ul>${s && !mine.some(m => m.fits) ? '<p class="small muted" style="margin:4px 0 0">None of these is in your season’s palette; a season colour below is something to look for.</p>' : ''}</div>`
       : `<p class="small muted" style="margin:0">No ${esc(z.name.toLowerCase())} make-up with a colour yet.</p>`}
     ${s && all.length && !targets.length ? `<p class="small muted" style="margin:0">Your ✓ shades already cover every ${esc(s.name)} colour for this.</p>` : ''}
@@ -180,7 +188,7 @@ function lookSuggest(l, all) {
   const s = K.byId.colourSeasons.get(l.season), zones = { ...(all ? {} : l.zones || {}) }, used = new Set(Object.values(zones).map(v => v && v.shade).filter(Boolean));
   const pick = a => all ? a[Math.floor(Math.random() * Math.min(3, a.length))] : a[0], vb = vibeOf(l);
   for (const z of K.faceZones) {
-    if (zones[z.id]) continue;
+    if (zones[z.id] || zoneSkip(z, s, vb)) continue;
     const rg = vb ? vibeRange(z, s) : null, sc = (hex, fin) => vb ? vibeScore(vb, z, hex, rg, fin) : 1;
     // only shades that suit the part (a blue eyeshadow is no highlighter), even when they are in the palette
     // Parts marked ownFirst (contour, bronzer, highlight) take the pan of yours that suits them best, in the palette or not

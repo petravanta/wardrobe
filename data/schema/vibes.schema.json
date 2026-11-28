@@ -15,6 +15,7 @@
       "lightness": {"$ref": "#/definitions/level", "description": "Prefer the lightest, middle or deepest of the colours on offer."},
       "chroma": {"$ref": "#/definitions/level2", "description": "Prefer the softest, middle or brightest of the colours on offer."},
       "hue": {"$ref": "#/definitions/hue"},
+      "skip": {"type": "object", "description": "Face zones (face-zones.json id) this vibe usually leaves out, each with why. Suggest leaves them empty; you can still fill them.", "additionalProperties": {"type": "string", "minLength": 1}},
       "finishes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "Finish ids (finishes.json) your shades get a lift for."},
       "zones": {
         "type": "object",

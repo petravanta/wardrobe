@@ -61,6 +61,7 @@ for (const set of ['types', 'colours', 'materials', 'occasions', 'finishes']) {
 const finIds = new Set(data.finishes.map(f => f.id)), zoneIds = new Set(data['face-zones'].map(z => z.id));
 data.vibes.forEach(v => {
   (v.finishes || []).filter(f => !finIds.has(f)).forEach(f => errors.push(`vibes.json: "${v.id}" lists finish "${f}", which finishes.json doesn't have`));
+  Object.keys(v.skip || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`vibes.json: "${v.id}" skips zone "${z}", which face-zones.json doesn't have`));
   Object.keys(v.zones || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`vibes.json: "${v.id}" has zone "${z}", which face-zones.json doesn't have`));
 });
 
@@ -77,3 +78,5 @@ if (new Set(photoUses).size !== photoUses.length) errors.push('colour-quiz.json:
 
 if (errors.length) { console.error(errors.map(e => '✗ ' + e).join('\n')); process.exit(1); }
 console.log(`✓ ${SETS.length} datasets, ${Object.values(data).reduce((n, r) => n + r.length, 0)} entries`);
+
+data['colour-seasons'].forEach(s => Object.keys(s.skip || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`colour-seasons.json: "${s.id}" skips zone "${z}", which face-zones.json doesn't have`)));

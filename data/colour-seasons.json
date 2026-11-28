@@ -69,7 +69,8 @@
     ],
     "metals": ["Silver", "Rose gold", "Platinum"],
     "avoid": [{"name": "Black", "hex": "#111111"}, {"name": "Orange", "hex": "#ef7d22"}, {"name": "Mustard", "hex": "#d4a017"}, {"name": "Rust", "hex": "#b7472a"}],
-    "why": "Strong warm or very dark colours are heavier than your light, cool colouring and take over."
+    "why": "Strong warm or very dark colours are heavier than your light, cool colouring and take over.",
+    "skip": {"bronze": "Bronzer adds warmth and weight your light, cool colouring doesn’t need; a soft blush does the job."}
   },
   {
     "id": "cool-summer", "name": "Cool Summer", "family": "summer", "lead": "cool",
@@ -87,7 +88,8 @@
     ],
     "metals": ["Silver", "Pewter", "White gold"],
     "avoid": [{"name": "Orange", "hex": "#ef7d22"}, {"name": "Gold yellow", "hex": "#f2a900"}, {"name": "Camel", "hex": "#c19a6b"}, {"name": "Rust", "hex": "#b7472a"}],
-    "why": "Yellow-based colours clash with the pink-blue undertone of your skin."
+    "why": "Yellow-based colours clash with the pink-blue undertone of your skin.",
+    "skip": {"bronze": "Bronzer adds warmth your cool colouring doesn’t need; a cool contour or a blush gives shape and colour instead."}
   },
   {
     "id": "soft-summer", "name": "Soft Summer", "family": "summer", "lead": "soft",
@@ -177,7 +179,8 @@
     ],
     "metals": ["Silver", "Platinum", "Gunmetal"],
     "avoid": [{"name": "Camel", "hex": "#c19a6b"}, {"name": "Orange", "hex": "#ef7d22"}, {"name": "Mustard", "hex": "#d4a017"}, {"name": "Dusty rose", "hex": "#c28e98"}],
-    "why": "Warm and muted colours are softer and yellower than your cool, high-depth colouring."
+    "why": "Warm and muted colours are softer and yellower than your cool, high-depth colouring.",
+    "skip": {"bronze": "Bronzer adds warmth your cool colouring doesn’t need; a cool contour or a blush gives shape and colour instead."}
   },
   {
     "id": "cool-winter", "name": "Cool Winter", "family": "winter", "lead": "cool",
@@ -195,7 +198,8 @@
     ],
     "metals": ["Silver", "Platinum", "White gold"],
     "avoid": [{"name": "Orange", "hex": "#ef7d22"}, {"name": "Golden yellow", "hex": "#f9c22e"}, {"name": "Warm brown", "hex": "#9a6b2e"}, {"name": "Olive", "hex": "#6b7a2a"}],
-    "why": "Yellow and golden colours fight the cool blue undertone of your skin."
+    "why": "Yellow and golden colours fight the cool blue undertone of your skin.",
+    "skip": {"bronze": "Bronzer adds warmth your cool colouring doesn’t need; a cool contour or a blush gives shape and colour instead."}
   },
   {
     "id": "bright-winter", "name": "Bright Winter", "family": "winter", "lead": "bright",
@@ -213,6 +217,7 @@
     ],
     "metals": ["Polished silver", "Platinum"],
     "avoid": [{"name": "Dusty rose", "hex": "#c28e98"}, {"name": "Khaki", "hex": "#b5ac6b"}, {"name": "Camel", "hex": "#c19a6b"}, {"name": "Mushroom", "hex": "#9b8b7a"}],
-    "why": "Your colouring is vivid and contrasted, so muted, earthy colours look dull next to it."
+    "why": "Your colouring is vivid and contrasted, so muted, earthy colours look dull next to it.",
+    "skip": {"bronze": "Bronzer adds warmth your cool colouring doesn’t need; a cool contour or a blush gives shape and colour instead."}
   }
 ]

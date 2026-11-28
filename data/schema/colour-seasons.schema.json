@@ -41,7 +41,8 @@
       "neutrals": {"type": "array", "minItems": 3, "items": {"$ref": "#/definitions/swatch"}, "description": "Base colours for basics, trousers, coats and shoes."},
       "metals": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "description": "Jewellery and hardware metals that suit the season."},
       "avoid": {"type": "array", "items": {"$ref": "#/definitions/swatch"}, "description": "Colours that tend to be hardest to wear for this season. Closet items nearest one of these are listed as outside the palette."},
-      "why": {"type": "string", "minLength": 1, "description": "Why the colours to avoid don't suit, so people can judge colours not listed."}
+      "why": {"type": "string", "minLength": 1, "description": "Why the colours to avoid don't suit, so people can judge colours not listed."},
+      "skip": {"type": "object", "description": "Face zones (face-zones.json id) a look for this season usually leaves out, each with why. Suggest leaves them empty; you can still fill them.", "additionalProperties": {"type": "string", "minLength": 1}}
     }
   }
 }

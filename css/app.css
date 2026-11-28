@@ -375,6 +375,7 @@ legend{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercas
 /* Vibes: fit badges on a look's parts, the vibe chips, and the starting points */
 .lz-head .lz-fit{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%;padding-left:36px}
 .lz-head .lz-fit .pill{flex:none}
+.lz-skip{margin:0;padding:8px 10px;border-radius:10px;background:var(--raised)}
 .lk-vibes{align-items:center}
 .shade-chip.vibe{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .shade-chip.vibe::after{content:"fits";position:absolute;top:4px;right:4px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--surface);color:var(--ink)}
