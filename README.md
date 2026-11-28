@@ -288,7 +288,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   every part you haven't picked yourself is picked again when the vibe or season changes, or at random on *Shuffle*; your picks (`own: true`, marked *Your pick*, with *Let Shuffle choose* to hand one back) and parts you leave out (`none: true`) stay. Each zone in `data/face-zones.json` says which make-up types fit it and
   which part of the palette to suggest (colours or neutrals, with lightness, chroma and hue ranges), and `ownFirst` makes Suggest take your best-suited shade even outside the palette. Looks keep a
   season, a vibe, a name, notes and tags.
-- **Vibes** (`data/vibes.json`): natural, barely there (the no-make-up look, which leaves out liner, crease and contour), classic, dramatic, bold pop, soft romantic, warm glow and glam. A vibe sits on
+- **Vibes** (`data/vibes.json`): natural, barely there (the no-make-up look, which leaves out liner, crease and contour), classic, dramatic, bold pop, soft romantic, warm glow, glam and goth (dark and moody, with a smoky liner; offered only for the seasons it suits, its `seasons` list, and a vibe's per-part `range` lets it reach deeper colours than the part usually takes). A vibe sits on
   top of the season: for each part of the face it prefers the lightest, middle or deepest (and softest or brightest) of
   the colours on offer, so each season reads it its own way (dramatic on a Light season is depth within its light
   palette), plus hue ranges and, for your own shades, finishes. *New look* opens with a starting point for each vibe

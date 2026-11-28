@@ -60,6 +60,7 @@ for (const set of ['types', 'colours', 'materials', 'occasions', 'finishes']) {
 // Vibes: finishes and zones they name exist
 const finIds = new Set(data.finishes.map(f => f.id)), zoneIds = new Set(data['face-zones'].map(z => z.id));
 data.vibes.forEach(v => {
+  (v.seasons || []).filter(x => !data['colour-seasons'].some(c => c.id === x)).forEach(x => errors.push(`vibes.json: "${v.id}" lists season "${x}", which colour-seasons.json doesn't have`));
   (v.finishes || []).filter(f => !finIds.has(f)).forEach(f => errors.push(`vibes.json: "${v.id}" lists finish "${f}", which finishes.json doesn't have`));
   Object.keys(v.skip || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`vibes.json: "${v.id}" skips zone "${z}", which face-zones.json doesn't have`));
   Object.keys(v.zones || {}).filter(z => !zoneIds.has(z)).forEach(z => errors.push(`vibes.json: "${v.id}" has zone "${z}", which face-zones.json doesn't have`));

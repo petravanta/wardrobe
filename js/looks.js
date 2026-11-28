@@ -35,6 +35,8 @@ function zoneShades(z, s) {
    brightest) of the colours on offer for a part of the face, so each season reads it its own way: dramatic on a Light
    season is depth within its light palette, not black. Hue ranges and finishes count too. */
 const vibeOf = l => l && l.vibe ? K.byId.vibes.get(l.vibe) || null : null;
+// The vibes a season offers (a vibe with seasons suits only those; with no season, every vibe). keep: a vibe the look already has
+const vibesFor = (season, keep) => K.vibes.filter(v => !v.seasons || !season || v.seasons.includes(season) || v.id === keep);
 const vibeRule = (vb, z) => !vb ? null : vb.zones && vb.zones[z.id] ? { finishes: vb.finishes, ...vb.zones[z.id] } : vb;
 // The spread of lightness and chroma among the colours on offer for a zone: the season's and your shades that suit it
 function vibeRange(z, s) {
@@ -269,7 +271,7 @@ function lookForm(l, zone) {
     <label class="sr-only" for="lkName">Look name</label><input type="text" id="lkName" class="title-edit" value="${esc(l.name || '')}" placeholder="Name this look" autocomplete="off" enterkeyhint="done">
     <div class="row"><label class="small muted" for="lkSeason">Season</label><select id="lkSeason"><option value="">None</option>${Object.entries(CS_FAMILY).map(([f, name]) => `<optgroup label="${name}">${K.colourSeasons.filter(x => x.family === f).map(x => `<option value="${esc(x.id)}"${l.season === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       <span class="grow"></span><button type="button" class="btn sm" data-look-act="shuffle" title="Pick again for every part you haven't chosen yourself">Shuffle</button></div>
-    <div class="chips lk-vibes" role="group" aria-label="Vibe"><span class="small muted">Vibe</span>${[{ id: '', name: 'Any' }, ...K.vibes].map(x => `<button type="button" class="chip" data-look-vibe="${esc(x.id)}" aria-pressed="${(l.vibe || '') === x.id}"${x.blurb ? ` title="${esc(x.blurb)}"` : ''}>${esc(x.name)}</button>`).join('')}</div>
+    <div class="chips lk-vibes" role="group" aria-label="Vibe"><span class="small muted">Vibe</span>${[{ id: '', name: 'Any' }, ...vibesFor(l.season, l.vibe)].map(x => `<button type="button" class="chip" data-look-vibe="${esc(x.id)}" aria-pressed="${(l.vibe || '') === x.id}"${x.blurb ? ` title="${esc(x.blurb)}"` : ''}>${esc(x.name)}</button>`).join('')}</div>
     ${vb ? `<p class="small muted" style="margin:0">${esc(vb.blurb)} Parts you haven't picked yourself follow it; your picks stay.</p>` : ''}
     ${s ? '' : '<p class="small muted" style="margin:0">With a season, suggestions come from its palette and your shades in it are marked ✓.</p>'}
     <div class="stack lz-list">${K.faceZones.map(zoneRow).join('')}</div>
@@ -313,7 +315,9 @@ const ownZones = l => Object.fromEntries(Object.entries(l.zones || {}).filter(([
 function lookSuggest(l, rand, wide) {
   const s = K.byId.colourSeasons.get(l.season), zones = ownZones(l), used = new Set(Object.values(zones).map(v => v && v.shade).filter(Boolean));
   const pick = a => rand ? a[Math.floor(Math.random() * Math.min(3, a.length))] : a[0], vb = vibeOf(l);
-  for (const z of K.faceZones) {
+  // a vibe may move a part's lightness range (Goth: a deep lid), so it can reach colours the part usually doesn't take
+  for (const z0 of K.faceZones) {
+    const vr = vb && vb.zones && vb.zones[z0.id], z = vr && vr.range ? { ...z0, lightness: vr.range } : z0;
     if (zones[z.id] || zoneSkip(z, s, vb) || lookOut().zones.includes(z.id)) continue;
     const rg = vb ? vibeRange(z, s) : null, sc = (hex, fin) => vb ? vibeScore(vb, z, hex, rg, fin) : 1;
     // only shades that suit the part (a blue eyeshadow is no highlighter), even when they are in the palette
@@ -331,7 +335,8 @@ function lookSuggest(l, rand, wide) {
     if (fit.length || ((!s || z.ownFirst) && mine.length)) { const m = pick(z.ownFirst ? mine : fit.length ? fit : mine); zones[z.id] = { cos: m.c.id, shade: m.x.id, hex: m.x.hex, auto: true }; used.add(m.x.id); continue; }
     const t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex)); if (t.length) { const c = pick(t); zones[z.id] = { hex: c.hex, name: c.name, find: true, auto: true }; }
   }
-  return { ...l, zones };
+  // a new look takes the vibe's liner style (Goth: smoky); after that the style is yours
+  return { ...l, zones, ...(vb && vb.linerStyle && !l.linerStyle && !Object.keys(l.zones || {}).length ? { linerStyle: vb.linerStyle } : {}) };
 }
 let lookStarts = [], startSel = 0, startVar = 0, startWide = false, startStep = 1;
 let startSeason = null; // the season picked on Start a look (yours until you change it)
@@ -352,7 +357,7 @@ function startVars(st, season) {
 function lookStart(season = startSeason !== null ? startSeason : doc.settings.colourSeason || '') {
   if (season !== startSeason || !lookStarts.length) {
     startSeason = season; startSel = 0; startVar = 0; startStep = 1;
-    lookStarts = [null, ...K.vibes].map(vb => ({ vb, look: lookSuggest({ id: '', season, vibe: vb ? vb.id : undefined, zones: {} }) }));
+    lookStarts = [null, ...vibesFor(season)].map(vb => ({ vb, look: lookSuggest({ id: '', season, vibe: vb ? vb.id : undefined, zones: {} }) }));
   }
   const s = K.byId.colourSeasons.get(season), all = new Set(K.faceZones.map(z => z.id));
   if (startStep === 0) return startPanel(startSeasonGrid(season), 0);
