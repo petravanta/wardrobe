@@ -80,7 +80,7 @@ function renderCosmetics() {
   const views = `<nav class="tabs subtabs" role="tablist" aria-label="Make-up">${[['products', 'Products'], ['shades', 'Shades'], ['looks', 'Looks'], ['apply', 'How to apply']].map(([k, n]) => `<button type="button" role="tab" data-cos-view="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</nav>`;
   const shelves = view === 'shades' ? shadeTiles(list) : '';
   if (view === 'looks') { $('#main').innerHTML = views + renderLooks(); return; }
-  if (view === 'apply') { $('#main').innerHTML = views + renderApply(); faceWake(); return; }
+  if (view === 'apply') { $('#main').innerHTML = views + renderApply(); faceWake(); applyResume(); return; }
   $('#main').innerHTML = `${views}
   <div class="bar">
     <button type="button" class="btn primary" data-cos-act="add">Add make-up</button>

@@ -305,7 +305,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   shape (`settings.faceShape`, picked or found with a three-question quiz in Settings, *Make-up face*) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
   *Brushes and tools* types on the Make-up tab), else the kind to use. Ticking a step puts that part on the face, with
   a brush moving the way the step says (pats on the lid, a sweep under the cheekbone, circles on the cheeks); unticking
-  takes it off, and *Show me* replays it. Ticks are not saved. The face chart of every
+  takes it off, and *Show me* plays it on a loop until you press *Stop*: the brush keeps moving over a dashed outline of where the step goes (contour, bronzer, blush, highlight and setting powder), and nails are painted one at a time, from the base of each nail to its tip. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
   family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
   set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes, hair and natural lip colour (shown under the lipstick, or alone when lips are left out) are typical of the season unless you pick your own

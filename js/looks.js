@@ -105,7 +105,7 @@ function faceWake() {
   const later = ms => { faceTimer = setTimeout(tick, ms); };
   const tick = () => {
     const fs = $$('svg.face-lg'); if (!fs.length) { faceTimer = null; return; }
-    fs.forEach(f => f.classList.add('awake')); faceTimer = setTimeout(() => { $$('svg.face-lg').forEach(g => g.classList.remove('awake')); later(4500 + Math.random() * 7000); }, 1500 + Math.random() * 1500);
+    fs.forEach(f => f.classList.add('awake')); faceTimer = setTimeout(() => { $$('svg.face-lg').forEach(g => g.classList.remove('awake')); later(lookEd ? 1500 + Math.random() * 2500 : 4500 + Math.random() * 7000); }, 1500 + Math.random() * 1500);
   };
   later(2000 + Math.random() * 3000);
 }
@@ -175,8 +175,12 @@ function lookFace(l, big, shown) {
   const g = (id, inner) => `<g data-zone="${id}"${big && !shown ? ` class="fz${lookEd && lookEd.zone === id ? ' on' : ''}" role="button" tabindex="0" aria-label="${esc(kname('faceZones', id))}"` : ''}>${inner}</g>`;
   const ink = 'stroke="var(--muted)" stroke-linecap="round" fill="none"';
   // Eyes closed, as on a make-up artist's face chart: the whole lid shows, the lash line carries the liner
-  const eye = (cx, d) => `${g('lid', `<path d="M${cx - 21} 131 Q${cx} 112 ${cx + 21} 131 Q${cx} 141 ${cx - 21} 131Z" ${f('lid', 'opacity=".9"')}/>`)}
-    ${g('crease', `<path d="M${cx - 23} 128 Q${cx} 104 ${cx + 23} 128" fill="none" ${st('crease', 5)} stroke-linecap="round" opacity=".75"/>`)}
+  // Liner sits under the open eye (its smoky wash would otherwise cover it) and over the lid when closed
+  const linerG = (cx, d) => `${g('liner', `${z('liner') && l.linerStyle === 'smoky' ? `<path d="M${cx - 22} 131 Q${cx} 108 ${cx + 22} 130 Q${cx} 142 ${cx - 22} 131Z" fill="url(#smk${esc(z('liner').slice(1))})" filter="url(#fzSoft)"/>` : ''}<path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131 ${l.linerStyle === 'wing' ? `L${cx + 21 + d * 13} 121` : `L${cx + 21 + d * 6} 127`}" fill="none" ${st('liner', l.linerStyle === 'smoky' ? 3.2 : 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
+  // The lid is a wash, densest at the lash line and fading up; the crease a blended shadow (never flat paint, even in black)
+  const eye = (cx, d) => `${g('lid', `<path d="M${cx - 21} 131 Q${cx} 112 ${cx + 21} 131 Q${cx} 141 ${cx - 21} 131Z" ${z('lid') ? `fill="url(#lidG${esc(z('lid').slice(1))})" filter="url(#fzLid)"` : f('lid')}/>`)}
+    ${g('crease', `<path d="M${cx - 23} 128 Q${cx} 104 ${cx + 23} 128" fill="none" ${st('crease', 5)} stroke-linecap="round" opacity="${z('crease') ? '.5' : '.75'}"${z('crease') ? ' filter="url(#fzLid)"' : ''}/>`)}
+    ${linerG(cx, d)}
     <g class="shut"><path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131" ${ink} stroke-width="1.6" opacity=".8"/>
     ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${139 - Math.abs(x) / 3} l${x / 6 + d * 1.5} 5" ${ink} stroke-width="1.2" opacity=".6"/>`).join('')}</g>
     ${big ? `<g class="eye-open"><clipPath id="eyeClip${cx}"><path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z"/></clipPath>
@@ -184,8 +188,8 @@ function lookFace(l, big, shown) {
       <g clip-path="url(#eyeClip${cx})"><g class="iris" data-cx="${cx}"><circle cx="${cx}" cy="130" r="7" fill="${esc(av.eyes)}"/><circle cx="${cx}" cy="130" r="3" fill="#1a1a1a"/><circle cx="${cx + 2}" cy="128" r="1.3" fill="#fff"/></g></g>
       <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 ${l.linerStyle === 'wing' ? `L${cx + 19 + d * 13} 121` : `L${cx + 19 + d * 6} 127`}" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${l.waterline ? `<path d="M${cx - 16} 133 Q${cx} 139.5 ${cx + 16} 133" fill="none" stroke="${esc(z('liner'))}" stroke-width="1.8" stroke-linecap="round"/>` : ''}` : ''}
       ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} -5" ${ink} stroke-width="1.2" opacity=".7"/>`).join('')}
-      <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}
-    ${g('liner', `${z('liner') && l.linerStyle === 'smoky' ? `<path d="M${cx - 22} 131 Q${cx} 108 ${cx + 22} 130 Q${cx} 142 ${cx - 22} 131Z" fill="url(#smk${esc(z('liner').slice(1))})" filter="url(#fzSoft)"/>` : ''}<path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131 ${l.linerStyle === 'wing' ? `L${cx + 21 + d * 13} 121` : `L${cx + 21 + d * 6} 127`}" fill="none" ${st('liner', l.linerStyle === 'smoky' ? 3.2 : 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
+      <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}`;
+
   // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline. Powders are drawn as the
   // sheer wash they are on skin, not the pan colour; the vibe sets how strong (Barely there faint, Dramatic strong)
   const vbi = vibeOf(l), ki = vbi && vbi.intensity ? vbi.intensity : 1, sheer = op => Math.min(.5, op * ki).toFixed(2);
@@ -197,7 +201,7 @@ function lookFace(l, big, shown) {
   // A backdrop of the season out in the world (the look's season, else yours), tinted with its palette
   const bg = seasonScene(K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason));
   return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
-    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzBlend" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>${z('liner') && l.linerStyle === 'smoky' ? `<linearGradient id="smk${esc(z('liner').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="139" x2="0" y2="112"><stop offset="0" stop-color="${esc(z('liner'))}" stop-opacity=".9"/><stop offset=".55" stop-color="${esc(z('liner'))}" stop-opacity=".45"/><stop offset="1" stop-color="${esc(z('liner'))}" stop-opacity="0"/></linearGradient>` : ''}</defs>
+    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzLid" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>${z('lid') ? `<linearGradient id="lidG${esc(z('lid').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="137" x2="0" y2="113"><stop offset="0" stop-color="${esc(z('lid'))}" stop-opacity=".78"/><stop offset=".6" stop-color="${esc(z('lid'))}" stop-opacity=".55"/><stop offset="1" stop-color="${esc(z('lid'))}" stop-opacity=".18"/></linearGradient>` : ''}<filter id="fzBlend" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>${z('liner') && l.linerStyle === 'smoky' ? `<linearGradient id="smk${esc(z('liner').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="139" x2="0" y2="112"><stop offset="0" stop-color="${esc(z('liner'))}" stop-opacity=".7"/><stop offset=".55" stop-color="${esc(z('liner'))}" stop-opacity=".32"/><stop offset="1" stop-color="${esc(z('liner'))}" stop-opacity="0"/></linearGradient>` : ''}</defs>
     ${bg}
     <g class="face-art" transform="translate(120 0) scale(${fo.sx} 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
@@ -433,14 +437,45 @@ const BRUSH = {
   highlight: 'M64 160 L72 157 L80 155 M120 156 L120 172 M160 155 L168 157 L176 160',
   lips: 'M102 212 Q110 205 120 209 Q130 205 138 212 Q120 226 102 212',
 };
-function applyPlay(id) {
-  const svg = $('#main svg.face-lg'), g = svg && svg.querySelector(`[data-zone="${id}"]`); if (!g) return;
-  g.classList.remove('applying'); void g.getBoundingClientRect(); g.classList.add('applying');
-  const l = applyLook(), hex = l && zoneHex((l.zones || {})[id]), art = svg.querySelector('.face-art');
-  if (!BRUSH[id] || !hex || !art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  art.insertAdjacentHTML('beforeend', `<g class="brush"><circle r="6" fill="${esc(hex)}" stroke="var(--ink)" stroke-width="1.2"/><path d="M3 -3 L16 -16" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><animateMotion dur="2.2s" fill="freeze" begin="indefinite" path="${BRUSH[id]}"/></g>`);
-  const b = art.lastElementChild; b.querySelector('animateMotion').beginElement(); setTimeout(() => b.remove(), 2300);
+// Where each powder goes, shown as a dashed area while Show me plays (the same places the chart draws them)
+const AREA = {
+  contour: 'M48 162 Q66 176 94 184 L92 197 Q63 189 47 175Z M192 162 Q174 176 146 184 L148 197 Q177 189 193 175Z',
+  bronze: 'M49 112 a11 24 0 1 0 22 0 a11 24 0 1 0 -22 0Z M169 112 a11 24 0 1 0 22 0 a11 24 0 1 0 -22 0Z',
+  cheeks: 'M56 176 a24 17 0 1 0 48 0 a24 17 0 1 0 -48 0Z M136 176 a24 17 0 1 0 48 0 a24 17 0 1 0 -48 0Z',
+  highlight: 'M59 158 a15 6 0 1 0 30 0 a15 6 0 1 0 -30 0Z M151 158 a15 6 0 1 0 30 0 a15 6 0 1 0 -30 0Z M116 164 a4 11 0 1 0 8 0 a4 11 0 1 0 -8 0Z',
+  set: 'M86 86 Q120 74 154 86 L152 104 Q120 96 88 104Z M112 104 L128 104 L126 188 L114 188Z M70 141 Q86 151 102 141 Q86 157 70 141Z M138 141 Q154 151 170 141 Q154 157 138 141Z M106 224 Q120 231 134 224 L132 238 Q120 244 108 238Z',
+};
+BRUSH.set = 'M92 92 L148 92 M120 106 L120 184 M74 146 Q86 152 100 146 M140 146 Q154 152 166 146 M110 232 L130 232';
+const SET_HEX = '#efe3d6'; // setting powder: a translucent veil, not a colour
+// Nails, as drawn on the hand: [x, y, w, h] for the fingers (base is the bottom edge), then the thumb
+const NAILS = [[238.5, 192, 7, 10], [252.5, 182, 7, 10], [266.5, 186, 7, 10], [280, 199, 6, 9]];
+// Show me (loop) plays until you stop it or pick another step; ticking a step plays it once
+function applyPlay(id, loop) {
+  const svg = $('#main svg.face-lg'); if (!svg) return;
+  const g = svg.querySelector(`[data-zone="${id}"]`);
+  if (g) { g.classList.remove('applying'); void g.getBoundingClientRect(); g.classList.add('applying'); }
+  const l = applyLook(), hex = id === 'set' ? SET_HEX : l && zoneHex((l.zones || {})[id]), art = svg.querySelector('.face-art');
+  if (!hex || !art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (id === 'nails') return g && paintNails(g, hex, loop);
+  if (!BRUSH[id]) return;
+  if (loop && AREA[id]) art.insertAdjacentHTML('beforeend', `<g class="apply-area"><path d="${AREA[id]}" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".75" stroke-width="2.6"/><path d="${AREA[id]}" fill="none" stroke="#2b2b2b" stroke-opacity=".8" stroke-width="1.3" stroke-dasharray="4 3"/></g>`);
+  art.insertAdjacentHTML('beforeend', `<g class="brush"><circle r="6" fill="${esc(hex)}" stroke="var(--ink)" stroke-width="1.2"/><path d="M3 -3 L16 -16" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><animateMotion dur="2.4s" fill="freeze" begin="indefinite"${loop ? ' repeatCount="indefinite"' : ''} path="${BRUSH[id]}"/></g>`);
+  const b = art.lastElementChild; b.querySelector('animateMotion').beginElement(); if (!loop) setTimeout(() => b.remove(), 2500);
 }
+// One nail at a time, colour flowing from the base of the nail to its tip; looped, the hand starts bare again each round
+function paintNails(g, hex, loop) {
+  const hand = g.querySelector('g > g'); if (!hand) return;
+  hand.querySelectorAll('rect, ellipse').forEach(el => { el.style.opacity = '0'; });
+  const n = NAILS.length + 1, per = 0.55, dur = n * per + 1.2, kt = (k, a, b) => `0;${(k * per / dur).toFixed(3)};${((k * per + per * .85) / dur).toFixed(3)};1`;
+  const nail = (k, x, y, w, h, tf = '') => `<rect class="nail-paint" x="${x}" y="${y + h}" width="${w}" height="0" rx="${w / 2}" fill="${esc(hex)}"${tf}>
+      <animate attributeName="height" values="0;0;${h};${h}" keyTimes="${kt(k)}" dur="${dur}s" begin="indefinite" fill="freeze"${loop ? ' repeatCount="indefinite"' : ''}/>
+      <animate attributeName="y" values="${y + h};${y + h};${y};${y}" keyTimes="${kt(k)}" dur="${dur}s" begin="indefinite" fill="freeze"${loop ? ' repeatCount="indefinite"' : ''}/></rect>`;
+  hand.insertAdjacentHTML('beforeend', `<g class="nail-paints">${NAILS.map(([x, y, w, h], k) => nail(k, x, y, w, h)).join('')}${nail(NAILS.length, 216, 225, 7, 10, ' transform="rotate(-40 219.5 230)"')}</g>`);
+  hand.querySelectorAll('.nail-paints animate').forEach(an => an.beginElement());
+  if (!loop) setTimeout(() => { hand.querySelectorAll('rect:not(.nail-paint), ellipse').forEach(el => { el.style.opacity = ''; }); const p = hand.querySelector('.nail-paints'); if (p) p.remove(); }, dur * 1000 + 100);
+}
+// After a re-render of How to apply, keep a looping Show me going
+function applyResume() { if (applySt.playing && applySt.shown.has(applySt.playing)) applyPlay(applySt.playing, true); else applySt.playing = null; }
 // The checklist for a look, in order, placed for your face shape, with tool options (yours first)
 function applyPane(l) {
   const shape = K.byId.faceShapes.get(doc.settings.faceShape), out = lookOut();
@@ -461,7 +496,7 @@ function applyPane(l) {
   }).join('');
   return `<div class="row"><span class="small muted">${shape ? `Placed for your <b>${esc(shape.name.toLowerCase())}</b> face.` : 'No face shape set yet: contour, bronzer, blush and highlight are placed for it once you pick one or take the quiz.'}</span><button type="button" class="btn ghost sm" data-tab="settings">${shape ? 'Change in Settings' : 'Set it in Settings'}</button></div>
     ${steps.length ? `<ol class="apply-list">${steps.map(({ st, name, what, hex, extra = [] }) => { const on = applySt.shown.has(st.id); return `<li class="${on ? 'on' : ''}">
-      <div class="apply-head"><label><input type="checkbox" data-apply-step="${esc(st.id)}"${on ? ' checked' : ''}>${hex ? `<i class="lz-sw" style="background:${esc(hex)}"></i>` : ''}<b>${esc(name)}</b></label><span class="small muted">${esc(what)}</span>${st.zone && BRUSH[st.zone] ? `<button type="button" class="btn ghost sm" data-apply-play="${esc(st.id)}" title="Show how it goes on">▶ Show me</button>` : ''}</div>
+      <div class="apply-head"><label><input type="checkbox" data-apply-step="${esc(st.id)}"${on ? ' checked' : ''}>${hex ? `<i class="lz-sw" style="background:${esc(hex)}"></i>` : ''}<b>${esc(name)}</b></label><span class="small muted">${esc(what)}</span>${BRUSH[st.zone || st.id] || st.zone === 'nails' ? `<button type="button" class="btn ghost sm" data-apply-play="${esc(st.zone || st.id)}" aria-pressed="${applySt.playing === (st.zone || st.id)}" title="Show how and where it goes on">${applySt.playing === (st.zone || st.id) ? '■ Stop' : '▶ Show me'}</button>` : ''}</div>
       <p class="small"><b>${esc(st.area)}.</b> ${esc(st.technique)}</p>
       ${extra.map(x => `<p class="small">${esc(x)}</p>`).join('')}
       ${shape && st.shapes && st.shapes[shape.id] ? `<p class="small apply-shape"><b>For ${esc(shape.name.toLowerCase())} faces:</b> ${esc(st.shapes[shape.id])}</p>` : ''}
@@ -508,7 +543,7 @@ document.addEventListener('click', e => {
   if (d.lookApply !== undefined && lookEd) { applySt = { id: lookEd.look.id, draft: lookRead(), shown: new Set(), quiz: null }; lookEd = null; closeDrawer(); return setCosF('view', 'apply'); }
   if (d.applyEdit !== undefined) { const l = applyLook(); lookEd = null; return l && lookForm(structuredClone(l)); }
   if (d.applyAll) { const l = applyLook(); applySt.shown = d.applyAll === 'show' && l ? new Set(K.application.map(x => x.id)) : new Set(); return render(); }
-  if (d.applyPlay) { applySt.shown.add(d.applyPlay); render(); return applyPlay(d.applyPlay); }
+  if (d.applyPlay) { applySt.playing = applySt.playing === d.applyPlay ? null : d.applyPlay; if (applySt.playing) applySt.shown.add(d.applyPlay); return render(); }
   if (d.shapeQuiz) { const [k, v] = d.shapeQuiz.split('|'); applySt.quiz = k === 'cancel' ? null : k === 'start' ? {} : { ...applySt.quiz, [k]: v }; return render(); }
   if (d.shapePick) { applySt.quiz = null; setSetting('faceShape', d.shapePick); return render(); }
   if (d.lookAct === 'out') return lookOutPanel();
@@ -535,7 +570,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'lkWaterline' && lookEd) return lookForm({ ...lookRead(), waterline: e.target.checked || undefined });
   if (e.target.id === 'faceShape') { setSetting('faceShape', e.target.value || undefined); return render(); }
   if (e.target.id === 'applyLook') { applySt = { ...applySt, id: e.target.value, draft: applySt.draft && applySt.draft.id === e.target.value ? applySt.draft : null, shown: new Set() }; return render(); }
-  if (e.target.dataset && e.target.dataset.applyStep) { const k = e.target.dataset.applyStep; applySt.shown[e.target.checked ? 'add' : 'delete'](k); render(); if (e.target.checked) applyPlay(k); return; }
+  if (e.target.dataset && e.target.dataset.applyStep) { const k = e.target.dataset.applyStep; applySt.shown[e.target.checked ? 'add' : 'delete'](k); render(); if (e.target.checked && applySt.playing !== k) applyPlay(k); return; }
   if (e.target.id === 'startSeason') return lookStart(e.target.value);
   if (e.target.id === 'startWide') { startWide = e.target.checked; lookStarts.forEach(x => { if (x) delete x.vars; }); startVar = 0; return lookStart(startSeason); } if (e.target.id === 'lkSeason' && lookEd) lookForm(lookSuggest({ ...lookRead(), season: e.target.value })); });
 document.addEventListener('submit', e => {
