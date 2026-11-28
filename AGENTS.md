@@ -100,7 +100,9 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   *New look*). A season's or vibe's `skip` (zone id → why) is a part it usually leaves out: `zoneSkip()`; Suggestions leave
   it empty and the editor says why, but it can still be filled. Suggested parts carry `auto: true` (`lookSuggest()` redoes them on a vibe or season change and on
   *Shuffle*); your own picks and `none: true` (left out) are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
-- **How to apply**: `applyPane()` (`lookEd.pane`, ticks in `lookEd.done`, never saved), steps from `data/application.json`,
+- **How to apply**: the Make-up tab's `apply` view, `renderApply()` / `applyPane()`; state in `applySt` (look id, an unsaved
+  `draft` from the editor, `shown` step ids, never saved). `lookFace(l, true, shown)` draws only the shown parts;
+  `applyPlay()` fades a part in with a brush on `BRUSH[zone]` (SMIL animateMotion), steps from `data/application.json`,
   shapes from `data/face-shapes.json` (`quiz` answers for `shapeQuiz()`, `outline` for `faceOutline()`, which every face chart uses). Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
   match by type. **Leave out**: `lookOut()` / `outShade()`; `zoneSkip()` checks your opt-outs first.
 - **Make-up face**: `avatarColours()` (skin, eyes, hair: `settings.avatar` hex, else the season's `skin`/`eyes`/`hair`), set in

@@ -70,16 +70,17 @@ function shadeTiles(list) {
   return (gaps && !gaps.s ? gapHint() : '') + shelves + rest;
 }
 function renderCosmetics() {
-  const f = cosF(), list = doc.cosmetics.filter(cosMatches), view = ['shades', 'looks'].includes(f.view) ? f.view : 'products';
+  const f = cosF(), list = doc.cosmetics.filter(cosMatches), view = ['shades', 'looks', 'apply'].includes(f.view) ? f.view : 'products';
   const groups = [...K.cosmeticTypes.filter(t => !t.parent).map(t => [t.id, t.name]), ...(ownTypes().length ? [['own', 'Your own types']] : [])];
   const fins = K.finishes.filter(x => doc.cosmetics.some(c => (c.shades || []).some(s => s.finish === x.id)));
   const tags = sortedWords().filter(w => doc.cosmetics.some(c => (c.words || []).includes(w.id)));
   const on = (k, v) => (f[k] || []).includes(v);
   const filtered = (f.groups || []).length || (f.finishes || []).length || (f.words || []).length || f.q;
   // Products, Shades and Looks are tabs within Make-up, under the app's own tabs
-  const views = `<nav class="tabs subtabs" role="tablist" aria-label="Make-up">${[['products', 'Products'], ['shades', 'Shades'], ['looks', 'Looks']].map(([k, n]) => `<button type="button" role="tab" data-cos-view="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</nav>`;
+  const views = `<nav class="tabs subtabs" role="tablist" aria-label="Make-up">${[['products', 'Products'], ['shades', 'Shades'], ['looks', 'Looks'], ['apply', 'How to apply']].map(([k, n]) => `<button type="button" role="tab" data-cos-view="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</nav>`;
   const shelves = view === 'shades' ? shadeTiles(list) : '';
   if (view === 'looks') { $('#main').innerHTML = views + renderLooks(); return; }
+  if (view === 'apply') { $('#main').innerHTML = views + renderApply(); faceWake(); return; }
   $('#main').innerHTML = `${views}
   <div class="bar">
     <button type="button" class="btn primary" data-cos-act="add">Add make-up</button>

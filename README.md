@@ -300,16 +300,19 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   Soft romantic. Suggest leaves those empty and the part says why; you can still fill it. Nails are on a hand beside
   the face, and the face has a jaw-length bob in a hair colour typical of the look's season (`hair` in
   `data/colour-seasons.json`; only a picture, nothing is judged by it).
-- **How to apply** (a tab in the look editor): a checklist in order for the parts of the look (and the base, brows,
+- **How to apply** (its own Make-up tab, also opened from a look with *How to apply*): a big face and a checklist in order for the parts of the look (and the base, brows,
   mascara and setting steps when you own those products), each with its area and technique, placement for your face
   shape (`settings.faceShape`, picked or found with a three-question quiz) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
-  *Brushes and tools* types on the Make-up tab), else the kind to use. Ticks are not saved. The face chart of every
+  *Brushes and tools* types on the Make-up tab), else the kind to use. Ticking a step puts that part on the face, with
+  a brush moving the way the step says (pats on the lid, a sweep under the cheekbone, circles on the cheeks); unticking
+  takes it off, and *Show me* replays it. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
   family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
   set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes and hair are typical of the season unless you pick your own
   (Settings, *Make-up face*). In the editor the face opens its eyes now and then, glances at your pointer and closes them
   again, so the eyeshadow shows most of the time (not with reduced motion).
-- **Leave out** (Looks view): parts, finishes and make-up types suggestions never use (`settings.lookOut`); you can
+- **Leave out** (Looks view): parts, finishes and make-up types that generated looks (starting points, Shuffle, vibe
+  changes) never use; the editor doesn't flag them (`settings.lookOut`); you can
   still pick them yourself.
 
 ## Next steps
