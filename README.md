@@ -306,7 +306,9 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   *Brushes and tools* types on the Make-up tab), else the kind to use. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
   family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
-  set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity).
+  set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes and hair are typical of the season unless you pick your own
+  (Settings, *Make-up face*). In the editor the face opens its eyes now and then, glances at your pointer and closes them
+  again, so the eyeshadow shows most of the time (not with reduced motion).
 - **Leave out** (Looks view): parts, finishes and make-up types suggestions never use (`settings.lookOut`); you can
   still pick them yourself.
 

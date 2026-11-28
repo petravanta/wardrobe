@@ -90,6 +90,31 @@ function zoneText(v) {
   return c ? [x && x.name, c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' · ') || cosTypeName(c) : 'No longer in your make-up';
 }
 // A face chart drawn in the look's colours; empty zones are dashed outlines. data-zone lets the big one pick a zone.
+// The face chart's skin, eyes and hair: your own picks (settings.avatar) or typical of the look's season (else yours)
+function avatarColours(l) {
+  const s = K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason), own = doc.settings.avatar || {};
+  const pick = (k, def) => okHex(own[k]) ? own[k] : s && s[k] && okHex(s[k].hex) ? s[k].hex : def;
+  return { skin: pick('skin', '#f1dccb'), eyes: pick('eyes', '#6b5a48'), hair: pick('hair', '#8a7663') };
+}
+// Now and then the big chart opens its eyes for a moment, follows the pointer, and closes them again, so the
+// eyeshadow shows most of the time. Never with reduced motion
+let faceTimer = null;
+function faceWake() {
+  if (faceTimer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const later = ms => { faceTimer = setTimeout(tick, ms); };
+  const tick = () => {
+    const f = $('#layer svg.face-lg'); if (!f) { faceTimer = null; return; }
+    f.classList.add('awake'); faceTimer = setTimeout(() => { const g = $('#layer svg.face-lg'); if (g) g.classList.remove('awake'); later(4500 + Math.random() * 7000); }, 1500 + Math.random() * 1500);
+  };
+  later(2000 + Math.random() * 3000);
+}
+document.addEventListener('pointermove', e => {
+  $$('#layer svg.face-lg.awake .iris').forEach(el => {
+    const m = el.getScreenCTM(); if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), dx = p.x - +el.dataset.cx, dy = p.y - 130, dist = Math.hypot(dx, dy) || 1, k = Math.min(1, dist / 60);
+    el.setAttribute('transform', `translate(${(dx / dist * 6 * k).toFixed(1)} ${(dy / dist * 3 * k).toFixed(1)})`);
+  });
+});
 // The face chart's outline follows your face shape (settings.faceShape), oval when unset. Every look uses it
 function faceOutline() {
   const sh = K.byId.faceShapes.get(doc.settings.faceShape) || K.byId.faceShapes.get('oval'), o = sh.outline;
@@ -151,16 +176,20 @@ function lookFace(l, big) {
   // Eyes closed, as on a make-up artist's face chart: the whole lid shows, the lash line carries the liner
   const eye = (cx, d) => `${g('lid', `<path d="M${cx - 21} 131 Q${cx} 112 ${cx + 21} 131 Q${cx} 141 ${cx - 21} 131Z" ${f('lid', 'opacity=".9"')}/>`)}
     ${g('crease', `<path d="M${cx - 23} 128 Q${cx} 104 ${cx + 23} 128" fill="none" ${st('crease', 5)} stroke-linecap="round" opacity=".75"/>`)}
-    <path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131" ${ink} stroke-width="1.6" opacity=".8"/>
-    ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${139 - Math.abs(x) / 3} l${x / 6 + d * 1.5} 5" ${ink} stroke-width="1.2" opacity=".6"/>`).join('')}
+    <g class="shut"><path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131" ${ink} stroke-width="1.6" opacity=".8"/>
+    ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${139 - Math.abs(x) / 3} l${x / 6 + d * 1.5} 5" ${ink} stroke-width="1.2" opacity=".6"/>`).join('')}</g>
+    ${big ? `<g class="eye-open"><clipPath id="eyeClip${cx}"><path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z"/></clipPath>
+      <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z" fill="#fbfaf8"/>
+      <g clip-path="url(#eyeClip${cx})"><g class="iris" data-cx="${cx}"><circle cx="${cx}" cy="130" r="7" fill="${esc(av.eyes)}"/><circle cx="${cx}" cy="130" r="3" fill="#1a1a1a"/><circle cx="${cx + 2}" cy="128" r="1.3" fill="#fff"/></g></g>
+      <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 L${cx + 19 + d * 6} 127" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round"/>` : ''}
+      ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} -5" ${ink} stroke-width="1.2" opacity=".7"/>`).join('')}
+      <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}
     ${g('liner', `<path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131 L${cx + 21 + d * 6} 127" fill="none" ${st('liner', 2.5)} stroke-linecap="round"/>`)}`;
   // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline
   const pw = (id, op) => z(id) ? `fill="${esc(z(id))}" opacity="${op}" filter="url(#fzSoft)"` : f(id);
   const ps = (id, w, op) => z(id) ? `fill="none" stroke="${esc(z(id))}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" filter="url(#fzSoft)"` : st(id, 1.5) + ' fill="none"';
   // A clean jaw-length bob in a hair colour typical of the look's season, else your own season's, else a soft brown
-  const hs = K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason);
-  const hh = hs && hs.hair && okHex(hs.hair.hex) ? hs.hair.hex : '#8a7663';
-  const hair = `fill="${esc(hh)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"`;
+  const av = avatarColours(l), hair = `fill="${esc(av.hair)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"`;
   const fo = faceOutline();
   // A backdrop of the season out in the world (the look's season, else yours), tinted with its palette
   const bg = seasonScene(K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason));
@@ -170,7 +199,7 @@ function lookFace(l, big) {
     <g transform="translate(120 0) scale(${fo.sx} 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
     <path d="M100 240 L98 272 M140 240 L142 272" ${ink} stroke-width="1.6" opacity=".55"/>
-    <path d="${fo.d}" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
+    <path d="${fo.d}" fill="${esc(av.skin)}" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
     <path d="M44 100 C44 56 76 26 124 26 C170 26 200 58 197 102 C188 80 172 66 152 60 C132 74 100 84 72 82 C60 84 50 90 44 100Z" ${hair}/>
     <path d="M152 60 C140 50 118 40 96 40" fill="none" stroke="var(--surface)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
     ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 10, .45)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 10, .45)}/>`)}
@@ -183,11 +212,18 @@ function lookFace(l, big) {
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
     </g>
     ${g('nails', `<g transform="rotate(6 262 240) translate(262 286) scale(.84 1.1) translate(-262 -286)">
-      <path d="M236 286 L236 262 C230 254 221 245 216 237 Q212 228 220 226 Q226 225 236 240 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="var(--surface)" ${ink} stroke-width="1.6"/>
+      <path d="M236 286 L236 262 C230 254 221 245 216 237 Q212 228 220 226 Q226 225 236 240 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="${esc(av.skin)}" ${ink} stroke-width="1.6"/>
       ${[[238.5, 192, 7, 10], [252.5, 182, 7, 10], [266.5, 186, 7, 10], [280, 199, 6, 9]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3.5" ${f('nails')}/>`).join('')}
       <ellipse cx="219.5" cy="230" rx="3.5" ry="5" transform="rotate(-40 219.5 230)" ${f('nails')}/>
     </g>`)}
   </svg>`;
+}
+function avatarSettings() {
+  const own = doc.settings.avatar || {}, row = (k, name) => `<div class="row"><label for="av-${k}" style="min-width:4.5em">${name}</label><input type="color" id="av-${k}" data-avatar="${k}" value="${okHex(own[k]) ? own[k] : avatarColours({})[k]}">
+    <span class="small muted">${okHex(own[k]) ? 'Your own' : 'Typical of the season'}</span>${okHex(own[k]) ? `<button type="button" class="btn ghost sm" data-avatar-reset="${k}">Use season typical</button>` : ''}</div>`;
+  return `<section class="panel stack"><h3>Make-up face</h3>
+    <p class="small muted">The face your looks are drawn on. Each colour is typical of the look's season until you pick your own.</p>
+    ${row('skin', 'Skin')}${row('eyes', 'Eyes')}${row('hair', 'Hair')}</section>`;
 }
 function lookOutPanel() {
   const o = lookOut(), chip = (k, id, name) => `<button type="button" class="chip" data-look-out="${k}|${esc(id)}" aria-pressed="${o[k].includes(id)}">${esc(name)}</button>`;
@@ -238,6 +274,7 @@ function lookForm(l, zone) {
       <div class="row op-actions"><button type="submit" class="btn primary">Save</button>${saved ? `<span style="flex:1"></span><button type="button" class="btn danger" data-look-del="${esc(l.id)}">Delete</button>` : ''}</div>
     </form>
   </div>`, 'outfit-panel');
+  faceWake();
   if (same && $('#layer .op-side')) $('#layer .op-side').scrollTop = keep;
   $('#layer .x').focus();
 }
@@ -343,6 +380,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-zone]'); if (!t) return;
   const d = t.dataset;
   if (d.look && !t.closest('#layer')) { lookEd = null; return lookForm(structuredClone(lookById(d.look))); }
+  if (d.avatarReset) { const a = { ...(doc.settings.avatar || {}) }; delete a[d.avatarReset]; setSetting('avatar', a); return render(); }
   if (d.lookAct === 'out') return lookOutPanel();
   if (d.lookOut) { const [k, id] = d.lookOut.split('|'), o = lookOut(); o[k] = o[k].includes(id) ? o[k].filter(x => x !== id) : [...o[k], id]; setSetting('lookOut', o); lookOutPanel(); return render(); }
   if (d.lookAct === 'new') { lookEd = null; startSeason = null; return lookStart(); }
@@ -369,6 +407,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.zone && lookEd) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } if (e.key === 'Enter' && e.target.id === 'lkName') { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.avatar) { setSetting('avatar', { ...(doc.settings.avatar || {}), [e.target.dataset.avatar]: e.target.value }); return render(); }
   if (e.target.id === 'faceShape') { setSetting('faceShape', e.target.value || undefined); return lookEd && lookForm(lookRead()); }
   if (e.target.dataset && e.target.dataset.applyStep && lookEd) { const k = e.target.dataset.applyStep; lookEd.done[e.target.checked ? 'add' : 'delete'](k); e.target.closest('li').classList.toggle('done', e.target.checked); return; }
   if (e.target.id === 'startSeason') return lookStart(e.target.value); if (e.target.id === 'lkSeason' && lookEd) lookForm(lookSuggest({ ...lookRead(), season: e.target.value })); });
