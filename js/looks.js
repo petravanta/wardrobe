@@ -309,7 +309,8 @@ function zonePicker(z, s, v, vb) {
 // Your own shades in the palette come first; a season colour to look for only where you have none. No shade is used
 // twice. Shuffle (rand) picks at random among the closest few; a vibe or season change takes the best.
 const ownZones = l => Object.fromEntries(Object.entries(l.zones || {}).filter(([, v]) => v && (v.own || v.none)));
-function lookSuggest(l, rand) {
+// wide (Start a look's variations only): a part may take a season colour to look for even where you own a fitting shade
+function lookSuggest(l, rand, wide) {
   const s = K.byId.colourSeasons.get(l.season), zones = ownZones(l), used = new Set(Object.values(zones).map(v => v && v.shade).filter(Boolean));
   const pick = a => rand ? a[Math.floor(Math.random() * Math.min(3, a.length))] : a[0], vb = vibeOf(l);
   for (const z of K.faceZones) {
@@ -321,13 +322,18 @@ function lookSuggest(l, rand) {
     // With a vibe, only your shades that fit it (a season colour to look for where none does), best first; the palette counts as a lift
     if (vb) { mine.forEach(m => { m.sc = sc(m.x.hex, m.x.finish || ''); }); mine.sort((a, b) => (b.sc + (b.fits ? .3 : 0)) - (a.sc + (a.fits ? .3 : 0))); if (!z.ownFirst) mine.splice(0, mine.length, ...mine.filter(m => m.sc >= VIBE_FIT)); }
     const fit = mine.filter(m => m.fits);
+    if (wide) {
+      const own = (z.ownFirst ? mine : fit.length ? fit : mine).slice(0, 3), t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex));
+      const pool = [...own.map(m => ({ m })), ...t.slice(0, 4).map(c => ({ c }))];
+      if (pool.length) { const p = pool[Math.floor(Math.random() * pool.length)]; if (p.m) { zones[z.id] = { cos: p.m.c.id, shade: p.m.x.id, hex: p.m.x.hex, auto: true }; used.add(p.m.x.id); } else zones[z.id] = { hex: p.c.hex, name: p.c.name, find: true, auto: true }; continue; }
+    }
     if (z.ownFirst) mine.sort((a, b) => zoneMiss(z, a.x.hex) - zoneMiss(z, b.x.hex) || (b.fits - a.fits) || (vb ? b.sc - a.sc : a.d - b.d));
     if (fit.length || ((!s || z.ownFirst) && mine.length)) { const m = pick(z.ownFirst ? mine : fit.length ? fit : mine); zones[z.id] = { cos: m.c.id, shade: m.x.id, hex: m.x.hex, auto: true }; used.add(m.x.id); continue; }
     const t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex)); if (t.length) { const c = pick(t); zones[z.id] = { hex: c.hex, name: c.name, find: true, auto: true }; }
   }
   return { ...l, zones };
 }
-let lookStarts = [], startSel = 0, startVar = 0;
+let lookStarts = [], startSel = 0, startVar = 0, startWide = false;
 let startSeason = null; // the season picked on Start a look (yours until you change it)
 // Up to five clearly different takes on one starting point: the best one first (the default), then Shuffle-style picks
 // with a different set of colours. Only made when the mode is picked, and kept until the season changes
@@ -335,7 +341,7 @@ function startVars(st, season) {
   if (st.vars) return st.vars;
   const sig = l => K.faceZones.map(z => zoneHex(l.zones[z.id]) || '').join(), out = [st.look], seen = new Set([sig(st.look)]);
   for (let k = 0; k < 40 && out.length < 5; k++) {
-    const v = lookSuggest({ id: '', season, vibe: st.vb ? st.vb.id : undefined, zones: {} }, true), g = sig(v);
+    const v = lookSuggest({ id: '', season, vibe: st.vb ? st.vb.id : undefined, zones: {} }, true, startWide), g = sig(v);
     if (!seen.has(g)) { seen.add(g); out.push(v); }
   }
   return (st.vars = out);
@@ -352,12 +358,13 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
   const name = st ? (st.vb ? st.vb.name : 'Season best') : 'Blank', blurb = st ? (st.vb ? st.vb.blurb : 'The closest matches, with no particular mood.') : 'Start empty and choose every part yourself.';
   const sw = look => `<span class="start-sw">${K.faceZones.map(z => zoneHex(look.zones[z.id])).filter(Boolean).map(h => `<i class="swatch" style="background:${esc(h)}"></i>`).join('')}</span>`;
   const card = (i, look, nm, cls = '') => `<li><button type="button" class="card${cls}" data-look-start="${i}" aria-pressed="${String(startSel) === String(i)}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap">${sw(look)}<b>${esc(nm)}</b></span></button></li>`;
-  openDrawer(`<h2>Start a look</h2>
+  const html = `<h2>Start a look</h2>
   <div class="row"><label class="small muted" for="startSeason">Season</label><select id="startSeason"><option value="">None (your shades only)</option>${Object.entries(CS_FAMILY).map(([fam, nm]) => `<optgroup label="${nm}">${K.colourSeasons.filter(x => x.family === fam).map(x => `<option value="${esc(x.id)}"${season === x.id ? ' selected' : ''}>${esc(x.name)}${x.id === doc.settings.colourSeason ? ' (yours)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>
   <div class="start-layout">
     <div class="start-pick stack">
       <div class="start-big">${lookFace(cur, true, all)}</div>
       <div><h3 style="margin:0">${esc(name)}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div>
+      ${st && s ? `<label class="row small"><input type="checkbox" id="startWide"${startWide ? ' checked' : ''}> Variations can use ${esc(s.name)} colours I don’t own yet</label>` : ''}
       ${vars.length > 1 ? `<div><p class="small muted lz-sub">${vars.length} variations · the first is the closest match</p><ul class="start-vars">${vars.map((v, j) => `<li><button type="button" class="start-var" data-start-var="${j}" aria-pressed="${j === (vars[startVar] ? startVar : 0)}" aria-label="Variation ${j + 1}"><span class="look-ph">${lookFace(v)}</span>${sw(v)}</button></li>`).join('')}</ul></div>` : ''}
       <div class="row"><button type="button" class="btn primary" data-start-go>Start configuring</button><span class="small muted">You can change every part after.</span></div>
     </div>
@@ -365,7 +372,10 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
       <p class="small muted" style="margin:0">${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'}</p>
       <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card(i, look, vb ? vb.name : 'Season best')).join('')}${card('blank', { season, zones: {} }, 'Blank', ' start-blank')}</ul>
     </div>
-  </div>`, 'start-panel');
+  </div>`;
+  // Already open: swap the contents only, so picking doesn't replay the drawer's slide-in or lose the scroll
+  const open = $('#layer .drawer.start-panel');
+  if (open) { const y = open.scrollTop; open.innerHTML = `<button type="button" class="x" data-close aria-label="Close">×</button>${html}`; open.scrollTop = y; } else openDrawer(html, 'start-panel');
   faceWake();
 }
 // How to apply (Make-up tab, its own view): a big face and the checklist for one look. Ticking a step shows that part
@@ -502,7 +512,8 @@ document.addEventListener('change', e => {
   if (e.target.id === 'faceShape') { setSetting('faceShape', e.target.value || undefined); return render(); }
   if (e.target.id === 'applyLook') { applySt = { ...applySt, id: e.target.value, draft: applySt.draft && applySt.draft.id === e.target.value ? applySt.draft : null, shown: new Set() }; return render(); }
   if (e.target.dataset && e.target.dataset.applyStep) { const k = e.target.dataset.applyStep; applySt.shown[e.target.checked ? 'add' : 'delete'](k); render(); if (e.target.checked) applyPlay(k); return; }
-  if (e.target.id === 'startSeason') return lookStart(e.target.value); if (e.target.id === 'lkSeason' && lookEd) lookForm(lookSuggest({ ...lookRead(), season: e.target.value })); });
+  if (e.target.id === 'startSeason') return lookStart(e.target.value);
+  if (e.target.id === 'startWide') { startWide = e.target.checked; lookStarts.forEach(x => { if (x) delete x.vars; }); startVar = 0; return lookStart(startSeason); } if (e.target.id === 'lkSeason' && lookEd) lookForm(lookSuggest({ ...lookRead(), season: e.target.value })); });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'lookForm' || !lookEd) return;
   e.preventDefault(); const l = lookRead(); if (!l.name) l.name = 'Look';

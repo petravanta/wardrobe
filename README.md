@@ -293,7 +293,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   the colours on offer, so each season reads it its own way (dramatic on a Light season is depth within its light
   palette), plus hue ranges and, for your own shades, finishes. *New look* opens with a starting point for each vibe
   (and the season's best), drawn as a mini face with its swatches, built from your shades that fit the vibe and a season
-  colour to look for where none does; or start blank, for any season you pick there. Picking one shows it large on the left with up to five clearly different variations (the closest match first, chosen by default); *Start configuring* opens the editor with the one you chose. In the editor, the vibe chips rank
+  colour to look for where none does; or start blank, for any season you pick there. Picking one shows it large on the left with up to five clearly different variations (the closest match first, chosen by default); A tick lets the variations also use season colours you don't own yet (`lookSuggest(l, rand, wide)`), to cover more ground. *Start configuring* opens the editor with the one you chose. In the editor, the vibe chips rank
   your shades (those that fit the vibe are marked, the rest faded) and narrow the season colours to look for. Each part
   shows whether its colour is in the season's palette and fits the vibe, for information only: nothing stops you
   choosing anything. Some parts are usually left out: bronzer for the cool Winters and Summers, contour for Natural and
