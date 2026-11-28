@@ -99,12 +99,16 @@ function lookFace(l, big) {
   // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline
   const pw = (id, op) => z(id) ? `fill="${esc(z(id))}" opacity="${op}" filter="url(#fzSoft)"` : f(id);
   const ps = (id, w, op) => z(id) ? `fill="none" stroke="${esc(z(id))}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" filter="url(#fzSoft)"` : st(id, 1.5) + ' fill="none"';
+  // A clean jaw-length bob in a hair colour typical of the look's season (a plain outline with no season)
+  const hs = K.byId.colourSeasons.get(l.season), hh = hs && hs.hair && okHex(hs.hair.hex) ? hs.hair.hex : null;
+  const hair = hh ? `fill="${esc(hh)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"` : 'fill="var(--raised)" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".5"';
   return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
     <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    <path d="M30 206 C18 120 44 24 120 22 C196 24 222 120 210 206" ${ink} stroke-width="1.6" opacity=".5"/>
+    <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
     <path d="M100 240 L98 272 M140 240 L142 272" ${ink} stroke-width="1.6" opacity=".55"/>
     <path d="M120 34 C168 34 196 70 197 122 C198 162 188 196 168 222 C153 242 137 254 120 254 C103 254 87 242 72 222 C52 196 42 162 43 122 C44 70 72 34 120 34Z" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
-    <path d="M58 86 C78 52 140 44 172 66 M100 82 C110 64 128 54 150 52" ${ink} stroke-width="1.6" opacity=".5"/>
+    <path d="M44 100 C44 56 76 26 124 26 C170 26 200 58 197 102 C188 80 172 66 152 60 C132 74 100 84 72 82 C60 84 50 90 44 100Z" ${hair}/>
+    <path d="M152 60 C140 50 118 40 96 40" fill="none" stroke="var(--surface)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
     ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 10, .45)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 10, .45)}/>`)}
     ${g('bronze', `<ellipse cx="60" cy="112" rx="9" ry="22" transform="rotate(12 60 112)" ${pw('bronze', .5)}/><ellipse cx="180" cy="112" rx="9" ry="22" transform="rotate(-12 180 112)" ${pw('bronze', .5)}/>`)}
     <path d="M64 108 Q84 97 106 104 M134 104 Q156 97 176 108" ${ink} stroke-width="2.4" opacity=".55"/>
@@ -211,7 +215,7 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
   openDrawer(`<h2>Start a look</h2>
   <div class="row"><label class="small muted" for="startSeason">Season</label><select id="startSeason"><option value="">None (your shades only)</option>${Object.entries(CS_FAMILY).map(([fam, name]) => `<optgroup label="${name}">${K.colourSeasons.filter(x => x.family === fam).map(x => `<option value="${esc(x.id)}"${season === x.id ? ' selected' : ''}>${esc(x.name)}${x.id === doc.settings.colourSeason ? ' (yours)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>
   <p class="small muted">${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'} Pick one to start from; you can change every part after.</p>
-  <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card(i, look, vb ? vb.name : 'Season best', vb ? vb.blurb : 'The closest matches, with no particular mood.')).join('')}${card('blank', { zones: {} }, 'Blank', 'Start empty and choose every part yourself.', ' start-blank')}</ul>`, 'start-panel');
+  <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card(i, look, vb ? vb.name : 'Season best', vb ? vb.blurb : 'The closest matches, with no particular mood.')).join('')}${card('blank', { season, zones: {} }, 'Blank', 'Start empty and choose every part yourself.', ' start-blank')}</ul>`, 'start-panel');
 }
 const setZone = (id, v) => { const l = lookRead(); const zones = { ...(l.zones || {}) }; if (v) zones[id] = v; else delete zones[id]; lookForm({ ...l, zones }); };
 document.addEventListener('click', e => {

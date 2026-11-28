@@ -298,7 +298,8 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   shows whether its colour is in the season's palette and fits the vibe, for information only: nothing stops you
   choosing anything. Some parts are usually left out: bronzer for the cool Winters and Summers, contour for Natural and
   Soft romantic. Suggest leaves those empty and the part says why; you can still fill it. Nails are on a hand beside
-  the face.
+  the face, and the face has a jaw-length bob in a hair colour typical of the look's season (`hair` in
+  `data/colour-seasons.json`; only a picture, nothing is judged by it).
 
 ## Next steps
 
