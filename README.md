@@ -257,7 +257,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   They are stored and synced like item photos (this browser, then the Google Photos album if connected; never Drive).
   Dropped photos on the *Make-up* tab make one product with all of them, since a palette and its paper swatch belong
   together; with a product open they're added to it. A new palette or a single first photo opens *Pick shades* straight away.
-- **Views**: *Products* shows shelves by type; *Shades* shows every shade as a tile, lightest first within each type,
+- **Views** (tabs under *Make-up*): *Products* shows shelves by type; *Shades* shows every shade as a tile, lightest first within each type,
   so similar colours sit side by side; *Looks* shows your saved looks (below). Filter by category (Lips, Eyes, Face, Nails, your own types), finish and tag, and search
   brand, name, shade names, notes and tags.
 - **Zoom**: in *Pick shades* and *Swatch sheet*, zoom the photo with − and +, Ctrl + scroll (or a trackpad pinch),
