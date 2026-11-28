@@ -355,6 +355,7 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
     lookStarts = [null, ...K.vibes].map(vb => ({ vb, look: lookSuggest({ id: '', season, vibe: vb ? vb.id : undefined, zones: {} }) }));
   }
   const s = K.byId.colourSeasons.get(season), all = new Set(K.faceZones.map(z => z.id));
+  if (startStep === 0) return startPanel(startSeasonGrid(season), 0);
   const st = startSel === 'blank' ? null : lookStarts[startSel] || lookStarts[0];
   const vars = st ? startVars(st, season) : [], step = vars.length > 1 || (st && s) ? startStep : 1;
   const cur = step === 2 ? vars[startVar] || vars[0] : st ? st.look : { season, zones: {} };
@@ -373,13 +374,26 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
   const foot = `<div class="start-foot">${step === 2 ? '<button type="button" class="btn ghost" data-start-step="1">← Back to vibes</button>' : '<span class="small muted">You can change every part after.</span>'}<span class="grow"></span>
     ${step === 1 && st ? '<button type="button" class="btn" data-start-step="2">Variations →</button>' : ''}<button type="button" class="btn primary" data-start-go>Start configuring</button></div>`;
   const html = `<h2>Start a look</h2>
-  ${step === 1 ? `<div class="row"><label class="small muted" for="startSeason">Season</label><select id="startSeason"><option value="">None (your shades only)</option>${Object.entries(CS_FAMILY).map(([fam, nm]) => `<optgroup label="${nm}">${K.colourSeasons.filter(x => x.family === fam).map(x => `<option value="${esc(x.id)}"${season === x.id ? ' selected' : ''}>${esc(x.name)}${x.id === doc.settings.colourSeason ? ' (yours)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>` : ''}
+  ${step === 1 ? `<div class="row"><span class="small muted">Season</span><b>${s ? esc(s.name) : 'None (your shades only)'}${s && s.id === doc.settings.colourSeason ? ' <span class="small muted">(yours)</span>' : ''}</b><button type="button" class="btn ghost sm" data-start-step="0">Change season</button></div>` : ''}
   <div class="start-layout">${left}${right}</div>${foot}`;
-  // Already open: swap the contents only, so picking doesn't replay the drawer's slide-in or lose the scroll
+  startPanel(html, step);
+}
+// Already open: swap the contents only, so picking doesn't replay the drawer's slide-in or lose the scroll
+function startPanel(html, step) {
   const open = $('#layer .drawer.start-panel');
   if (open) { const y = open.dataset.step === String(step) ? open.scrollTop : 0; open.innerHTML = `<button type="button" class="x" data-close aria-label="Close">×</button>${html}`; open.scrollTop = y; open.dataset.step = step; }
   else { openDrawer(html, 'start-panel'); const d = $('#layer .drawer.start-panel'); if (d) d.dataset.step = step; }
   faceWake();
+}
+// Change season: every season's face, in its own scene and typical colouring, wearing its best look, by family
+function startSeasonGrid(season) {
+  const card = (id, nm, sub) => { const look = lookSuggest({ id: '', season: id, zones: {} });
+    return `<li><button type="button" class="card" data-start-season="${esc(id)}" aria-pressed="${season === id}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap"><b>${esc(nm)}</b><span>${esc(sub)}</span></span></button></li>`; };
+  return `<h2>Start a look</h2>
+  <p class="small muted" style="margin:0"><b>Pick a season.</b> Each face wears that season’s closest look from your make-up and its palette.</p>
+  ${Object.entries(CS_FAMILY).map(([fam, nm]) => `<h3 class="start-fam">${esc(nm)}</h3><ul class="grid look-grid start-grid start-season-grid">${K.colourSeasons.filter(x => x.family === fam).map(x => card(x.id, x.name, x.id === doc.settings.colourSeason ? 'Yours' : '')).join('')}</ul>`).join('')}
+  <h3 class="start-fam">Other</h3><ul class="grid look-grid start-grid start-season-grid">${card('', 'None', 'Your shades only')}</ul>
+  <div class="start-foot"><button type="button" class="btn ghost" data-start-step="1">← Back</button><span class="grow"></span></div>`;
 }
 // How to apply (Make-up tab, its own view): a big face and the checklist for one look. Ticking a step shows that part
 // on the face, put on with a brush that moves the way the step says; untick to take it off again. Only in memory
@@ -469,8 +483,9 @@ function shapeQuiz() {
 }
 // Start a look has its own listener: its cards hold small face charts whose parts carry data-zone
 document.addEventListener('click', e => {
-  const t = e.target.closest('#layer [data-look-start], #layer [data-start-var], #layer [data-start-go], #layer [data-start-step]'); if (!t) return;
+  const t = e.target.closest('#layer [data-look-start], #layer [data-start-var], #layer [data-start-go], #layer [data-start-step], #layer [data-start-season]'); if (!t) return;
   e.stopImmediatePropagation(); const d = t.dataset;
+  if (d.startSeason !== undefined) { startStep = 1; return lookStart(d.startSeason); }
   if (d.startStep) { startStep = +d.startStep; return lookStart(startSeason); }
   if (d.lookStart !== undefined) { startSel = d.lookStart === 'blank' ? 'blank' : +d.lookStart; startVar = 0; return lookStart(startSeason); }
   if (d.startVar !== undefined) { startVar = +d.startVar; return lookStart(startSeason); }

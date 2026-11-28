@@ -96,7 +96,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   your suited shades), so a vibe never adds colours outside the season. Suggest with a vibe takes only shades scoring
   ≥ `VIBE_FIT` (not for `ownFirst` zones), else a season colour. `zoneFit()` badges are information only; never block
   a choice on them. In the editor, chips that score ≥ `VIBE_FIT` get `vibe` and the rest `off-vibe` (faded, never hidden).
-  `lookStart(season)` is the New look screen (`lookStarts` holds its drafts, each with up to `START_VARS` (10) `vars` from `startVars()`; `startStep` 1 is the vibe, 2 the variations; `startSel`/`startVar` are the picks, handled by its own capture-phase click listener; `startSeason` is its season picker, reset by
+  `lookStart(season)` is the New look screen (`lookStarts` holds its drafts, each with up to `START_VARS` (10) `vars` from `startVars()`; `startStep` 0 is the season grid (`startSeasonGrid()`), 1 the vibe, 2 the variations, all drawn through `startPanel()`; `startSel`/`startVar` are the picks, handled by its own capture-phase click listener; `startSeason` is its season picker, reset by
   *New look*). A season's or vibe's `skip` (zone id → why) is a part it usually leaves out: `zoneSkip()`; Suggestions leave
   it empty and the editor says why, but it can still be filled. Parts you pick carry `own: true`; `lookSuggest()` redoes every other part on a vibe or season change and on
   *Shuffle*, so older saved looks regenerate too); `own` and `none: true` (left out) parts are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
