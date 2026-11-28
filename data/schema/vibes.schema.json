@@ -12,6 +12,7 @@
       "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id, saved on looks. Never renamed or reused."},
       "name": {"type": "string", "minLength": 1},
       "blurb": {"type": "string", "minLength": 1, "description": "One line on what it looks like."},
+      "intensity": {"type": "number", "minimum": 0.3, "maximum": 2, "description": "How strongly the face chart shows blush, contour, bronzer and highlight (1 is a usual everyday wash)."},
       "lightness": {"$ref": "#/definitions/level", "description": "Prefer the lightest, middle or deepest of the colours on offer."},
       "chroma": {"$ref": "#/definitions/level2", "description": "Prefer the softest, middle or brightest of the colours on offer."},
       "hue": {"$ref": "#/definitions/hue"},

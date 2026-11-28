@@ -184,9 +184,11 @@ function lookFace(l, big, shown) {
       ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} -5" ${ink} stroke-width="1.2" opacity=".7"/>`).join('')}
       <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}
     ${g('liner', `<path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131 L${cx + 21 + d * 6} 127" fill="none" ${st('liner', 2.5)} stroke-linecap="round"/>`)}`;
-  // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline
-  const pw = (id, op) => z(id) ? `fill="${esc(z(id))}" opacity="${op}" filter="url(#fzSoft)"` : f(id);
-  const ps = (id, w, op) => z(id) ? `fill="none" stroke="${esc(z(id))}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" filter="url(#fzSoft)"` : st(id, 1.5) + ' fill="none"';
+  // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline. Powders are drawn as the
+  // sheer wash they are on skin, not the pan colour; the vibe sets how strong (Barely there faint, Dramatic strong)
+  const vbi = vibeOf(l), ki = vbi && vbi.intensity ? vbi.intensity : 1, sheer = op => Math.min(.85, op * ki).toFixed(2);
+  const pw = (id, op) => z(id) ? `fill="${esc(z(id))}" opacity="${sheer(op)}" filter="url(#fzSoft)"` : f(id);
+  const ps = (id, w, op) => z(id) ? `fill="none" stroke="${esc(z(id))}" stroke-width="${w}" stroke-linecap="round" opacity="${sheer(op)}" filter="url(#fzSoft)"` : st(id, 1.5) + ' fill="none"';
   // A clean jaw-length bob in a hair colour typical of the look's season, else your own season's, else a soft brown
   const av = avatarColours(l), hair = `fill="${esc(av.hair)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"`;
   const fo = faceOutline();
@@ -201,13 +203,13 @@ function lookFace(l, big, shown) {
     <path d="${fo.d}" fill="${esc(av.skin)}" stroke="var(--muted)" stroke-width="1.6" stroke-opacity=".7"/>
     <path d="M44 100 C44 56 76 26 124 26 C170 26 200 58 197 102 C188 80 172 66 152 60 C132 74 100 84 72 82 C60 84 50 90 44 100Z" ${hair}/>
     <path d="M152 60 C140 50 118 40 96 40" fill="none" stroke="var(--surface)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
-    ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 10, .45)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 10, .45)}/>`)}
-    ${g('bronze', `<ellipse cx="60" cy="112" rx="9" ry="22" transform="rotate(12 60 112)" ${pw('bronze', .5)}/><ellipse cx="180" cy="112" rx="9" ry="22" transform="rotate(-12 180 112)" ${pw('bronze', .5)}/>`)}
+    ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 10, .3)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 10, .3)}/>`)}
+    ${g('bronze', `<ellipse cx="60" cy="112" rx="9" ry="22" transform="rotate(12 60 112)" ${pw('bronze', .3)}/><ellipse cx="180" cy="112" rx="9" ry="22" transform="rotate(-12 180 112)" ${pw('bronze', .3)}/>`)}
     <path d="M64 108 Q84 97 106 104 M134 104 Q156 97 176 108" ${ink} stroke-width="2.4" opacity=".55"/>
     ${eye(86, -1)}${eye(154, 1)}
     <path d="M117 150 Q114 176 111 185 Q116 190 121 188" ${ink} stroke-width="1.4" opacity=".45"/>
-    ${g('cheeks', `<ellipse cx="80" cy="176" rx="20" ry="13" transform="rotate(-12 80 176)" ${pw('cheeks', .55)}/><ellipse cx="160" cy="176" rx="20" ry="13" transform="rotate(12 160 176)" ${pw('cheeks', .55)}/>`)}
-    ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .9)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .9)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .7)}/>`)}
+    ${g('cheeks', `<ellipse cx="80" cy="176" rx="20" ry="13" transform="rotate(-12 80 176)" ${pw('cheeks', .36)}/><ellipse cx="160" cy="176" rx="20" ry="13" transform="rotate(12 160 176)" ${pw('cheeks', .36)}/>`)}
+    ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .55)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .55)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .45)}/>`)}
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
     </g>
     ${g('nails', `<g transform="translate(508 0) scale(-1 1)"><g transform="rotate(6 262 240) translate(262 286) scale(.84 1.1) translate(-262 -286)">
