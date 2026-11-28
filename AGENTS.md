@@ -97,8 +97,9 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   ≥ `VIBE_FIT` (not for `ownFirst` zones), else a season colour. `zoneFit()` badges are information only; never block
   a choice on them. In the editor, chips that score ≥ `VIBE_FIT` get `vibe` and the rest `off-vibe` (faded, never hidden).
   `lookStart(season)` is the New look screen (`lookStarts` holds its drafts; `startSeason` is its season picker, reset by
-  *New look*). A season's or vibe's `skip` (zone id → why) is a part it usually leaves out: `zoneSkip()`; Suggest leaves
-  it empty and the editor says why, but it can still be filled. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
+  *New look*). A season's or vibe's `skip` (zone id → why) is a part it usually leaves out: `zoneSkip()`; Suggestions leave
+  it empty and the editor says why, but it can still be filled. Suggested parts carry `auto: true` (`lookSuggest()` redoes them on a vibe or season change and on
+  *Shuffle*); your own picks and `none: true` (left out) are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
 - The design and roadmap are in the README (*Next steps*).
 
 Checked against General as of 2026-11-28.
