@@ -223,7 +223,11 @@ function lookFace(l, big, shown) {
 function avatarSettings() {
   const own = doc.settings.avatar || {}, row = (k, name) => `<div class="row"><label for="av-${k}" style="min-width:4.5em">${name}</label><input type="color" id="av-${k}" data-avatar="${k}" value="${okHex(own[k]) ? own[k] : avatarColours({})[k]}">
     <span class="small muted">${okHex(own[k]) ? 'Your own' : 'Typical of the season'}</span>${okHex(own[k]) ? `<button type="button" class="btn ghost sm" data-avatar-reset="${k}">Use season typical</button>` : ''}</div>`;
+  const shape = K.byId.faceShapes.get(doc.settings.faceShape);
+  const shapeRow = applySt.quiz ? `<div class="stack shape-quiz">${shapeQuiz()}</div>` : `<div class="row"><label for="faceShape" style="min-width:4.5em">Face shape</label><select id="faceShape"><option value="">Not set</option>${K.faceShapes.map(x => `<option value="${esc(x.id)}"${shape && shape.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-shape-quiz="start">${shape ? 'Retake the quiz' : 'Not sure? Take the quiz'}</button></div>
+    <p class="small muted" style="margin:0">${shape ? esc(shape.tell) + ' ' : ''}How to apply places contour, bronzer, blush and highlight for your shape, and every face chart takes it.</p>`;
   return `<section class="panel stack"><h3>Make-up face</h3>
+    ${shapeRow}
     <p class="small muted">The face your looks are drawn on. Each colour is typical of the look's season until you pick your own. Lips are your natural colour, shown under any lipstick.</p>
     ${row('skin', 'Skin')}${row('eyes', 'Eyes')}${row('lips', 'Lips')}${row('hair', 'Hair')}</section>`;
 }
@@ -348,7 +352,7 @@ function renderApply() {
   const unsaved = applySt.draft && applySt.draft.id === l.id && !lookById(l.id);
   return `<div class="apply-view">
     <div class="apply-fig">${lookFace(l, true, applySt.shown)}
-      <div class="row"><button type="button" class="btn sm" data-apply-all="show">Show the whole look</button><button type="button" class="btn ghost sm" data-apply-all="hide">Start bare</button></div></div>
+      <div class="row"><button type="button" class="btn ghost sm" data-apply-all="hide">Start bare</button><span class="grow"></span><button type="button" class="btn sm" data-apply-all="show">Show the whole look</button></div></div>
     <div class="apply-side stack">
       <div class="row"><label class="small muted" for="applyLook">Look</label><select id="applyLook">${unsaved ? `<option value="${esc(l.id)}" selected>${esc(l.name || 'This look')} (not saved)</option>` : ''}${lookList().map(x => `<option value="${esc(x.id)}"${x.id === l.id ? ' selected' : ''}>${esc(x.name || 'Look')}</option>`).join('')}</select>
         <button type="button" class="btn sm" data-apply-edit>Edit colours</button></div>
@@ -393,9 +397,7 @@ function applyPane(l) {
     const mine = owned(t);
     return mine.length ? mine.map(c => `<span class="chip static on" title="Yours">✓ ${esc([c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' '))}</span>`).join('') : `<span class="chip static">${esc(kname('cosmeticTypes', t))}</span>`;
   }).join('');
-  if (applySt.quiz) return shapeQuiz();
-  return `<div class="row"><label class="small muted" for="faceShape">Face shape</label><select id="faceShape"><option value="">Not set</option>${K.faceShapes.map(x => `<option value="${esc(x.id)}"${shape && shape.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-shape-quiz="start">${shape ? 'Retake the quiz' : 'Not sure? Take the quiz'}</button></div>
-    <p class="small muted" style="margin:0">${shape ? esc(shape.tell) : 'Pick your face shape, or take the three-question quiz. Contour, bronzer, blush and highlight are then placed for it, and the face chart takes your shape.'}</p>
+  return `<div class="row"><span class="small muted">${shape ? `Placed for your <b>${esc(shape.name.toLowerCase())}</b> face.` : 'No face shape set yet: contour, bronzer, blush and highlight are placed for it once you pick one or take the quiz.'}</span><button type="button" class="btn ghost sm" data-tab="settings">${shape ? 'Change in Settings' : 'Set it in Settings'}</button></div>
     ${steps.length ? `<ol class="apply-list">${steps.map(({ st, name, what, hex, extra = [] }) => { const on = applySt.shown.has(st.id); return `<li class="${on ? 'on' : ''}">
       <div class="apply-head"><label><input type="checkbox" data-apply-step="${esc(st.id)}"${on ? ' checked' : ''}>${hex ? `<i class="lz-sw" style="background:${esc(hex)}"></i>` : ''}<b>${esc(name)}</b></label><span class="small muted">${esc(what)}</span>${st.zone && BRUSH[st.zone] ? `<button type="button" class="btn ghost sm" data-apply-play="${esc(st.id)}" title="Show how it goes on">▶ Show me</button>` : ''}</div>
       <p class="small"><b>${esc(st.area)}.</b> ${esc(st.technique)}</p>

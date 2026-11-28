@@ -302,7 +302,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   `data/colour-seasons.json`; only a picture, nothing is judged by it).
 - **How to apply** (its own Make-up tab, also opened from a look with *How to apply*): a big face and a checklist in order for the parts of the look (and the base, brows,
   mascara and setting steps when you own those products), each with its area and technique, placement for your face
-  shape (`settings.faceShape`, picked or found with a three-question quiz) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
+  shape (`settings.faceShape`, picked or found with a three-question quiz in Settings, *Make-up face*) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
   *Brushes and tools* types on the Make-up tab), else the kind to use. Ticking a step puts that part on the face, with
   a brush moving the way the step says (pats on the lid, a sweep under the cheekbone, circles on the cheeks); unticking
   takes it off, and *Show me* replays it. Ticks are not saved. The face chart of every

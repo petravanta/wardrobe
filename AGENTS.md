@@ -103,7 +103,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
 - **How to apply**: the Make-up tab's `apply` view, `renderApply()` / `applyPane()`; state in `applySt` (look id, an unsaved
   `draft` from the editor, `shown` step ids, never saved). `lookFace(l, true, shown)` draws only the shown parts;
   `applyPlay()` fades a part in with a brush on `BRUSH[zone]` (SMIL animateMotion), steps from `data/application.json`,
-  shapes from `data/face-shapes.json` (`quiz` answers for `shapeQuiz()`, `outline` for `faceOutline()`, which every face chart uses). Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
+  shapes from `data/face-shapes.json` (`quiz` answers for `shapeQuiz()`, shown in Settings by `avatarSettings()` with `applySt.quiz` as its state, `outline` for `faceOutline()`, which every face chart uses). Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
   match by type. **Leave out**: `lookOut()` / `outShade()`; `zoneSkip()` checks your opt-outs first.
 - **Make-up face**: `avatarColours()` (skin, eyes, hair, natural lips: `settings.avatar` hex, else the season's `skin`/`eyes`/`hair`/`lips`), set in
   Settings (`avatarSettings()`). `faceWake()` opens every big chart's eyes now and then (class `awake`, `.eye-open` over `.shut`)
