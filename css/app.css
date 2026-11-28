@@ -427,17 +427,13 @@ nav.tabs.subtabs button{font-size:14px;padding:6px 12px 7px;margin-bottom:-1px}
 .apply-fig .face-lg{height:auto}
 .lz-head .pill.own{flex:none;margin-left:auto}
 .liner-opts{justify-content:space-between;flex-wrap:wrap;gap:8px}
-/* Start a look: the picked mode large on the left, with its variations (looks.js lookStart) */
-.start-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+/* Start a look: the picked vibe or variation large on the left, the choices on the right, actions at the bottom (looks.js lookStart) */
+.start-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 .start-layout > *{min-width:0}
 .start-pick{position:sticky;top:0}
-.start-big .face-lg{width:100%;max-width:min(440px,max(240px,calc((100vh - 400px) * 1.03)));height:auto;display:block;margin:0}
-.start-vars{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.start-var{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:3px;background:var(--raised)}
-.start-var .look-ph svg{width:100%;height:auto;display:block}
-.start-var .start-sw{display:flex;flex-wrap:wrap;gap:2px;padding:3px 2px 1px}
-.start-var .start-sw .swatch{width:8px;height:8px}
-.start-var[aria-pressed="true"]{border-color:var(--accent)}
-.start-var:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.start-big .face-lg{width:100%;max-width:min(460px,max(240px,calc((100vh - 260px) * 1.03)));height:auto;display:block;margin:0}
 .start-grid .card[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
-@media (max-width:760px){.start-layout{grid-template-columns:1fr}.start-pick{position:static}.start-big .face-lg{max-width:300px;margin:0 auto}}
+.start-var-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.start-foot .grow{flex:1}
+.start-foot{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 0;background:var(--raised);border-top:1px solid var(--line)}
+@media (max-width:760px){.start-layout{grid-template-columns:1fr}.start-pick{position:static}.start-big .face-lg{max-width:300px;margin:0 auto}.start-var-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

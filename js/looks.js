@@ -333,49 +333,52 @@ function lookSuggest(l, rand, wide) {
   }
   return { ...l, zones };
 }
-let lookStarts = [], startSel = 0, startVar = 0, startWide = false;
+let lookStarts = [], startSel = 0, startVar = 0, startWide = false, startStep = 1;
 let startSeason = null; // the season picked on Start a look (yours until you change it)
-// Up to five clearly different takes on one starting point: the best one first (the default), then Shuffle-style picks
-// with a different set of colours. Only made when the mode is picked, and kept until the season changes
+const START_VARS = 10;
+// Up to ten clearly different takes on one starting point: the best one first (the default), then Shuffle-style picks
+// with a different set of colours. Only made when the mode is picked, and kept until the season or the wide tick changes
 function startVars(st, season) {
   if (st.vars) return st.vars;
   const sig = l => K.faceZones.map(z => zoneHex(l.zones[z.id]) || '').join(), out = [st.look], seen = new Set([sig(st.look)]);
-  for (let k = 0; k < 40 && out.length < 5; k++) {
+  for (let k = 0; k < 120 && out.length < START_VARS; k++) {
     const v = lookSuggest({ id: '', season, vibe: st.vb ? st.vb.id : undefined, zones: {} }, true, startWide), g = sig(v);
     if (!seen.has(g)) { seen.add(g); out.push(v); }
   }
   return (st.vars = out);
 }
-// Start a look: the modes on the right; the picked one large on the left with its variations, then Start configuring
+// Start a look, in two steps. 1: pick a vibe (the modes on the right, the picked one large on the left).
+// 2: pick one of its variations, larger, with Back to the vibes. Start configuring (bottom right) opens the editor
 function lookStart(season = startSeason !== null ? startSeason : doc.settings.colourSeason || '') {
   if (season !== startSeason || !lookStarts.length) {
-    startSeason = season; startSel = 0; startVar = 0;
+    startSeason = season; startSel = 0; startVar = 0; startStep = 1;
     lookStarts = [null, ...K.vibes].map(vb => ({ vb, look: lookSuggest({ id: '', season, vibe: vb ? vb.id : undefined, zones: {} }) }));
   }
   const s = K.byId.colourSeasons.get(season), all = new Set(K.faceZones.map(z => z.id));
   const st = startSel === 'blank' ? null : lookStarts[startSel] || lookStarts[0];
-  const vars = st ? startVars(st, season) : [], cur = st ? vars[startVar] || vars[0] : { season, zones: {} };
+  const vars = st ? startVars(st, season) : [], step = vars.length > 1 || (st && s) ? startStep : 1;
+  const cur = step === 2 ? vars[startVar] || vars[0] : st ? st.look : { season, zones: {} };
   const name = st ? (st.vb ? st.vb.name : 'Season best') : 'Blank', blurb = st ? (st.vb ? st.vb.blurb : 'The closest matches, with no particular mood.') : 'Start empty and choose every part yourself.';
   const sw = look => `<span class="start-sw">${K.faceZones.map(z => zoneHex(look.zones[z.id])).filter(Boolean).map(h => `<i class="swatch" style="background:${esc(h)}"></i>`).join('')}</span>`;
-  const card = (i, look, nm, cls = '') => `<li><button type="button" class="card${cls}" data-look-start="${i}" aria-pressed="${String(startSel) === String(i)}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap">${sw(look)}<b>${esc(nm)}</b></span></button></li>`;
+  const card = (attr, i, on, look, nm, cls = '') => `<li><button type="button" class="card${cls}" ${attr}="${i}" aria-pressed="${on}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap">${sw(look)}<b>${esc(nm)}</b></span></button></li>`;
+  const left = `<div class="start-pick stack"><div class="start-big">${lookFace(cur, true, all)}</div>
+      <div><h3 style="margin:0">${esc(name)}${step === 2 ? ` · variation ${(vars[startVar] ? startVar : 0) + 1}` : ''}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div></div>`;
+  const right = step === 1 ? `<div class="stack">
+      <p class="small muted" style="margin:0"><b>Step 1 of 2: pick a vibe.</b> ${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'}</p>
+      <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card('data-look-start', i, startSel === i, look, vb ? vb.name : 'Season best')).join('')}${card('data-look-start', 'blank', startSel === 'blank', { season, zones: {} }, 'Blank', ' start-blank')}</ul></div>`
+    : `<div class="stack">
+      <p class="small muted" style="margin:0"><b>Step 2 of 2: pick a variation.</b> ${vars.length > 1 ? `${vars.length} clearly different takes on ${esc(name.toLowerCase())}; the first is the closest match.` : `Only one take on ${esc(name.toLowerCase())} from what you have${s && !startWide ? '; tick below to try colours you don’t own yet' : ''}.`}</p>
+      ${s ? `<label class="row small"><input type="checkbox" id="startWide"${startWide ? ' checked' : ''}> Use ${esc(s.name)} colours I don’t own yet, to cover more ground</label>` : ''}
+      <ul class="grid look-grid start-grid start-var-grid">${vars.map((v, j) => card('data-start-var', j, j === (vars[startVar] ? startVar : 0), v, j ? `Variation ${j + 1}` : 'Closest match')).join('')}</ul></div>`;
+  const foot = `<div class="start-foot">${step === 2 ? '<button type="button" class="btn ghost" data-start-step="1">← Back to vibes</button>' : '<span class="small muted">You can change every part after.</span>'}<span class="grow"></span>
+    ${step === 1 && st ? '<button type="button" class="btn" data-start-step="2">Variations →</button>' : ''}<button type="button" class="btn primary" data-start-go>Start configuring</button></div>`;
   const html = `<h2>Start a look</h2>
-  <div class="row"><label class="small muted" for="startSeason">Season</label><select id="startSeason"><option value="">None (your shades only)</option>${Object.entries(CS_FAMILY).map(([fam, nm]) => `<optgroup label="${nm}">${K.colourSeasons.filter(x => x.family === fam).map(x => `<option value="${esc(x.id)}"${season === x.id ? ' selected' : ''}>${esc(x.name)}${x.id === doc.settings.colourSeason ? ' (yours)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>
-  <div class="start-layout">
-    <div class="start-pick stack">
-      <div class="start-big">${lookFace(cur, true, all)}</div>
-      <div><h3 style="margin:0">${esc(name)}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div>
-      ${st && s ? `<label class="row small"><input type="checkbox" id="startWide"${startWide ? ' checked' : ''}> Variations can use ${esc(s.name)} colours I don’t own yet</label>` : ''}
-      ${vars.length > 1 ? `<div><p class="small muted lz-sub">${vars.length} variations · the first is the closest match</p><ul class="start-vars">${vars.map((v, j) => `<li><button type="button" class="start-var" data-start-var="${j}" aria-pressed="${j === (vars[startVar] ? startVar : 0)}" aria-label="Variation ${j + 1}"><span class="look-ph">${lookFace(v)}</span>${sw(v)}</button></li>`).join('')}</ul></div>` : ''}
-      <div class="row"><button type="button" class="btn primary" data-start-go>Start configuring</button><span class="small muted">You can change every part after.</span></div>
-    </div>
-    <div class="stack">
-      <p class="small muted" style="margin:0">${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'}</p>
-      <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card(i, look, vb ? vb.name : 'Season best')).join('')}${card('blank', { season, zones: {} }, 'Blank', ' start-blank')}</ul>
-    </div>
-  </div>`;
+  ${step === 1 ? `<div class="row"><label class="small muted" for="startSeason">Season</label><select id="startSeason"><option value="">None (your shades only)</option>${Object.entries(CS_FAMILY).map(([fam, nm]) => `<optgroup label="${nm}">${K.colourSeasons.filter(x => x.family === fam).map(x => `<option value="${esc(x.id)}"${season === x.id ? ' selected' : ''}>${esc(x.name)}${x.id === doc.settings.colourSeason ? ' (yours)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>` : ''}
+  <div class="start-layout">${left}${right}</div>${foot}`;
   // Already open: swap the contents only, so picking doesn't replay the drawer's slide-in or lose the scroll
   const open = $('#layer .drawer.start-panel');
-  if (open) { const y = open.scrollTop; open.innerHTML = `<button type="button" class="x" data-close aria-label="Close">×</button>${html}`; open.scrollTop = y; } else openDrawer(html, 'start-panel');
+  if (open) { const y = open.dataset.step === String(step) ? open.scrollTop : 0; open.innerHTML = `<button type="button" class="x" data-close aria-label="Close">×</button>${html}`; open.scrollTop = y; open.dataset.step = step; }
+  else { openDrawer(html, 'start-panel'); const d = $('#layer .drawer.start-panel'); if (d) d.dataset.step = step; }
   faceWake();
 }
 // How to apply (Make-up tab, its own view): a big face and the checklist for one look. Ticking a step shows that part
@@ -466,8 +469,9 @@ function shapeQuiz() {
 }
 // Start a look has its own listener: its cards hold small face charts whose parts carry data-zone
 document.addEventListener('click', e => {
-  const t = e.target.closest('#layer [data-look-start], #layer [data-start-var], #layer [data-start-go]'); if (!t) return;
+  const t = e.target.closest('#layer [data-look-start], #layer [data-start-var], #layer [data-start-go], #layer [data-start-step]'); if (!t) return;
   e.stopImmediatePropagation(); const d = t.dataset;
+  if (d.startStep) { startStep = +d.startStep; return lookStart(startSeason); }
   if (d.lookStart !== undefined) { startSel = d.lookStart === 'blank' ? 'blank' : +d.lookStart; startVar = 0; return lookStart(startSeason); }
   if (d.startVar !== undefined) { startVar = +d.startVar; return lookStart(startSeason); }
   lookEd = null; const st = startSel === 'blank' ? null : lookStarts[startSel];
@@ -489,7 +493,7 @@ document.addEventListener('click', e => {
   if (d.shapePick) { applySt.quiz = null; setSetting('faceShape', d.shapePick); return render(); }
   if (d.lookAct === 'out') return lookOutPanel();
   if (d.lookOut) { const [k, id] = d.lookOut.split('|'), o = lookOut(); o[k] = o[k].includes(id) ? o[k].filter(x => x !== id) : [...o[k], id]; setSetting('lookOut', o); lookOutPanel(); return render(); }
-  if (d.lookAct === 'new') { lookEd = null; startSeason = null; lookStarts = []; return lookStart(); }
+  if (d.lookAct === 'new') { lookEd = null; startSeason = null; lookStarts = []; startStep = 1; return lookStart(); }
   if (!lookEd || !t.closest('#layer')) return;
   if (d.zone || d.lookZone) { const id = d.zone || d.lookZone; return lookForm(lookRead(), lookEd.zone === id && d.lookZone ? null : id); }
   if (d.lookAct === 'shuffle') {
