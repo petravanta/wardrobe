@@ -105,6 +105,38 @@ function faceOutline() {
       `C${x(o.fw)} 64 ${x(o.fw * .68)} 34 120 34`]; };
   return { sx: o.sx, d: `M120 34 ${r.join(' ')} ${rev(-1).join(' ')}Z` };
 }
+// Spring blossom, summer sea and sun, autumn leaves, winter snow: line art in the corners, clear of the face and hand.
+// The sky gradients are the same for every season of a family, so their ids can repeat across charts safely
+const SKY = { spring: ['#dcefff', '#fff3e4'], summer: ['#cfe7f3', '#f4efe2'], autumn: ['#f7dcc0', '#efe2cf'], winter: ['#d9e4f2', '#f5f7fb'] };
+function seasonScene(s) {
+  if (!s || !SKY[s.family]) return '';
+  const pal = s.colours.filter(c => okHex(c.hex)), hue = (a, b, k = 0) => { const m = pal.filter(c => { const { C, h } = lchOf(c.hex); return C > 15 && inHue(h, [a, b]); }); return (m.length ? m : pal)[k % (m.length || pal.length)].hex; };
+  const sky = `<defs><linearGradient id="sky-${s.family}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[s.family][0]}"/><stop offset="1" stop-color="${SKY[s.family][1]}"/></linearGradient></defs><rect width="300" height="290" fill="url(#sky-${s.family})" opacity=".6"/>`;
+  const ln = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  let art = '';
+  if (s.family === 'spring') {
+    const flower = (x, y, rr, c) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - rr}" rx="${rr * .55}" ry="${rr}" transform="rotate(${a} ${x} ${y})" fill="${esc(c)}" opacity=".8"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${rr * .35}" fill="#f6d36b"/>`;
+    art = `<path d="M302 8 C272 22 250 34 226 62 M262 28 C262 14 270 6 276 2 M244 46 C232 44 222 48 214 40" ${ln} stroke="#8a6a55" stroke-width="2.2" opacity=".7"/>
+      ${[[226, 62, 7, 0], [262, 26, 6, 1], [214, 40, 6, 2], [246, 46, 5, 3], [282, 16, 5, 1]].map(([x, y, rr, k]) => flower(x, y, rr, hue(330, 40, k))).join('')}
+      ${[[238, 104, 0], [262, 132, 40], [14, 176, -30], [24, 236, 20], [276, 92, 60]].map(([x, y, a], i) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="4.2" transform="rotate(${a} ${x} ${y})" fill="${esc(hue(330, 40, i))}" opacity=".7"/>`).join('')}`;
+  } else if (s.family === 'summer') {
+    const sea = hue(190, 260), sea2 = hue(190, 260, 1);
+    art = `<circle cx="262" cy="46" r="20" fill="#f6e7b2" opacity=".85"/><circle cx="262" cy="46" r="28" fill="none" stroke="#f6e7b2" stroke-width="2" opacity=".5"/>
+      <path d="M228 98 q5 -5 10 0 q5 -5 10 0 M262 116 q4 -4 8 0 q4 -4 8 0" ${ln} stroke="#6d7a86" stroke-width="1.5" opacity=".6"/>
+      ${[236, 250, 264, 278].map((y, i) => `<path d="M0 ${y} ${[...Array(10)].map((_, j) => `q15 ${j % 2 ? 6 : -6} 30 0`).join(' ')}" ${ln} stroke="${esc(i % 2 ? sea2 : sea)}" stroke-width="2" opacity="${.5 + i * .1}"/>`).join('')}`;
+  } else if (s.family === 'autumn') {
+    const leaf = (x, y, a, c, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M0 -11 C7 -6 7 5 0 11 C-7 5 -7 -6 0 -11Z" fill="${esc(c)}" opacity=".85"/><path d="M0 -9 L0 13" stroke="#6b4a32" stroke-width="1" opacity=".6"/></g>`;
+    art = `<path d="M302 18 C280 26 260 30 238 46 M270 26 C266 16 268 8 272 2" ${ln} stroke="#6b4a32" stroke-width="2.2" opacity=".7"/>
+      ${[[238, 52, 30, 0, 1.1], [270, 32, -20, 1, 1], [252, 92, 70, 2, .9], [282, 128, -40, 3, 1], [236, 148, 120, 4, .8], [14, 150, -60, 1, .9], [20, 220, 40, 2, 1], [286, 80, 10, 0, .8]].map(([x, y, a, k, z]) => leaf(x, y, a, hue(20, 95, k), z)).join('')}
+      <path d="M0 276 C60 266 120 280 180 270 C230 262 270 272 300 266 L300 290 L0 290Z" fill="${esc(hue(20, 95, 1))}" opacity=".25"/>`;
+  } else {
+    const flake = (x, y, rr, c) => `<g transform="translate(${x} ${y})" stroke="${esc(c)}" stroke-width="1.4" stroke-linecap="round" opacity=".8">${[0, 60, 120].map(a => `<path d="M${-rr} 0 H${rr}" transform="rotate(${a})"/>`).join('')}${[0, 60, 120, 180, 240, 300].map(a => `<path d="M${rr * .55} 0 l${rr * .25} ${-rr * .22} M${rr * .55} 0 l${rr * .25} ${rr * .22}" transform="rotate(${a})"/>`).join('')}</g>`;
+    art = `${[[240, 34, 9], [276, 66, 7], [226, 104, 6], [284, 128, 8], [252, 150, 5], [16, 160, 6], [22, 220, 7], [270, 18, 5]].map(([x, y, rr], i) => flake(x, y, rr, i % 2 ? '#a9bdd6' : '#8fa6c4')).join('')}
+      ${[[236, 70], [260, 100], [290, 40], [214, 140], [12, 196], [30, 260]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#9fb4cf" opacity=".8"/>`).join('')}
+      <path d="M0 270 C70 256 150 276 210 262 C250 254 280 262 300 258 L300 290 L0 290Z" fill="#ffffff" opacity=".85"/><path d="M0 270 C70 256 150 276 210 262 C250 254 280 262 300 258" ${ln} stroke="#b9c8da" stroke-width="1.2"/>`;
+  }
+  return `<g class="scene" aria-hidden="true">${sky}${art}</g>`;
+}
 function lookFace(l, big) {
   const z = id => zoneHex((l.zones || {})[id]), f = (id, extra = '') => { const h = z(id); return h ? `fill="${esc(h)}" ${extra}` : 'fill="none" stroke="var(--faint)" stroke-dasharray="3 3"'; };
   const st = (id, w) => { const h = z(id); return h ? `stroke="${esc(h)}" stroke-width="${w}"` : `stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"`; };
@@ -124,12 +156,11 @@ function lookFace(l, big) {
   const hh = hs && hs.hair && okHex(hs.hair.hex) ? hs.hair.hex : '#8a7663';
   const hair = `fill="${esc(hh)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"`;
   const fo = faceOutline();
-  // A backdrop evocative of the season: soft, blurred pools of its palette (the look's season, else yours)
-  const bs = K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason), pal = bs ? bs.colours.filter(c => okHex(c.hex)) : [];
-  const bg = pal.length ? [[30, 40, 110], [270, 30, 100], [20, 270, 120], [280, 260, 110], [150, 0, 80]].map(([cx, cy, rr], i) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${esc(pal[Math.floor(i * pal.length / 5)].hex)}" opacity=".32"/>`).join('') : '';
+  // A backdrop of the season out in the world (the look's season, else yours), tinted with its palette
+  const bg = seasonScene(K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason));
   return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
-    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzWash" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs>
-    ${bg ? `<g filter="url(#fzWash)">${bg}</g>` : ''}
+    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    ${bg}
     <g transform="translate(120 0) scale(${fo.sx} 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
     <path d="M100 240 L98 272 M140 240 L142 272" ${ink} stroke-width="1.6" opacity=".55"/>
