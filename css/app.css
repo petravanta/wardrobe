@@ -425,3 +425,4 @@ nav.tabs.subtabs button{font-size:14px;padding:6px 12px 7px;margin-bottom:-1px}
 @media (max-width:760px){.apply-view{grid-template-columns:1fr}.apply-fig{top:0;z-index:3;padding:8px}.apply-fig .face-lg{max-height:36vh}}
 .apply-view > *{min-width:0}
 .apply-fig .face-lg{height:auto}
+.lz-head .pill.own{flex:none;margin-left:auto}

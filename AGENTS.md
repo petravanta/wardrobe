@@ -98,8 +98,8 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   a choice on them. In the editor, chips that score ≥ `VIBE_FIT` get `vibe` and the rest `off-vibe` (faded, never hidden).
   `lookStart(season)` is the New look screen (`lookStarts` holds its drafts; `startSeason` is its season picker, reset by
   *New look*). A season's or vibe's `skip` (zone id → why) is a part it usually leaves out: `zoneSkip()`; Suggestions leave
-  it empty and the editor says why, but it can still be filled. Suggested parts carry `auto: true` (`lookSuggest()` redoes them on a vibe or season change and on
-  *Shuffle*); your own picks and `none: true` (left out) are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
+  it empty and the editor says why, but it can still be filled. Parts you pick carry `own: true`; `lookSuggest()` redoes every other part on a vibe or season change and on
+  *Shuffle*, so older saved looks regenerate too); `own` and `none: true` (left out) parts are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
 - **How to apply**: the Make-up tab's `apply` view, `renderApply()` / `applyPane()`; state in `applySt` (look id, an unsaved
   `draft` from the editor, `shown` step ids, never saved). `lookFace(l, true, shown)` draws only the shown parts;
   `applyPlay()` fades a part in with a brush on `BRUSH[zone]` (SMIL animateMotion), steps from `data/application.json`,
