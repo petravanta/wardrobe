@@ -92,7 +92,7 @@ function lookFace(l, big) {
   // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline
   const pw = (id, op) => z(id) ? `fill="${esc(z(id))}" opacity="${op}" filter="url(#fzSoft)"` : f(id);
   const ps = (id, w, op) => z(id) ? `fill="none" stroke="${esc(z(id))}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" filter="url(#fzSoft)"` : st(id, 1.5) + ' fill="none"';
-  return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 240 300" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
+  return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
     <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>
     <path d="M30 206 C18 120 44 24 120 22 C196 24 222 120 210 206" ${ink} stroke-width="1.6" opacity=".5"/>
     <path d="M100 240 L98 272 M140 240 L142 272" ${ink} stroke-width="1.6" opacity=".55"/>
@@ -106,7 +106,11 @@ function lookFace(l, big) {
     ${g('cheeks', `<ellipse cx="80" cy="176" rx="20" ry="13" transform="rotate(-12 80 176)" ${pw('cheeks', .55)}/><ellipse cx="160" cy="176" rx="20" ry="13" transform="rotate(12 160 176)" ${pw('cheeks', .55)}/>`)}
     ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .9)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .9)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .7)}/>`)}
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
-    ${g('nails', [88, 104, 120, 136, 152].map(x => `<rect x="${x - 6}" y="278" width="12" height="18" rx="6" ${f('nails')}/>`).join(''))}
+    ${g('nails', `<g transform="rotate(6 262 240)">
+      <path d="M236 286 L236 262 C230 254 221 245 216 237 Q212 228 220 226 Q226 225 236 240 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="var(--surface)" ${ink} stroke-width="1.6"/>
+      ${[[238.5, 192, 7, 10], [252.5, 182, 7, 10], [266.5, 186, 7, 10], [280, 199, 6, 9]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3.5" ${f('nails')}/>`).join('')}
+      <ellipse cx="219.5" cy="230" rx="3.5" ry="5" transform="rotate(-40 219.5 230)" ${f('nails')}/>
+    </g>`)}
   </svg>`;
 }
 function renderLooks() {
@@ -163,10 +167,10 @@ function zonePicker(z, s, v, vb) {
   const targets = all.filter(t => left.some(m => m.hex === t.hex) || (v && v.find && v.hex === t.hex)); // the chosen one stays even if you have it now
   const cur = x => v && !v.find && v.shade === x.id;
   return `<div class="lz-pick stack">
-    ${mine.length ? `<div><p class="small muted lz-sub">From your make-up${vb ? ` <span class="vibe-key">(ringed: fits ${esc(vb.name.toLowerCase())})</span>` : ''}</p><ul class="lz-shades">${mine.map(({ c, x, fits, sc: vs }) => `<li><button type="button" class="shade-chip${cur(x) ? ' on' : ''}${vb && vs >= VIBE_FIT ? ' vibe' : ''}" data-look-shade="${esc(c.id)}|${esc(x.id)}" aria-pressed="${cur(x)}" title="${esc([x.name, c.brand, c.name].filter(Boolean).join(' · '))}"><i style="background:${esc(shadeBg(x))};color:${inkOn(x.hex)}">${fits ? '✓' : ''}</i><span>${esc(x.name || c.name || cosTypeName(c))}</span><span class="muted">${esc(c.brand || '')}</span></button></li>`).join('')}</ul>${s && !mine.some(m => m.fits) ? '<p class="small muted" style="margin:4px 0 0">None of these is in your season’s palette; a season colour below is something to look for.</p>' : ''}</div>`
+    ${mine.length ? `<div><p class="small muted lz-sub">From your make-up${vb ? ` <span class="vibe-key">· <b>fits ${esc(vb.name.toLowerCase())}</b> marked, the rest faded</span>` : ''}</p><ul class="lz-shades">${mine.map(({ c, x, fits, sc: vs }) => `<li><button type="button" class="shade-chip${cur(x) ? ' on' : ''}${vb ? (vs >= VIBE_FIT ? ' vibe' : ' off-vibe') : ''}" data-look-shade="${esc(c.id)}|${esc(x.id)}" aria-pressed="${cur(x)}" title="${esc([x.name, c.brand, c.name].filter(Boolean).join(' · '))}"><i style="background:${esc(shadeBg(x))};color:${inkOn(x.hex)}">${fits ? '✓' : ''}</i><span>${esc(x.name || c.name || cosTypeName(c))}</span><span class="muted">${esc(c.brand || '')}</span></button></li>`).join('')}</ul>${s && !mine.some(m => m.fits) ? '<p class="small muted" style="margin:4px 0 0">None of these is in your season’s palette; a season colour below is something to look for.</p>' : ''}</div>`
       : `<p class="small muted" style="margin:0">No ${esc(z.name.toLowerCase())} make-up with a colour yet.</p>`}
     ${s && all.length && !targets.length ? `<p class="small muted" style="margin:0">Your ✓ shades already cover every ${esc(s.name)} colour for this.</p>` : ''}
-    ${targets.length ? `<div><p class="small muted lz-sub">${esc(s.name)} colours to look for${vb ? ` · ${esc(vb.name.toLowerCase())}` : ''}</p><div class="chips">${targets.map(c => `<button type="button" class="chip" data-look-find="${esc(c.hex)}|${esc(c.name)}" aria-pressed="${!!(v && v.find && v.hex === c.hex)}"><i class="swatch" style="background:${esc(c.hex)}"></i>${esc(c.name)}</button>`).join('')}</div></div>` : ''}
+    ${targets.length ? `<div><p class="small muted lz-sub">${esc(s.name)} colours to look for${vb ? ` · ${esc(vb.name.toLowerCase())}` : ''}</p><div class="chips">${targets.map(c => `<button type="button" class="chip${vb ? (sc(c.hex) >= VIBE_FIT ? ' vibe' : ' off-vibe') : ''}" data-look-find="${esc(c.hex)}|${esc(c.name)}" aria-pressed="${!!(v && v.find && v.hex === c.hex)}"><i class="swatch" style="background:${esc(c.hex)}"></i>${esc(c.name)}</button>`).join('')}</div></div>` : ''}
     ${v ? '<div><button type="button" class="btn ghost sm" data-look-clear>Clear this part</button></div>' : ''}
   </div>`;
 }
@@ -191,11 +195,13 @@ function lookSuggest(l, all) {
   return { ...l, zones };
 }
 let lookStarts = [];
-function lookStart() {
-  const season = doc.settings.colourSeason || '', s = K.byId.colourSeasons.get(season);
+let startSeason = null; // the season picked on Start a look (yours until you change it)
+function lookStart(season = startSeason !== null ? startSeason : doc.settings.colourSeason || '') {
+  startSeason = season; const s = K.byId.colourSeasons.get(season);
   lookStarts = [null, ...K.vibes].map(vb => ({ vb, look: lookSuggest({ id: '', season, vibe: vb ? vb.id : undefined, zones: {} }) }));
   const card = (i, look, name, blurb, cls = '') => `<li><button type="button" class="card${cls}" data-look-start="${i}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap"><span class="start-sw">${K.faceZones.map(z => zoneHex(look.zones[z.id])).filter(Boolean).map(h => `<i class="swatch" style="background:${esc(h)}"></i>`).join('')}</span><b>${esc(name)}</b><span>${esc(blurb)}</span></span></button></li>`;
   openDrawer(`<h2>Start a look</h2>
+  <div class="row"><label class="small muted" for="startSeason">Season</label><select id="startSeason"><option value="">None (your shades only)</option>${Object.entries(CS_FAMILY).map(([fam, name]) => `<optgroup label="${name}">${K.colourSeasons.filter(x => x.family === fam).map(x => `<option value="${esc(x.id)}"${season === x.id ? ' selected' : ''}>${esc(x.name)}${x.id === doc.settings.colourSeason ? ' (yours)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>
   <p class="small muted">${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'} Pick one to start from; you can change every part after.</p>
   <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card(i, look, vb ? vb.name : 'Season best', vb ? vb.blurb : 'The closest matches, with no particular mood.')).join('')}${card('blank', { zones: {} }, 'Blank', 'Start empty and choose every part yourself.', ' start-blank')}</ul>`, 'start-panel');
 }
@@ -204,10 +210,10 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-zone]'); if (!t) return;
   const d = t.dataset;
   if (d.look && !t.closest('#layer')) { lookEd = null; return lookForm(structuredClone(lookById(d.look))); }
-  if (d.lookAct === 'new') { lookEd = null; return lookStart(); }
+  if (d.lookAct === 'new') { lookEd = null; startSeason = null; return lookStart(); }
   if (d.lookStart !== undefined && t.closest('#layer')) {
     lookEd = null; const st = lookStarts[+d.lookStart];
-    if (!st) return lookForm({ id: uid(), name: '', season: doc.settings.colourSeason || '', zones: {} }, 'lips');
+    if (!st) return lookForm({ id: uid(), name: '', season: startSeason || '', zones: {} }, 'lips');
     return lookForm({ ...st.look, id: uid(), name: st.vb ? st.vb.name : '' });
   }
   if (!lookEd || !t.closest('#layer')) return;
@@ -224,7 +230,7 @@ document.addEventListener('click', e => {
   if (d.lookDel) { if (!confirm('Delete this look? Your make-up stays.')) return; remove('looks', d.lookDel); lookEd = null; closeDrawer(); render(); return toast('Look deleted'); }
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.zone && lookEd) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } if (e.key === 'Enter' && e.target.id === 'lkName') { e.preventDefault(); e.target.blur(); } });
-document.addEventListener('change', e => { if (e.target.id === 'lkSeason' && lookEd) lookForm({ ...lookRead(), season: e.target.value }); });
+document.addEventListener('change', e => { if (e.target.id === 'startSeason') return lookStart(e.target.value); if (e.target.id === 'lkSeason' && lookEd) lookForm({ ...lookRead(), season: e.target.value }); });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'lookForm' || !lookEd) return;
   e.preventDefault(); const l = lookRead(); if (!l.name) l.name = 'Look';
