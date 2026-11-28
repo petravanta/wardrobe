@@ -304,7 +304,8 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   mascara and setting steps when you own those products), each with its area and technique, placement for your face
   shape (`settings.faceShape`, picked or found with a three-question quiz) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
   *Brushes and tools* types on the Make-up tab), else the kind to use. Ticks are not saved. The face chart of every
-  look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one).
+  look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), on a soft wash of the
+  season's palette.
 - **Leave out** (Looks view): parts, finishes and make-up types suggestions never use (`settings.lookOut`); you can
   still pick them yourself.
 

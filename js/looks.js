@@ -124,8 +124,12 @@ function lookFace(l, big) {
   const hh = hs && hs.hair && okHex(hs.hair.hex) ? hs.hair.hex : '#8a7663';
   const hair = `fill="${esc(hh)}" stroke="var(--muted)" stroke-width="1.4" stroke-opacity=".5"`;
   const fo = faceOutline();
+  // A backdrop evocative of the season: soft, blurred pools of its palette (the look's season, else yours)
+  const bs = K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason), pal = bs ? bs.colours.filter(c => okHex(c.hex)) : [];
+  const bg = pal.length ? [[30, 40, 110], [270, 30, 100], [20, 270, 120], [280, 260, 110], [150, 0, 80]].map(([cx, cy, rr], i) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${esc(pal[Math.floor(i * pal.length / 5)].hex)}" opacity=".32"/>`).join('') : '';
   return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
-    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzWash" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs>
+    ${bg ? `<g filter="url(#fzWash)">${bg}</g>` : ''}
     <g transform="translate(120 0) scale(${fo.sx} 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
     <path d="M100 240 L98 272 M140 240 L142 272" ${ink} stroke-width="1.6" opacity=".55"/>
