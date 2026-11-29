@@ -153,6 +153,8 @@
 .fig-tools{justify-content:center;margin-top:-6px}
 .fig-tools .grow{flex:1}
 .fig-hint{text-align:center}
+.fig-hint.row{display:flex;align-items:center;gap:8px;text-align:left}.fig-hint .grow,.start-pick .grow{flex:1}
+.eyes-btn{white-space:nowrap}
 .owords.center{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:-6px}
 .fig-lg:not(.arranging)>span[data-lay-item]{cursor:pointer}
 .fig-lg:not(.arranging)>span[data-lay-item]:focus-visible{outline:3px solid var(--accent);outline-offset:1px;z-index:50!important}

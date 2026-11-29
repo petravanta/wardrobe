@@ -18,7 +18,8 @@
       "hue": {"$ref": "#/definitions/hue"},
       "skip": {"type": "object", "description": "Face zones (face-zones.json id) this vibe usually leaves out, each with why. Suggest leaves them empty; you can still fill them.", "additionalProperties": {"type": "string", "minLength": 1}},
       "seasons": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "minItems": 1, "description": "Colour season ids (colour-seasons.json) this vibe suits. Left out means every season. Seasons not listed don't offer it, unless a look already has it."},
-      "linerStyle": {"enum": ["wing", "smoky"], "description": "Liner style a new look in this vibe starts with (look.linerStyle)."},
+      "linerStyle": {"enum": ["wing"], "description": "Liner style a new look in this vibe starts with (look.linerStyle)."},
+      "lidStyle": {"enum": ["smoky"], "description": "Eyelid style a new look in this vibe starts with (look.lidStyle; Goth: smoky)."},
       "finishes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "Finish ids (finishes.json) your shades get a lift for."},
       "zones": {
         "type": "object",

@@ -12,7 +12,7 @@
     "area": {"type": "string", "minLength": 1},
     "technique": {"type": "string", "minLength": 1},
     "shapes": {"type": "object", "description": "Per face-shapes.json id: where to place it for that shape.", "additionalProperties": {"type": "string", "minLength": 1}},
-    "variants": {"type": "object", "description": "Extra instructions shown when the look asks for them (the liner's wing, smoky and waterline).", "additionalProperties": {"type": "string", "minLength": 1}},
+    "variants": {"type": "object", "description": "Extra instructions shown when the look asks for them (the liner's wing and waterline, the eyelid's smoky).", "additionalProperties": {"type": "string", "minLength": 1}},
     "tools": {"type": "array", "items": {"type": "string"}, "description": "Tool options: cosmetic-types.json ids in the tools group, or fingers."}
   }}
 }

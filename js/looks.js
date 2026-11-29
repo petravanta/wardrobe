@@ -100,11 +100,26 @@ function avatarColours(l) {
 // Now and then the big chart opens its eyes for a moment, follows the pointer, and closes them again, so the
 // eyeshadow shows most of the time. Never with reduced motion
 let faceTimer = null;
+const EYES = { blink: 'Eyes: blinking', open: 'Eyes: open', closed: 'Eyes: closed' }, eyesMode = () => EYES[doc.settings.eyes] ? doc.settings.eyes : 'blink';
+const eyesBtn = () => `<button type="button" class="btn ghost sm eyes-btn" data-eyes title="Switch between eyes blinking now and then, open, or closed">${EYES[eyesMode()]}</button>`;
+function eyesApply() {
+  const m = eyesMode();
+  $$('svg.face-lg').forEach(f => { if (m !== 'blink') f.classList.toggle('awake', m === 'open'); });
+  $$('[data-eyes]').forEach(b => { b.textContent = EYES[m]; });
+  if (m === 'blink') faceWake();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-eyes]'); if (!b) return;
+  e.stopImmediatePropagation();
+  const order = ['blink', 'open', 'closed'], m = order[(order.indexOf(eyesMode()) + 1) % 3];
+  setSetting('eyes', m === 'blink' ? undefined : m); eyesApply();
+}, true);
 function faceWake() {
+  if (eyesMode() !== 'blink') { $$('svg.face-lg').forEach(f => f.classList.toggle('awake', eyesMode() === 'open')); return; }
   if (faceTimer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const later = ms => { faceTimer = setTimeout(tick, ms); };
   const tick = () => {
-    const fs = $$('svg.face-lg'); if (!fs.length) { faceTimer = null; return; }
+    const fs = $$('svg.face-lg'); if (!fs.length || eyesMode() !== 'blink') { faceTimer = null; return; }
     fs.forEach(f => f.classList.add('awake')); faceTimer = setTimeout(() => { $$('svg.face-lg').forEach(g => g.classList.remove('awake')); later(lookEd ? 1500 + Math.random() * 2500 : 4500 + Math.random() * 7000); }, 1500 + Math.random() * 1500);
   };
   later(2000 + Math.random() * 3000);
@@ -175,10 +190,13 @@ function lookFace(l, big, shown) {
   const g = (id, inner) => `<g data-zone="${id}"${big && !shown ? ` class="fz${lookEd && lookEd.zone === id ? ' on' : ''}" role="button" tabindex="0" aria-label="${esc(kname('faceZones', id))}"` : ''}>${inner}</g>`;
   const ink = 'stroke="var(--muted)" stroke-linecap="round" fill="none"';
   // Eyes closed, as on a make-up artist's face chart: the whole lid shows, the lash line carries the liner
-  // Liner sits under the open eye (its smoky wash would otherwise cover it) and over the lid when closed
-  const linerG = (cx, d) => `${g('liner', `${z('liner') && l.linerStyle === 'smoky' ? `<path d="M${cx - 22} 131 Q${cx} 108 ${cx + 22} 130 Q${cx} 142 ${cx - 22} 131Z" fill="url(#smk${esc(z('liner').slice(1))})" filter="url(#fzSoft)"/>` : ''}<path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131 ${l.linerStyle === 'wing' ? `L${cx + 21 + d * 13} 121` : `L${cx + 21 + d * 6} 127`}" fill="none" ${st('liner', l.linerStyle === 'smoky' ? 3.2 : 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
+  // Liner sits under the open eye and over the lid when closed. d is -1 for the eye on the left, 1 on the right: the outer corner is cx + d*21
+  const linerG = (cx, d) => `${g('liner', `<path d="M${cx - d * 21} 131 Q${cx} 141 ${cx + d * 21} 131 ${l.linerStyle === 'wing' ? `L${cx + d * 34} 121` : `L${cx + d * 27} 127`}" fill="none" ${st('liner', 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
   // The lid is a wash, densest at the lash line and fading up; the crease a blended shadow (never flat paint, even in black)
-  const eye = (cx, d) => `${g('lid', `<path d="M${cx - 21} 131 Q${cx} 112 ${cx + 21} 131 Q${cx} 141 ${cx - 21} 131Z" ${z('lid') ? `fill="url(#lidG${esc(z('lid').slice(1))})" filter="url(#fzLid)"` : f('lid')}/>`)}
+  const smoky = l.lidStyle === 'smoky' || l.linerStyle === 'smoky', lidId = cx => `lidH${smoky ? 's' : ''}${(z('lid') || '').slice(1)}${cx}`;
+  const lidPath = (cx, d) => smoky ? `M${cx - d * 21} 131 Q${cx - d * 3} 106 ${cx + d * 26} 122 Q${cx + d * 24} 132 ${cx + d * 19} 134 Q${cx} 141 ${cx - d * 21} 131Z` : `M${cx - 21} 131 Q${cx} 112 ${cx + 21} 131 Q${cx} 141 ${cx - 21} 131Z`;
+  const eye = (cx, d) => `${g('browbone', `<ellipse cx="${cx + d * 5}" cy="113" rx="17" ry="4.5" transform="rotate(${d * 6} ${cx + d * 5} 113)" ${z('browbone') ? `fill="${esc(z('browbone'))}" opacity=".55" filter="url(#fzLid)"` : big ? f('browbone') : 'fill="none"'}/>`)}
+    ${g('lid', `<path d="${lidPath(cx, d)}" ${z('lid') ? `fill="url(#${lidId(cx)})" mask="url(#lidFade${smoky ? 'S' : ''})" filter="url(#${smoky ? 'fzSoft' : 'fzLid'})"` : f('lid')}/>${z('lid') && smoky ? `<path d="M${cx - d * 2} 136 Q${cx + d * 11} 141 ${cx + d * 22} 132" fill="none" stroke="${esc(z('lid'))}" stroke-width="3.2" stroke-linecap="round" opacity=".5" filter="url(#fzLid)"/>` : ''}`)}
     ${g('crease', `<path d="M${cx - 23} 128 Q${cx} 104 ${cx + 23} 128" fill="none" ${st('crease', 5)} stroke-linecap="round" opacity="${z('crease') ? '.5' : '.75'}"${z('crease') ? ' filter="url(#fzLid)"' : ''}/>`)}
     ${linerG(cx, d)}
     <g class="shut"><path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131" ${ink} stroke-width="1.6" opacity=".8"/>
@@ -186,9 +204,10 @@ function lookFace(l, big, shown) {
     ${big ? `<g class="eye-open"><clipPath id="eyeClip${cx}"><path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z"/></clipPath>
       <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z" fill="#fbfaf8"/>
       <g clip-path="url(#eyeClip${cx})"><g class="iris" data-cx="${cx}"><circle cx="${cx}" cy="130" r="7" fill="${esc(av.eyes)}"/><circle cx="${cx}" cy="130" r="3" fill="#1a1a1a"/><circle cx="${cx + 2}" cy="128" r="1.3" fill="#fff"/></g></g>
-      <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 ${l.linerStyle === 'wing' ? `L${cx + 19 + d * 13} 121` : `L${cx + 19 + d * 6} 127`}" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${l.waterline ? `<path d="M${cx - 16} 133 Q${cx} 139.5 ${cx + 16} 133" fill="none" stroke="${esc(z('liner'))}" stroke-width="1.8" stroke-linecap="round"/>` : ''}` : ''}
+      <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - d * 19} 131 Q${cx} 118 ${cx + d * 19} 131 ${l.linerStyle === 'wing' ? `L${cx + d * 32} 121` : `L${cx + d * 25} 127`}" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${l.waterline ? `<path d="M${cx - 16} 133 Q${cx} 139.5 ${cx + 16} 133" fill="none" stroke="${esc(z('liner'))}" stroke-width="1.8" stroke-linecap="round"/>` : ''}` : ''}
       ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} -5" ${ink} stroke-width="1.2" opacity=".7"/>`).join('')}
-      <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}`;
+      <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}
+    ${g('inner', `<circle cx="${cx - d * 21}" cy="131.5" r="3.4" ${z('inner') ? `fill="${esc(z('inner'))}" opacity=".8" filter="url(#fzLid)"` : big ? f('inner') : 'fill="none"'}/>`)}`;
 
   // Soft edges (blur) on powders once they have a colour; an empty part is a dashed outline. Powders are drawn as the
   // sheer wash they are on skin, not the pan colour; the vibe sets how strong (Barely there faint, Dramatic strong)
@@ -200,8 +219,8 @@ function lookFace(l, big, shown) {
   const fo = faceOutline();
   // A backdrop of the season out in the world (the look's season, else yours), tinted with its palette
   const bg = seasonScene(K.byId.colourSeasons.get(l.season) || K.byId.colourSeasons.get(doc.settings.colourSeason));
-  return `<svg class="face${big ? ' face-lg' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
-    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzLid" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>${z('lid') ? `<linearGradient id="lidG${esc(z('lid').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="137" x2="0" y2="113"><stop offset="0" stop-color="${esc(z('lid'))}" stop-opacity=".78"/><stop offset=".6" stop-color="${esc(z('lid'))}" stop-opacity=".55"/><stop offset="1" stop-color="${esc(z('lid'))}" stop-opacity=".18"/></linearGradient>` : ''}<filter id="fzBlend" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>${z('liner') && l.linerStyle === 'smoky' ? `<linearGradient id="smk${esc(z('liner').slice(1))}" gradientUnits="userSpaceOnUse" x1="0" y1="139" x2="0" y2="112"><stop offset="0" stop-color="${esc(z('liner'))}" stop-opacity=".7"/><stop offset=".55" stop-color="${esc(z('liner'))}" stop-opacity=".32"/><stop offset="1" stop-color="${esc(z('liner'))}" stop-opacity="0"/></linearGradient>` : ''}</defs>
+  return `<svg class="face${big ? ' face-lg' : ''}${big && eyesMode() === 'open' ? ' awake' : ''}" viewBox="0 0 300 290" aria-hidden="${big ? 'false' : 'true'}" role="img" aria-label="Face chart">
+    <defs><filter id="fzSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><filter id="fzLid" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>${z('lid') ? [[86, -1], [154, 1]].map(([cx, d]) => `<linearGradient id="${lidId(cx)}" gradientUnits="userSpaceOnUse" x1="${cx - d * 21}" y1="0" x2="${cx + d * (smoky ? 26 : 21)}" y2="0"><stop offset="0" stop-color="${esc(z('lid'))}" stop-opacity="${smoky ? '.5' : '.22'}"/><stop offset=".45" stop-color="${esc(z('lid'))}" stop-opacity="${smoky ? '.85' : '.62'}"/><stop offset="1" stop-color="${esc(z('lid'))}" stop-opacity="${smoky ? '.95' : '.88'}"/></linearGradient>`).join('') : ''}<linearGradient id="lidV" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="110"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient><mask id="lidFade" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="290"><rect x="0" y="95" width="300" height="50" fill="url(#lidV)"/></mask><linearGradient id="lidVS" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="104"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><mask id="lidFadeS" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="290"><rect x="0" y="95" width="300" height="50" fill="url(#lidVS)"/></mask>}<filter id="fzBlend" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>}</defs>
     ${bg}
     <g class="face-art" transform="translate(120 0) scale(${fo.sx} 1) translate(-120 0)">
     <path d="M120 16 C60 16 27 58 27 122 C27 160 25 190 22 212 Q22 220 32 219 L208 219 Q218 220 218 212 C215 190 213 160 213 122 C213 58 180 16 120 16Z" ${hair}/>
@@ -220,9 +239,9 @@ function lookFace(l, big, shown) {
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
     </g>
     ${g('nails', `<g transform="translate(508 0) scale(-1 1)"><g transform="rotate(6 262 240) translate(262 286) scale(.84 1.1) translate(-262 -286)">
-      <path d="M236 286 L236 262 C230 254 221 245 216 237 Q212 228 220 226 Q226 225 236 240 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="${esc(av.skin)}" ${ink} stroke-width="1.6"/>
+      <path d="M236 286 L236 274 C228 268 219 257 217.5 245 Q216.5 231 221.5 220 Q225.5 212 230.5 214.5 Q234.5 217 233.5 225 Q233.5 232 236 238 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="${esc(av.skin)}" ${ink} stroke-width="1.6"/>
       ${[[238.5, 192, 7, 10], [252.5, 182, 7, 10], [266.5, 186, 7, 10], [280, 199, 6, 9]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3.5" ${f('nails')}/>`).join('')}
-      <ellipse cx="219.5" cy="230" rx="3.5" ry="5" transform="rotate(-40 219.5 230)" ${f('nails')}/>
+      <ellipse cx="226.6" cy="219.5" rx="3.2" ry="4.6" transform="rotate(24 226.6 219.5)" ${f('nails')}/>
     </g></g>`)}
   </svg>`;
 }
@@ -263,6 +282,7 @@ function lookRead() {
   return { ...l, name: nm ? nm.value.trim() : l.name, notes: notes ? notes.value.trim() || undefined : l.notes, words: form ? formWords(new FormData(form), l) : l.words };
 }
 function lookForm(l, zone) {
+  if (l.linerStyle === 'smoky') { l = { ...l, lidStyle: 'smoky' }; delete l.linerStyle; }
   if (!lookEd || lookEd.look.id !== l.id) lookEd = { look: l, zone: zone || null }; else { lookEd.look = l; if (zone !== undefined) lookEd.zone = zone; }
   const keep = $('#layer .op-side') ? $('#layer .op-side').scrollTop : 0, same = !!$(`#layer [data-look-ed="${CSS.escape(l.id)}"]`);
   const s = K.byId.colourSeasons.get(l.season), vb = vibeOf(l), saved = !!lookById(l.id), zid = lookEd.zone;
@@ -270,7 +290,7 @@ function lookForm(l, zone) {
     const v = (l.zones || {})[z.id], h = zoneHex(v), open = zid === z.id;
     return `<div class="lz${open ? ' open' : ''}"><button type="button" class="lz-head" data-look-zone="${z.id}" aria-expanded="${open}"><i class="lz-sw" style="${h ? `background:${esc(h)}` : ''}"></i><b>${esc(z.name)}</b><span class="small muted">${esc(zoneText(v))}</span>${v && v.own ? '<span class="pill own" title="Shuffle and vibe changes keep it">Your pick</span>' : ''}${zoneFit(z, s, vb, v)}</button>${open ? zonePicker(z, s, v, vb) : ''}</div>`;
   };
-  openDrawer(`<div class="op-fig" data-look-ed="${esc(l.id)}">${lookFace(l, true)}<p class="small muted fig-hint">Tap a part of the face to choose its colour.</p></div>
+  openDrawer(`<div class="op-fig" data-look-ed="${esc(l.id)}">${lookFace(l, true)}<p class="small muted fig-hint row"><span class="grow">Tap a part of the face to choose its colour.</span>${eyesBtn()}</p></div>
   <div class="op-side">
     <label class="sr-only" for="lkName">Look name</label><input type="text" id="lkName" class="title-edit" value="${esc(l.name || '')}" placeholder="Name this look" autocomplete="off" enterkeyhint="done">
     <div class="row"><label class="small muted" for="lkSeason">Season</label><select id="lkSeason"><option value="">None</option>${Object.entries(CS_FAMILY).map(([f, name]) => `<optgroup label="${name}">${K.colourSeasons.filter(x => x.family === f).map(x => `<option value="${esc(x.id)}"${l.season === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -303,7 +323,8 @@ function zonePicker(z, s, v, vb) {
   return `<div class="lz-pick stack">
     ${!v || !v.none ? `<div class="row"><button type="button" class="btn ghost sm" data-look-clear>Leave this part out</button>${v && v.own ? '<button type="button" class="btn ghost sm" data-look-unpin>Let Shuffle choose</button>' : ''}</div>` : '<p class="small muted" style="margin:0">Left out of this look. Pick a colour below to add it back.</p>'}
     ${(sk => sk ? `<p class="small lz-skip"><b>${sk[0] === 'You' ? 'Left out of your suggestions.' : `Often skipped for ${esc(sk[0])}.`}</b> ${esc(sk[1])} Still yours to choose.</p>` : '')(zoneSkip(z, s, vb))}
-    ${z.id === 'liner' ? `<div class="row liner-opts"><div class="chips" role="group" aria-label="Liner style">${[['line', 'Line'], ['wing', 'Wing'], ['smoky', 'Smoky']].map(([k, n]) => `<button type="button" class="chip" data-liner-style="${k}" aria-pressed="${(lv.linerStyle || 'line') === k}">${n}</button>`).join('')}</div><label class="row small"><input type="checkbox" id="lkWaterline"${lv.waterline ? ' checked' : ''}> Waterline too</label></div>` : ''}
+    ${z.id === 'lid' ? `<div class="row liner-opts"><div class="chips" role="group" aria-label="Eyelid style">${[['soft', 'Soft'], ['smoky', 'Smoky']].map(([k, n]) => `<button type="button" class="chip" data-lid-style="${k}" aria-pressed="${(lv.lidStyle === 'smoky' || lv.linerStyle === 'smoky' ? 'smoky' : 'soft') === k}">${n}</button>`).join('')}</div><span class="small muted">Smoky: deepest on the outer lid, blended up and out, smudged under the lower lashes.</span></div>` : ''}
+    ${z.id === 'liner' ? `<div class="row liner-opts"><div class="chips" role="group" aria-label="Liner style">${[['line', 'Line'], ['wing', 'Wing']].map(([k, n]) => `<button type="button" class="chip" data-liner-style="${k}" aria-pressed="${(lv.linerStyle === 'wing' ? 'wing' : 'line') === k}">${n}</button>`).join('')}</div><label class="row small"><input type="checkbox" id="lkWaterline"${lv.waterline ? ' checked' : ''}> Waterline too</label></div>` : ''}
     ${mine.length ? `<div><p class="small muted lz-sub">From your make-up${vb ? ` <span class="vibe-key">· <b>fits ${esc(vb.name.toLowerCase())}</b> marked, the rest faded</span>` : ''}</p><ul class="lz-shades">${mine.map(({ c, x, fits, sc: vs }) => `<li><button type="button" class="shade-chip${cur(x) ? ' on' : ''}${vb ? (vs >= VIBE_FIT ? ' vibe' : ' off-vibe') : ''}" data-look-shade="${esc(c.id)}|${esc(x.id)}" aria-pressed="${cur(x)}" title="${esc([x.name, c.brand, c.name].filter(Boolean).join(' · '))}"><i style="background:${esc(shadeBg(x))};color:${inkOn(x.hex)}">${fits ? '✓' : ''}</i><span>${esc(x.name || c.name || cosTypeName(c))}</span><span class="muted">${esc(c.brand || '')}</span></button></li>`).join('')}</ul>${s && !mine.some(m => m.fits) ? '<p class="small muted" style="margin:4px 0 0">None of these is in your season’s palette; a season colour below is something to look for.</p>' : ''}</div>`
       : `<p class="small muted" style="margin:0">No ${esc(z.name.toLowerCase())} make-up with a colour yet.</p>`}
     ${s && all.length && !targets.length ? `<p class="small muted" style="margin:0">Your ✓ shades already cover every ${esc(s.name)} colour for this.</p>` : ''}
@@ -322,6 +343,7 @@ function lookSuggest(l, rand, wide) {
   // a vibe may move a part's lightness range (Goth: a deep lid), so it can reach colours the part usually doesn't take
   for (const z0 of K.faceZones) {
     const vr = vb && vb.zones && vb.zones[z0.id], z = vr && vr.range ? { ...z0, lightness: vr.range } : z0;
+    if (z.optional && !(vb && vb.zones && vb.zones[z.id])) continue; // brow bone, inner corner: only when the vibe asks for them
     if (zones[z.id] || zoneSkip(z, s, vb) || lookOut().zones.includes(z.id)) continue;
     const rg = vb ? vibeRange(z, s) : null, sc = (hex, fin) => vb ? vibeScore(vb, z, hex, rg, fin) : 1;
     // only shades that suit the part (a blue eyeshadow is no highlighter), even when they are in the palette
@@ -335,12 +357,14 @@ function lookSuggest(l, rand, wide) {
       const pool = [...own.map(m => ({ m })), ...t.slice(0, 4).map(c => ({ c }))];
       if (pool.length) { const p = pool[Math.floor(Math.random() * pool.length)]; if (p.m) { zones[z.id] = { cos: p.m.c.id, shade: p.m.x.id, hex: p.m.x.hex, auto: true }; used.add(p.m.x.id); } else zones[z.id] = { hex: p.c.hex, name: p.c.name, find: true, auto: true }; continue; }
     }
-    if (z.ownFirst) mine.sort((a, b) => zoneMiss(z, a.x.hex) - zoneMiss(z, b.x.hex) || (b.fits - a.fits) || (vb ? b.sc - a.sc : a.d - b.d));
+    const pr = m => z.prefer && !z.prefer.includes(m.c.type) ? 1 : 0; // highlight: a highlighter before an eyeshadow
+    if (z.ownFirst) mine.sort((a, b) => pr(a) - pr(b) || zoneMiss(z, a.x.hex) - zoneMiss(z, b.x.hex) || (b.fits - a.fits) || (vb ? b.sc - a.sc : a.d - b.d));
     if (fit.length || ((!s || z.ownFirst) && mine.length)) { const m = pick(z.ownFirst ? mine : fit.length ? fit : mine); zones[z.id] = { cos: m.c.id, shade: m.x.id, hex: m.x.hex, auto: true }; used.add(m.x.id); continue; }
     const t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex)); if (t.length) { const c = pick(t); zones[z.id] = { hex: c.hex, name: c.name, find: true, auto: true }; }
   }
-  // a new look takes the vibe's liner style (Goth: smoky); after that the style is yours
-  return { ...l, zones, ...(vb && vb.linerStyle && !l.linerStyle && !Object.keys(l.zones || {}).length ? { linerStyle: vb.linerStyle } : {}) };
+  // a new look takes the vibe's liner and eyelid styles (Goth: a smoky lid); after that the style is yours
+  const fresh = !Object.keys(l.zones || {}).length;
+  return { ...l, zones, ...(vb && vb.linerStyle && !l.linerStyle && fresh ? { linerStyle: vb.linerStyle } : {}), ...(vb && vb.lidStyle && !l.lidStyle && fresh ? { lidStyle: vb.lidStyle } : {}) };
 }
 let lookStarts = [], startSel = 0, startVar = 0, startWide = false, startStep = 1;
 let startSeason = null; // the season picked on Start a look (yours until you change it)
@@ -371,7 +395,7 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
   const name = st ? (st.vb ? st.vb.name : 'Season best') : 'Blank', blurb = st ? (st.vb ? st.vb.blurb : 'The closest matches, with no particular mood.') : 'Start empty and choose every part yourself.';
   const sw = look => `<span class="start-sw">${K.faceZones.map(z => zoneHex(look.zones[z.id])).filter(Boolean).map(h => `<i class="swatch" style="background:${esc(h)}"></i>`).join('')}</span>`;
   const card = (attr, i, on, look, nm, cls = '') => `<li><button type="button" class="card${cls}" ${attr}="${i}" aria-pressed="${on}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap">${sw(look)}<b>${esc(nm)}</b></span></button></li>`;
-  const left = `<div class="start-pick stack"><div class="start-big">${lookFace(cur, true, all)}</div>
+  const left = `<div class="start-pick stack"><div class="start-big">${lookFace(cur, true, all)}</div><div class="row"><span class="grow"></span>${eyesBtn()}</div>
       <div><h3 style="margin:0">${esc(name)}${step === 2 ? ` · variation ${(vars[startVar] ? startVar : 0) + 1}` : ''}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div></div>`;
   const right = step === 1 ? `<div class="stack">
       <p class="small muted" style="margin:0"><b>Step 1 of 2: pick a vibe.</b> ${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'}</p>
@@ -418,7 +442,7 @@ function renderApply() {
   const unsaved = applySt.draft && applySt.draft.id === l.id && !lookById(l.id);
   return `<div class="apply-view">
     <div class="apply-fig">${lookFace(l, true, applySt.shown)}
-      <div class="row"><button type="button" class="btn ghost sm" data-apply-all="hide">Start bare</button><span class="grow"></span><button type="button" class="btn sm" data-apply-all="show">Show the whole look</button></div></div>
+      <div class="row"><button type="button" class="btn ghost sm" data-apply-all="hide">Start bare</button><span class="grow"></span>${eyesBtn()}<button type="button" class="btn sm" data-apply-all="show">Show the whole look</button></div></div>
     <div class="apply-side stack">
       <div class="row"><label class="small muted" for="applyLook">Look</label><select id="applyLook">${unsaved ? `<option value="${esc(l.id)}" selected>${esc(l.name || 'This look')} (not saved)</option>` : ''}${lookList().map(x => `<option value="${esc(x.id)}"${x.id === l.id ? ' selected' : ''}>${esc(x.name || 'Look')}</option>`).join('')}</select>
         <button type="button" class="btn sm" data-apply-edit>Edit colours</button></div>
@@ -430,7 +454,9 @@ const BRUSH = {
   lid: 'M68 129 L74 123 L80 127 L86 121 L92 126 L100 122 L104 128 M136 128 L140 122 L148 126 L154 121 L160 127 L166 123 L172 129',
   crease: 'M104 118 Q92 108 70 120 Q90 112 102 120 Q90 108 72 118 M136 118 Q148 108 170 120 Q150 112 138 120 Q150 108 168 118',
   liner: 'M65 131 Q86 141 107 131 M175 131 Q154 141 133 131',
-  // (wing and smoky reuse the line's path; the fade-in shows the shape)
+  browbone: 'M74 114 Q88 109 102 113 M138 113 Q152 109 166 114',
+  inner: 'M108 130 l-2 3 l3 0 M132 130 l2 3 l-3 0',
+  // (the wing reuses the line's path; the fade-in shows the shape)
   contour: 'M52 166 Q66 180 92 190 Q70 180 56 172 Q68 184 90 188 M188 166 Q174 180 148 190 Q170 180 184 172 Q172 184 150 188',
   bronze: 'M58 92 Q74 102 60 112 Q74 122 58 134 M182 92 Q166 102 180 112 Q166 122 182 134',
   cheeks: 'M66 176 a14 9 -12 1 0 28 0 a14 9 -12 1 0 -28 0 a10 6 -12 1 0 20 0 M146 176 a14 9 12 1 0 28 0 a14 9 12 1 0 -28 0 a10 6 12 1 0 20 0',
@@ -440,6 +466,8 @@ const BRUSH = {
 // Where each powder goes, shown as a dashed area while Show me plays (the same places the chart draws them)
 const AREA = {
   contour: 'M48 162 Q66 176 94 184 L92 197 Q63 189 47 175Z M192 162 Q174 176 146 184 L148 197 Q177 189 193 175Z',
+  browbone: 'M70 113 Q86 104 104 111 L104 117 Q86 112 70 119Z M136 111 Q154 104 170 113 L170 119 Q154 112 136 117Z',
+  inner: 'M102 131.5 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z M128 131.5 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z',
   bronze: 'M49 112 a11 24 0 1 0 22 0 a11 24 0 1 0 -22 0Z M169 112 a11 24 0 1 0 22 0 a11 24 0 1 0 -22 0Z',
   cheeks: 'M56 176 a24 17 0 1 0 48 0 a24 17 0 1 0 -48 0Z M136 176 a24 17 0 1 0 48 0 a24 17 0 1 0 -48 0Z',
   highlight: 'M59 158 a15 6 0 1 0 30 0 a15 6 0 1 0 -30 0Z M151 158 a15 6 0 1 0 30 0 a15 6 0 1 0 -30 0Z M116 164 a4 11 0 1 0 8 0 a4 11 0 1 0 -8 0Z',
@@ -464,13 +492,13 @@ function applyPlay(id, loop) {
 }
 // One nail at a time, colour flowing from the base of the nail to its tip; looped, the hand starts bare again each round
 function paintNails(g, hex, loop) {
-  const hand = g.querySelector('g > g'); if (!hand) return;
+  const hand = (g.querySelector('rect') || {}).parentNode; if (!hand) return; // the group the nails sit in (it carries the hand's tilt)
   hand.querySelectorAll('rect, ellipse').forEach(el => { el.style.opacity = '0'; });
   const n = NAILS.length + 1, per = 0.55, dur = n * per + 1.2, kt = (k, a, b) => `0;${(k * per / dur).toFixed(3)};${((k * per + per * .85) / dur).toFixed(3)};1`;
   const nail = (k, x, y, w, h, tf = '') => `<rect class="nail-paint" x="${x}" y="${y + h}" width="${w}" height="0" rx="${w / 2}" fill="${esc(hex)}"${tf}>
       <animate attributeName="height" values="0;0;${h};${h}" keyTimes="${kt(k)}" dur="${dur}s" begin="indefinite" fill="freeze"${loop ? ' repeatCount="indefinite"' : ''}/>
       <animate attributeName="y" values="${y + h};${y + h};${y};${y}" keyTimes="${kt(k)}" dur="${dur}s" begin="indefinite" fill="freeze"${loop ? ' repeatCount="indefinite"' : ''}/></rect>`;
-  hand.insertAdjacentHTML('beforeend', `<g class="nail-paints">${NAILS.map(([x, y, w, h], k) => nail(k, x, y, w, h)).join('')}${nail(NAILS.length, 216, 225, 7, 10, ' transform="rotate(-40 219.5 230)"')}</g>`);
+  hand.insertAdjacentHTML('beforeend', `<g class="nail-paints">${NAILS.map(([x, y, w, h], k) => nail(k, x, y, w, h)).join('')}${nail(NAILS.length, 223.4, 214.9, 6.4, 9.2, ' transform="rotate(24 226.6 219.5)"')}</g>`);
   hand.querySelectorAll('.nail-paints animate').forEach(an => an.beginElement());
   if (!loop) setTimeout(() => { hand.querySelectorAll('rect:not(.nail-paint), ellipse').forEach(el => { el.style.opacity = ''; }); const p = hand.querySelector('.nail-paints'); if (p) p.remove(); }, dur * 1000 + 100);
 }
@@ -483,8 +511,8 @@ function applyPane(l) {
   const steps = K.application.map(st => {
     if (st.zone) {
       const v = (l.zones || {})[st.zone], h = zoneHex(v); if (!h) return null;
-      const extra = st.variants ? [l.linerStyle, l.waterline && 'waterline'].filter(k => k && st.variants[k]).map(k => st.variants[k]) : [];
-      return { st, name: kname('faceZones', st.zone) + (st.zone === 'liner' ? [l.linerStyle === 'wing' ? ', winged' : l.linerStyle === 'smoky' ? ', smoky' : '', l.waterline ? ' + waterline' : ''].join('') : ''), what: zoneText(v), hex: h, extra };
+      const lidSmoky = l.lidStyle === 'smoky' || l.linerStyle === 'smoky', extra = st.variants ? [st.zone === 'lid' && lidSmoky && 'smoky', st.zone === 'liner' && l.linerStyle === 'wing' && 'wing', st.zone === 'liner' && l.waterline && 'waterline'].filter(k => k && st.variants[k]).map(k => st.variants[k]) : [];
+      return { st, name: kname('faceZones', st.zone) + (st.zone === 'liner' ? [l.linerStyle === 'wing' ? ', winged' : '', l.waterline ? ' + waterline' : ''].join('') : st.zone === 'lid' && lidSmoky ? ', smoky' : ''), what: zoneText(v), hex: h, extra };
     }
     const have = st.types.filter(t => !out.types.includes(t)).flatMap(owned); if (!have.length) return null;
     return { st, name: st.name, what: have.map(c => c.name || cosTypeName(c)).join(', ') };
@@ -559,6 +587,7 @@ document.addEventListener('click', e => {
   if (d.lookShade) { const [cid, sid] = d.lookShade.split('|'), c = cosById(cid), x = c && (c.shades || []).find(s => s.id === sid); return x && setZone(lookEd.zone, { cos: cid, shade: sid, hex: x.hex, own: true }); }
   if (d.lookFind) { const i = d.lookFind.indexOf('|'); return setZone(lookEd.zone, { hex: d.lookFind.slice(0, i), name: d.lookFind.slice(i + 1), find: true, own: true }); }
   if (d.linerStyle) { const l = lookRead(); return lookForm({ ...l, linerStyle: d.linerStyle === 'line' ? undefined : d.linerStyle }); }
+  if (d.lidStyle) { const l = lookRead(); return lookForm({ ...l, lidStyle: d.lidStyle === 'smoky' ? 'smoky' : undefined, linerStyle: l.linerStyle === 'smoky' ? undefined : l.linerStyle }); }
   if (d.lookUnpin !== undefined) { const l = lookRead(), zones = { ...l.zones }; delete zones[lookEd.zone]; return lookForm(lookSuggest({ ...l, zones })); }
   if (d.lookClear !== undefined) return setZone(lookEd.zone, { none: true }); // left out on purpose: Shuffle and vibe changes keep it empty
   if (d.lookVibe !== undefined) return lookForm(lookSuggest({ ...lookRead(), vibe: d.lookVibe || undefined }));
