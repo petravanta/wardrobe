@@ -351,13 +351,12 @@ function lookSuggest(l, rand, wide) {
     const out = lookOut(), mine = zoneShades(z, s).filter(m => !used.has(m.x.id) && m.suits && !outShade(m.c, m.x, out));
     // With a vibe, only your shades that fit it (a season colour to look for where none does), best first; the palette counts as a lift
     if (vb) { mine.forEach(m => { m.sc = sc(m.x.hex, m.x.finish || ''); }); mine.sort((a, b) => (b.sc + (b.fits ? .3 : 0)) - (a.sc + (a.fits ? .3 : 0))); if (!z.ownFirst) mine.splice(0, mine.length, ...mine.filter(m => m.sc >= VIBE_FIT)); }
-    const fit = mine.filter(m => m.fits);
+    const fit = mine.filter(m => m.fits), pr = m => z.prefer && !z.prefer.includes(m.c.type) ? 1 : 0; // highlight: a highlighter before an eyeshadow
     if (wide) {
-      const own = (z.ownFirst ? mine : fit.length ? fit : mine).slice(0, 3), t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex));
+      const own = (z.ownFirst ? [...mine].sort((a, b) => pr(a) - pr(b)) : fit.length ? fit : mine).slice(0, 3), t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex));
       const pool = [...own.map(m => ({ m })), ...t.slice(0, 4).map(c => ({ c }))];
       if (pool.length) { const p = pool[Math.floor(Math.random() * pool.length)]; if (p.m) { zones[z.id] = { cos: p.m.c.id, shade: p.m.x.id, hex: p.m.x.hex, auto: true }; used.add(p.m.x.id); } else zones[z.id] = { hex: p.c.hex, name: p.c.name, find: true, auto: true }; continue; }
     }
-    const pr = m => z.prefer && !z.prefer.includes(m.c.type) ? 1 : 0; // highlight: a highlighter before an eyeshadow
     if (z.ownFirst) mine.sort((a, b) => pr(a) - pr(b) || zoneMiss(z, a.x.hex) - zoneMiss(z, b.x.hex) || (b.fits - a.fits) || (vb ? b.sc - a.sc : a.d - b.d));
     if (fit.length || ((!s || z.ownFirst) && mine.length)) { const m = pick(z.ownFirst ? mine : fit.length ? fit : mine); zones[z.id] = { cos: m.c.id, shade: m.x.id, hex: m.x.hex, auto: true }; used.add(m.x.id); continue; }
     const t = zoneTargets(z, s); if (vb) t.sort((a, b) => sc(b.hex) - sc(a.hex)); if (t.length) { const c = pick(t); zones[z.id] = { hex: c.hex, name: c.name, find: true, auto: true }; }
@@ -371,13 +370,47 @@ let startSeason = null; // the season picked on Start a look (yours until you ch
 const START_VARS = 10;
 // Up to ten clearly different takes on one starting point: the best one first (the default), then Shuffle-style picks
 // with a different set of colours. Only made when the mode is picked, and kept until the season or the wide tick changes
+// The variations: the first is the closest match. Then one built around each of the season's key colours (its
+// palette, in order, the vibe's favourites first): the colour goes on the part it suits best (lips, eyelid, cheeks or
+// nails; the least used part when several suit it), as a shade you own that matches it (or the colour itself to look
+// for, with the wide tick), and the rest is suggested around it. Where the vibe allows, some try a wing or a smoky lid.
+// Random takes fill the rest
+const ANCHOR_ZONES = ['lips', 'lid', 'cheeks', 'nails'];
+function startAnchor(c, s, vb, count) {
+  const out = lookOut(), zs = K.faceZones.filter(z => ANCHOR_ZONES.includes(z.id) && !zoneSkip(z, s, vb) && !out.zones.includes(z.id) && zoneMiss(z, c.hex) <= 6);
+  zs.sort((x, y) => (count[x.id] || 0) - (count[y.id] || 0) || zoneMiss(x, c.hex) - zoneMiss(y, c.hex));
+  const lc = labOf(c.hex);
+  for (const z of zs) {
+    const m = zoneShades(z, s).filter(m => m.suits && !outShade(m.c, m.x, out)).map(m => ({ m, d: dE(labOf(m.x.hex), lc) })).filter(x => x.d <= CS_MATCH).sort((p, q) => p.d - q.d)[0];
+    if (m) return { z, v: { cos: m.m.c.id, shade: m.m.x.id, hex: m.m.x.hex } };
+    if (startWide) return { z, v: { hex: c.hex, name: c.name, find: true } };
+  }
+  return null;
+}
 function startVars(st, season) {
   if (st.vars) return st.vars;
-  const sig = l => K.faceZones.map(z => zoneHex(l.zones[z.id]) || '').join(), out = [st.look], seen = new Set([sig(st.look)]);
-  for (let k = 0; k < 120 && out.length < START_VARS; k++) {
-    const v = lookSuggest({ id: '', season, vibe: st.vb ? st.vb.id : undefined, zones: {} }, true, startWide), g = sig(v);
-    if (!seen.has(g)) { seen.add(g); out.push(v); }
+  const s = K.byId.colourSeasons.get(season), vb = st.vb, styles = (vb && vb.styles) || [];
+  const sig = l => K.faceZones.map(z => zoneHex(l.zones[z.id]) || '').join() + (l.linerStyle || '') + (l.lidStyle || ''), out = [st.look], seen = new Set([sig(st.look)]);
+  const base = { id: '', season, vibe: vb ? vb.id : undefined };
+  const style = (v, k) => { // every other one tries a style the vibe allows (a wing needs a liner)
+    const tries = styles.filter(t => t === 'smoky' ? v.zones.lid && !v.lidStyle : v.zones.liner && !v.linerStyle);
+    if (!tries.length || k % 2) return v;
+    const t = tries[Math.floor(k / 2) % tries.length];
+    return t === 'smoky' ? { ...v, lidStyle: 'smoky' } : { ...v, linerStyle: 'wing' };
+  };
+  const add = v => { const g = sig(v); if (seen.has(g)) return false; seen.add(g); out.push(v); return true; };
+  if (s) {
+    const cs = [...s.colours]; if (vb) { const sc = c => Math.max(0, ...K.faceZones.filter(z => ANCHOR_ZONES.includes(z.id)).map(z => vibeScore(vb, z, c.hex, vibeRange(z, s), ''))); cs.sort((x, y) => sc(y) - sc(x)); }
+    const count = {};
+    for (const c of cs) {
+      if (out.length >= START_VARS) break;
+      const an = startAnchor(c, s, vb, count); if (!an) continue;
+      const v = lookSuggest({ ...base, zones: { [an.z.id]: { ...an.v, own: true } } }, true, startWide);
+      v.zones[an.z.id] = { ...an.v, auto: true };
+      if (add(style({ ...v, anchor: { name: c.name, zone: an.z.id } }, out.length))) count[an.z.id] = (count[an.z.id] || 0) + 1;
+    }
   }
+  for (let k = 0; k < 120 && out.length < START_VARS; k++) add(style(lookSuggest({ ...base, zones: {} }, true, startWide), out.length));
   return (st.vars = out);
 }
 // Start a look, in two steps. 1: pick a vibe (the modes on the right, the picked one large on the left).
@@ -395,15 +428,16 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
   const name = st ? (st.vb ? st.vb.name : 'Season best') : 'Blank', blurb = st ? (st.vb ? st.vb.blurb : 'The closest matches, with no particular mood.') : 'Start empty and choose every part yourself.';
   const sw = look => `<span class="start-sw">${K.faceZones.map(z => zoneHex(look.zones[z.id])).filter(Boolean).map(h => `<i class="swatch" style="background:${esc(h)}"></i>`).join('')}</span>`;
   const card = (attr, i, on, look, nm, cls = '') => `<li><button type="button" class="card${cls}" ${attr}="${i}" aria-pressed="${on}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap">${sw(look)}<b>${esc(nm)}</b></span></button></li>`;
+  const varName = (v, j) => [v.anchor ? `${v.anchor.name} ${kname('faceZones', v.anchor.zone).toLowerCase()}` : `Variation ${j + 1}`, v.lidStyle === 'smoky' && 'smoky', v.linerStyle === 'wing' && 'wing'].filter(Boolean).join(', ');
   const left = `<div class="start-pick stack"><div class="start-big">${lookFace(cur, true, all)}</div><div class="row"><span class="grow"></span>${eyesBtn()}</div>
-      <div><h3 style="margin:0">${esc(name)}${step === 2 ? ` · variation ${(vars[startVar] ? startVar : 0) + 1}` : ''}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div></div>`;
+      <div><h3 style="margin:0">${esc(name)}${step === 2 ? ` · ${(vars[startVar] ? startVar : 0) ? esc(varName(cur, startVar)) : 'closest match'}` : ''}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div></div>`;
   const right = step === 1 ? `<div class="stack">
       <p class="small muted" style="margin:0"><b>Step 1 of 2: pick a vibe.</b> ${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'}</p>
       <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card('data-look-start', i, startSel === i, look, vb ? vb.name : 'Season best')).join('')}${card('data-look-start', 'blank', startSel === 'blank', { season, zones: {} }, 'Blank', ' start-blank')}</ul></div>`
     : `<div class="stack">
       <p class="small muted" style="margin:0"><b>Step 2 of 2: pick a variation.</b> ${vars.length > 1 ? `${vars.length} clearly different takes on ${esc(name.toLowerCase())}; the first is the closest match.` : `Only one take on ${esc(name.toLowerCase())} from what you have${s && !startWide ? '; tick below to try colours you don’t own yet' : ''}.`}</p>
       ${s ? `<label class="row small"><input type="checkbox" id="startWide"${startWide ? ' checked' : ''}> Use ${esc(s.name)} colours I don’t own yet, to cover more ground</label>` : ''}
-      <ul class="grid look-grid start-grid start-var-grid">${vars.map((v, j) => card('data-start-var', j, j === (vars[startVar] ? startVar : 0), v, j ? `Variation ${j + 1}` : 'Closest match')).join('')}</ul></div>`;
+      <ul class="grid look-grid start-grid start-var-grid">${vars.map((v, j) => card('data-start-var', j, j === (vars[startVar] ? startVar : 0), v, j ? varName(v, j) : 'Closest match')).join('')}</ul></div>`;
   const foot = `<div class="start-foot">${step === 2 ? '<button type="button" class="btn ghost" data-start-step="1">← Back to vibes</button>' : '<span class="small muted">You can change every part after.</span>'}<span class="grow"></span>
     ${step === 1 && st ? '<button type="button" class="btn" data-start-step="2">Variations →</button>' : ''}<button type="button" class="btn primary" data-start-go>Start configuring</button></div>`;
   const html = `<h2>Start a look</h2>
@@ -560,7 +594,8 @@ document.addEventListener('click', e => {
   lookEd = null; const st = startSel === 'blank' ? null : lookStarts[startSel];
   if (!st) return lookForm({ id: uid(), name: '', season: startSeason || '', zones: {} }, 'lips');
   const v = (st.vars || [st.look])[startVar] || st.look;
-  return lookForm({ ...v, id: uid(), name: st.vb ? st.vb.name : '' });
+  const { anchor, ...lv } = v;
+  return lookForm({ ...lv, id: uid(), name: st.vb ? st.vb.name : '' });
 }, true);
 const setZone = (id, v) => { const l = lookRead(); const zones = { ...(l.zones || {}) }; if (v) zones[id] = v; else delete zones[id]; lookForm({ ...l, zones }); };
 document.addEventListener('click', e => {
