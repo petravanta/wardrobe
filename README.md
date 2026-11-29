@@ -209,6 +209,16 @@ Photos. The browser keeps its copy in IndexedDB as a cache.
   resize. Saving makes a new photo of just that part, in front of the original, which stays until you remove it; it
   remembers where it came from (`cropOf`, `cropBox`), so cropping it again starts from the original. One photo of
   several brushes can give each brush its own. These crops are ordinary photos and go to Google Photos like any other.
+- **Several from one photo** (Brushes, and Products on the Make-up tab): one photo of several brushes or products;
+  drag a frame around each, give each a type and a name or number (and one brand for all), and each frame becomes its
+  own brush or product with just its part as the photo. The photo itself isn't stored, like a swatch sheet: each crop
+  keeps the photo's fingerprints (`fromSha`, `fromLook`) and where it was (`cropBox`).
+- **The same photo twice**: a photo added to make-up, a brush or skincare keeps two fingerprints, `sha` (SHA-256 of
+  the file as it came in) and `look` (a 64-bit difference hash of a tiny grey copy). Adding one you already have, say
+  dragging the same picture in from Google Photos for another brush, doesn't save it again: the cropper opens on the
+  copy you have, to frame this product's part (`cropOf` points at it, or the fingerprints, for a photo you cut products
+  from). An exact match goes straight there; one that only looks the same (another size, saved again) asks first, and
+  *Keep whole photo* saves it as a new photo after all. The fingerprints stay on the device and in your data.
 - **Crops stay on the device**: a crop cut from an outfit photo in *What I wore* keeps where it came from (`from`, the
   outfit photo; `box` and `of`, where in that photo), so it isn't uploaded: it is cut again from the outfit photo when
   a browser doesn't have it, or, where the outfit photo is only shown from Google Photos, that part of it is shown
@@ -266,6 +276,10 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   brand, name, shade names, notes and tags.
 - **Zoom**: in *Pick shades* and *Swatch sheet*, zoom the photo with − and +, Ctrl + scroll (or a trackpad pinch),
   or two fingers on a phone; one finger then moves around the zoomed photo, and a tap still reads a colour.
+- **Brushes**: brushes and tools (sponges, a brush cleaner) have a view of their own on the Make-up tab, apart from
+  the colour products: shelves by kind, a form with a photo, type, brand, name or number, price and notes (no shades,
+  finishes or opening date), and *Several from one photo*. They stay out of Products, Shades and the colour
+  suggestions; How to apply offers them for each step.
 - **Swatch sheet**: one photo of swatches from several products (lipsticks from different brands swatched on one
   sheet of paper). Each swatch you tap is its own row: give it a shade name, finish, brand, product name and type, or
   add it to a product you already have. *Save products* makes one product per row, each with its own photo: a crop of
@@ -307,7 +321,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
 - **How to apply** (its own Make-up tab, also opened from a look with *How to apply*): a big face and a checklist in order for the parts of the look (and the base, brows,
   mascara and setting steps when you own those products), each with its area and technique, placement for your face
   shape (`settings.faceShape`, picked or found with a three-question quiz in Settings, *Make-up face*) for contour, bronzer, blush and highlight, and the brushes to use: each step names the kind of brush, and your brushes of that kind (the
-  *Brushes and tools* types on the Make-up tab) are offered under it with their photo, one picked for you: your default for that step, else the first that fits. Tapping one makes it your default for that step (`settings.brushes`). Ticking a step puts that part on the face, with
+  *Brushes* view on the Make-up tab) are offered under it with their photo, one picked for you: your default for that step, else the first that fits. Tapping one makes it your default for that step (`settings.brushes`). Ticking a step puts that part on the face, with
   a brush moving the way the step says (pats on the lid, a sweep under the cheekbone, circles on the cheeks); unticking
   takes it off, and *Show me* plays it on a loop until you press *Stop*: the brush keeps moving over a dashed outline of where the step goes (contour, bronzer, blush, highlight and setting powder), and nails are painted one at a time, from the base of each nail to its tip. Mascara's wand wiggles at the roots and pulls out along the lashes, which come out darker and fuller once its step is shown. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season

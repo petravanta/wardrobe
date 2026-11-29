@@ -217,8 +217,10 @@ function skRead() {
 async function skTake(files) {
   const imgs = [...files].filter(isImage); if (!imgs.length) return toast('Only photos can be added (JPEG, PNG, WebP, HEIC).');
   const p = skEditing ? skRead() : { id: uid(), step: 'cleanser', ingredients: [] };
-  for (const f of imgs) p.photos = [...(p.photos || []), { id: await Photos.add(f), role: 'skincare' }];
+  const { add, dups } = await photoIntake(imgs, p);
+  for (const { file, sig } of add) p.photos = [...(p.photos || []), { id: await Photos.add(file), role: 'skincare', ...sigOf(sig) }];
   skForm(p);
+  if (dups.length) return photoDups(dups);
 }
 function skRmPhoto(pid) {
   const p = skRead(), gone = (p.photos || []).filter(x => x.id === pid);

@@ -12,6 +12,8 @@ const cosById = id => doc.cosmetics.find(c => c.id === id);
 const cosTypeName = c => c.ownType || kname('cosmeticTypes', c.type);
 const cosGroup = c => { if (c.ownType) return 'own'; const t = K.byId.cosmeticTypes.get(c.type); return t ? (t.parent || t.id) : 'own'; };
 const cosLabel = c => [c.brand, c.name || cosTypeName(c), (c.shades || []).length === 1 && c.shades[0].name ? c.shades[0].name : ''].filter(Boolean).join(' · ');
+// Brushes and tools (sponges, brush cleaner) are their own kind: no shades, kept apart from the colour products
+const isTool = c => !c.ownType && cosGroup(c) === 'tools';
 const cosCover = c => { const p = c.photos || []; return p.find(x => x.role === 'product') || p[0]; };
 const ownTypes = () => [...new Set(doc.cosmetics.map(c => c.ownType).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 // Text that reads on a swatch: dark on light colours, light on dark ones
@@ -70,22 +72,24 @@ function shadeTiles(list) {
   return (gaps && !gaps.s ? gapHint() : '') + shelves + rest;
 }
 function renderCosmetics() {
-  const f = cosF(), list = doc.cosmetics.filter(cosMatches), view = ['shades', 'looks', 'apply', 'skin'].includes(f.view) ? f.view : 'products';
-  const groups = [...K.cosmeticTypes.filter(t => !t.parent).map(t => [t.id, t.name]), ...(ownTypes().length ? [['own', 'Your own types']] : [])];
+  const f = cosF(), colour = doc.cosmetics.filter(c => !isTool(c)), list = colour.filter(cosMatches), view = ['shades', 'brushes', 'looks', 'apply', 'skin'].includes(f.view) ? f.view : 'products';
+  const groups = [...K.cosmeticTypes.filter(t => !t.parent && t.id !== 'tools').map(t => [t.id, t.name]), ...(ownTypes().length ? [['own', 'Your own types']] : [])];
   const fins = K.finishes.filter(x => doc.cosmetics.some(c => (c.shades || []).some(s => s.finish === x.id)));
   const tags = sortedWords().filter(w => doc.cosmetics.some(c => (c.words || []).includes(w.id)));
   const on = (k, v) => (f[k] || []).includes(v);
   const filtered = (f.groups || []).length || (f.finishes || []).length || (f.words || []).length || f.q;
   // Products, Shades and Looks are tabs within Make-up, under the app's own tabs
-  const views = `<nav class="tabs subtabs" role="tablist" aria-label="Make-up">${[['products', 'Products'], ['shades', 'Shades'], ['looks', 'Looks'], ['apply', 'How to apply'], ['skin', 'Skincare']].map(([k, n]) => `<button type="button" role="tab" data-cos-view="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</nav>`;
+  const views = `<nav class="tabs subtabs" role="tablist" aria-label="Make-up">${[['products', 'Products'], ['shades', 'Shades'], ['brushes', 'Brushes'], ['looks', 'Looks'], ['apply', 'How to apply'], ['skin', 'Skincare']].map(([k, n]) => `<button type="button" role="tab" data-cos-view="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</nav>`;
   const shelves = view === 'shades' ? shadeTiles(list) : '';
   if (view === 'looks') { $('#main').innerHTML = views + renderLooks(); return; }
   if (view === 'skin') { $('#main').innerHTML = views + renderSkincare(); return; }
+  if (view === 'brushes') { $('#main').innerHTML = views + renderBrushes(); return; }
   if (view === 'apply') { $('#main').innerHTML = views + renderApply(); faceWake(); applyResume(); return; }
   $('#main').innerHTML = `${views}
   <div class="bar">
     <button type="button" class="btn primary" data-cos-act="add">Add make-up</button>
     <button type="button" class="btn" data-cos-act="sheet" title="One photo of swatches from several products, such as lipsticks swatched on paper">Swatch sheet</button>
+    <button type="button" class="btn" data-cos-act="cut" data-cut-kind="makeup" title="One photo of several products: frame each one and it becomes its own product">Several from one photo</button>
     ${GPhotos.known() ? '<button type="button" class="btn" data-gphotos="pick" data-cos-pick>From Google Photos</button>' : ''}
     <span class="small muted fine-only">or drop photos anywhere</span>
     <span class="grow"></span>
@@ -99,12 +103,31 @@ function renderCosmetics() {
     <span class="grow"></span>
     ${view === 'shades' ? `<button type="button" class="chip" data-cos-gaps aria-pressed="${!f.gapsOff}" title="Colours from your season you don’t own yet, under the make-up they’d be">Season suggestions</button>` : ''}
   </div>
-  ${shelves && !doc.cosmetics.length ? shelves : ''}
-  ${shelves && doc.cosmetics.length ? shelves : !list.length ? `<div class="empty">${doc.cosmetics.length ? 'Nothing matches these filters.' : 'No make-up yet. Add a lipstick or a palette, or drop a photo of it (and of a paper swatch) here, then tap each shade on the photo to save its colour. Swatched several products on one sheet of paper? Use <i>Swatch sheet</i>: each swatch becomes its own product.'}</div>`
+  ${shelves && !colour.length ? shelves : ''}
+  ${shelves && colour.length ? shelves : !list.length ? `<div class="empty">${colour.length ? 'Nothing matches these filters.' : 'No make-up yet. Add a lipstick or a palette, or drop a photo of it (and of a paper swatch) here, then tap each shade on the photo to save its colour. Swatched several products on one sheet of paper? Use <i>Swatch sheet</i>: each swatch becomes its own product.'}</div>`
     : view === 'shades' ? '<div class="empty">No shades with a colour yet. Open a product and tap its shades on a photo.</div>'
     : cosShelves(list).map(s => `<section class="shelf"><h3>${esc(s.label)} <span class="count">${s.items.length}</span></h3><ul class="${thumbClass()}">${s.items.map(cosCard).join('')}</ul></section>`).join('')}`;
 }
 const newCos = () => ({ id: uid(), added: now(), type: 'lipstick', shades: [], photos: [] });
+const newBrush = () => ({ ...newCos(), type: cutTypeDefault('brushes') });
+// Brushes and tools: shelves by kind, with no colours
+function renderBrushes() {
+  const f = cosF(), q = (f.bq || '').trim().toLowerCase(), all = doc.cosmetics.filter(isTool);
+  const list = all.filter(c => !q || [c.brand, c.name, cosTypeName(c), c.notes].some(s => s && s.toLowerCase().includes(q)));
+  return `<div class="bar">
+    <button type="button" class="btn primary" data-cos-act="brush">Add brush</button>
+    <button type="button" class="btn" data-cos-act="cut" data-cut-kind="brushes" title="One photo of several brushes: frame each one and it becomes its own brush">Several from one photo</button>
+    ${GPhotos.known() ? '<button type="button" class="btn" data-gphotos="pick" data-cos-pick>From Google Photos</button>' : ''}
+    <span class="small muted fine-only">or drop photos anywhere</span>
+    <span class="grow"></span>
+    <label class="sr-only" for="brushQ">Search brushes</label><input type="text" id="brushQ" placeholder="Search" value="${esc(f.bq || '')}" style="max-width:180px">
+  </div>
+  ${!list.length ? `<div class="empty">${all.length ? 'Nothing matches.' : 'No brushes yet. Add one, or take one photo of several brushes and use <i>Several from one photo</i>: frame each brush and it becomes its own, with just its part of the photo. How to apply then offers your own brushes for each step.'}</div>`
+    : cosShelves(list).map(s => `<section class="shelf"><h3>${esc(s.label)} <span class="count">${s.items.length}</span></h3><ul class="${thumbClass()}">${s.items.map(cosCard).join('')}</ul></section>`).join('')}`;
+}
+// Type options for one kind: brushes and tools, or the colour products (with your own types)
+const cosTypeOptsFor = (kind, v) => K.cosmeticTypes.filter(t => !t.parent && (kind === 'brushes') === (t.id === 'tools')).map(g => `<optgroup label="${esc(g.name)}">${K.cosmeticTypes.filter(t => t.parent === g.id).map(t => `<option value="${t.id}"${v === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="${g.id}"${v === g.id ? ' selected' : ''}>${esc(g.name)} (other)</option></optgroup>`).join('')
+  + (kind === 'brushes' || !ownTypes().length ? '' : `<optgroup label="Your own">${ownTypes().map(n => `<option value="own:${esc(n)}"${v === 'own:' + n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`);
 
 /* The product form */
 const finishSel = (name, v, label) => `<select name="${name}" aria-label="${label}"><option value="">Finish</option>${K.finishes.map(x => `<option value="${x.id}"${v === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
@@ -118,33 +141,36 @@ function shadeRow(s, i) {
     ${shadeUses(cosEditing, s).length ? `<span class="shade-uses small muted">Suits ${esc(shadeUses(cosEditing, s).join(', ').toLowerCase())}</span>` : ''}</div>`;
 }
 function cosThumbs(c) {
+  if (isTool(c)) return (c.photos || []).map(p => `<figure><img alt="" class="zoomable" data-photo="${esc(p.id)}"><button type="button" class="rm" data-cos-rmphoto="${esc(p.id)}" aria-label="Remove photo">×</button>${cropBtn(p.id)}</figure>`).join('');
   return (c.photos || []).map(p => `<figure><img alt="" class="zoomable" data-photo="${esc(p.id)}"><button type="button" class="rm" data-cos-rmphoto="${esc(p.id)}" aria-label="Remove photo">×</button>${cropBtn(p.id)}
     <figcaption><button type="button" class="linkbtn" data-cos-role="${esc(p.id)}" title="Tap to switch between product and swatch photo">${p.role === 'swatch' ? 'swatch' : 'product'}</button></figcaption>
     <button type="button" class="btn sm clean" data-cos-sample="${esc(p.id)}">Pick shades</button></figure>`).join('');
 }
 function cosForm(c) {
   cosEditing = c; editing = null;
-  const isNew = !cosById(c.id), own = [...new Set([...ownTypes(), ...(c.ownType ? [c.ownType] : [])])], groups = K.cosmeticTypes.filter(t => !t.parent);
+  const tool = isTool(c);
+  const isNew = !cosById(c.id), own = [...new Set([...ownTypes(), ...(c.ownType ? [c.ownType] : [])])], groups = K.cosmeticTypes.filter(t => !t.parent && t.id !== 'tools');
   const brands = [...new Set(doc.cosmetics.map(x => x.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const typeOpts = groups.map(g => `<optgroup label="${esc(g.name)}">${K.cosmeticTypes.filter(t => t.parent === g.id).map(t => `<option value="${t.id}"${!c.ownType && c.type === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="${g.id}"${!c.ownType && c.type === g.id ? ' selected' : ''}>${esc(g.name)} (other)</option></optgroup>`).join('')
     + `<optgroup label="Your own">${own.map(n => `<option value="own:${esc(n)}"${c.ownType === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}<option value="${COS_OWN}">New type…</option></optgroup>`;
-  openDrawer(`<h2>${isNew ? 'Add make-up' : esc(c.name || cosTypeName(c))}</h2>
+  const typeSel = tool ? cosTypeOptsFor('brushes', c.type) : typeOpts;
+  openDrawer(`<h2>${isNew ? (tool ? 'Add brush' : 'Add make-up') : esc(c.name || cosTypeName(c))}</h2>
   <div class="thumbs" id="cosThumbs">${cosThumbs(c)}</div>
   <div class="row"><button type="button" class="btn sm" data-cos-act="photo">Add photo</button>${GPhotos.known() ? '<button type="button" class="btn sm" data-gphotos="pick" data-cos-pick>From Google Photos</button>' : ''}<span class="small muted fine-only">or drop one here</span></div>
-  ${(c.photos || []).length ? '<p class="small muted">Tap <i>Pick shades</i> on a photo of the product or of a paper swatch, then tap each shade to save its colour.</p>' : '<p class="small muted">Add a photo of the product, the open palette or a swatch on white paper to pick its colours. Everything stays on this device (and in your Google Photos album, if connected).</p>'}
+  ${tool ? '<p class="small muted">A photo helps you tell your brushes apart, even ones that only have a number. Use ✂ to crop one brush out of a photo of several.</p>' : (c.photos || []).length ? '<p class="small muted">Tap <i>Pick shades</i> on a photo of the product or of a paper swatch, then tap each shade to save its colour.</p>' : '<p class="small muted">Add a photo of the product, the open palette or a swatch on white paper to pick its colours. Everything stays on this device (and in your Google Photos album, if connected).</p>'}
   <form class="form" id="cosForm">
-    <label class="field">Type<select name="type">${typeOpts}</select></label>
+    <label class="field">Type<select name="type">${typeSel}</select></label>
     <label class="field" id="cosOwnF" hidden>Your type<input type="text" name="ownType" value="${esc(c.ownType || '')}" placeholder="Lip oil, glitter gel…" autocomplete="off"></label>
     <div class="two"><label class="field">Brand<input type="text" name="brand" value="${esc(c.brand || '')}" list="dlCosBrand" autocomplete="off"></label>
-    <label class="field">Name<input type="text" name="name" value="${esc(c.name || '')}" placeholder="Matte lipstick, Nude palette…" autocomplete="off"></label></div>
+    <label class="field">Name<input type="text" name="name" value="${esc(c.name || '')}" placeholder="${tool ? 'Name or number' : 'Matte lipstick, Nude palette…'}" autocomplete="off"></label></div>
     <datalist id="dlCosBrand">${brands.map(b => `<option value="${esc(b)}"></option>`).join('')}</datalist>
-    <fieldset><legend>Shades <span class="count">${(c.shades || []).length || ''}</span></legend>
+    ${tool ? '' : `<fieldset><legend>Shades <span class="count">${(c.shades || []).length || ''}</span></legend>
       <div class="stack" id="cosShades">${(c.shades || []).map(shadeRow).join('') || '<p class="small muted" style="margin:0">No shades yet: pick them on a photo, or add one by hand.</p>'}</div>
-      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-cos-act="shade">Add a shade by hand</button></div></fieldset>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-cos-act="shade">Add a shade by hand</button></div></fieldset>`}
     <div class="two"><label class="field">Price<input type="number" name="price" min="0" step="0.01" value="${c.price == null ? '' : esc(c.price)}"></label>
     <label class="field">Bought<input type="date" name="purchased" value="${esc(c.purchased || '')}" max="${today()}"></label></div>
-    <label class="field">Opened <span class="small muted">(most make-up keeps 6 to 24 months once open)</span><input type="date" name="opened" value="${esc(c.opened || '')}" max="${today()}"></label>
-    <label class="field">Notes<textarea name="notes" rows="3" placeholder="How it wears, what it goes with…">${esc(c.notes || '')}</textarea></label>
+    ${tool ? '' : `<label class="field">Opened <span class="small muted">(most make-up keeps 6 to 24 months once open)</span><input type="date" name="opened" value="${esc(c.opened || '')}" max="${today()}"></label>`}
+    <label class="field">Notes<textarea name="notes" rows="3" placeholder="${tool ? 'What you use it for, how it feels…' : 'How it wears, what it goes with…'}">${esc(c.notes || '')}</textarea></label>
     ${wordsField(c)}
     <div class="row"><button type="submit" class="btn primary">Save</button>${isNew ? '' : `<span class="grow" style="flex:1"></span><button type="button" class="btn danger" data-cos-del="${esc(c.id)}">Delete</button>`}</div>
   </form>`);
@@ -180,13 +206,15 @@ const cosRefresh = () => { cosForm(cosRead(cosEditing)); };
 async function cosTake(files) {
   const imgs = [...files].filter(isImage), skipped = [...files].length - imgs.length;
   if (!imgs.length) return toast('Only photos can be added (JPEG, PNG, WebP, HEIC).');
-  const c = cosEditing ? cosRead(cosEditing) : newCos();
-  for (const f of imgs) c.photos = [...(c.photos || []), { id: await Photos.add(f), role: (c.photos || []).length ? 'swatch' : 'product' }];
+  const c = cosEditing ? cosRead(cosEditing) : cosF().view === 'brushes' ? newBrush() : newCos(), tool = isTool(c);
+  const { add, dups } = await photoIntake(imgs, c);
+  for (const { file, sig } of add) c.photos = [...(c.photos || []), { id: await Photos.add(file), role: !tool && (c.photos || []).length ? 'swatch' : 'product', ...sigOf(sig) }];
   cosForm(c);
+  if (dups.length) return photoDups(dups);
   if (skipped) toast(`Skipped ${skipped} file${skipped > 1 ? 's' : ''} that ${skipped > 1 ? 'aren’t photos' : 'isn’t a photo'}`);
   // A palette, or a first photo: go straight to picking shades on it
   const t = K.byId.cosmeticTypes.get(c.type);
-  if (!(c.shades || []).length && imgs.length === (c.photos || []).length && (t && t.multi || imgs.length === 1)) cosSampler(c.photos[0].id);
+  if (!tool && add.length && !(c.shades || []).length && imgs.length === (c.photos || []).length && (t && t.multi || imgs.length === 1)) cosSampler(c.photos[0].id);
 }
 function cosClosed() { // from closeDrawer(): a new product that was never saved takes its photos with it
   const c = cosEditing; cosEditing = null; if (cosSamp && cosSamp.bmp && cosSamp.bmp.close) cosSamp.bmp.close(); cosSamp = null;
@@ -456,6 +484,8 @@ document.addEventListener('click', e => {
   if (cosSamp && d.close !== undefined) { e.stopImmediatePropagation(); return sampBack(); }
   if (d.cos && !t.closest('#layer')) return cosForm(structuredClone(cosById(d.cos)));
   if (d.cosAct === 'add') return cosForm(newCos());
+  if (d.cosAct === 'brush') return cosForm(newBrush());
+  if (d.cosAct === 'cut') { cutKind = d.cutKind; return $('#cutIn').click(); }
   if (d.cosAct === 'photo') return $('#cosIn').click();
   if (d.cosAct === 'sheet') return $('#sheetIn').click();
   if (d.cosAct === 'shade') { const c = cosRead(cosEditing); c.shades = [...c.shades, { id: uid(), hex: '#c06070' }]; cosForm(c); const ins = $$('#cosShades [name=shName]'); if (ins.length) ins[ins.length - 1].focus(); return; }
@@ -483,13 +513,14 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('input', e => {
   const d = e.target.dataset || {};
+  if (e.target.id === 'brushQ') { clearTimeout(cosQT); cosQT = setTimeout(() => { setCosF('bq', e.target.value); const q = $('#brushQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); }
   if (e.target.id === 'cosQ') { clearTimeout(cosQT); cosQT = setTimeout(() => { setCosF('q', e.target.value); const q = $('#cosQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); }
   const row = id => cosSamp && sampList().find(x => x.id === id), v = e.target.value.trim() || undefined;
   if (d.sampName) { const s = row(d.sampName); if (s) s.name = v; }
   if (d.sheetBrand) { const s = row(d.sheetBrand); if (s) s.brand = v; }
   if (d.sheetPname) { const s = row(d.sheetPname); if (s) s.pname = v; }
 });
-let cosQT;
+let cosQT, cutKind = 'brushes';
 document.addEventListener('change', e => {
   const d = e.target.dataset || {}, s = cosSamp && sampList().find(x => x.id === (d.sampFinish || d.sheetType || d.sheetInto)); if (!s) return;
   if (d.sampFinish) { s.finish = e.target.value || undefined; if (MULTI_FINISHES.includes(s.finish) && !s.multi) sampToggleMulti(s.id, true); }
@@ -504,6 +535,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'Enter' && e.target.dataset && e.target.dataset.sampName) { e.preventDefault(); e.target.blur(); }
 }, true);
 $('#sheetIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) sheetSampler(f); });
+$('#cutIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) cutSeveral(f, cutKind); });
 $('#cosIn').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) cosTake(f); });
 // On the Cosmetics tab, or with a product open, dropped photos go to make-up, never into the closet
 const cosDropHere = () => cosEditing || (tab === 'cosmetics' && cosF().view !== 'skin' && !$('#layer').innerHTML);
