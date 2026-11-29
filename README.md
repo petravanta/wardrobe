@@ -205,6 +205,10 @@ Photos. The browser keeps its copy in IndexedDB as a cache.
   `mediaItems.patch` (Google allows it for media items the app created, with `photoslibrary.edit.appcreateddata`), up
   to 40 per sync; `photo.mediaDesc` is the text a photo has. Google's API notes ask that descriptions hold only text
   people wrote, and these are made by the app.
+- **Crop**: ✂ on any photo strip (clothes, make-up and brushes, skincare) opens the photo with a frame to drag and
+  resize. Saving makes a new photo of just that part, in front of the original, which stays until you remove it; it
+  remembers where it came from (`cropOf`, `cropBox`), so cropping it again starts from the original. One photo of
+  several brushes can give each brush its own. These crops are ordinary photos and go to Google Photos like any other.
 - **Crops stay on the device**: a crop cut from an outfit photo in *What I wore* keeps where it came from (`from`, the
   outfit photo; `box` and `of`, where in that photo), so it isn't uploaded: it is cut again from the outfit photo when
   a browser doesn't have it, or, where the outfit photo is only shown from Google Photos, that part of it is shown
@@ -302,10 +306,10 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   `data/colour-seasons.json`; only a picture, nothing is judged by it).
 - **How to apply** (its own Make-up tab, also opened from a look with *How to apply*): a big face and a checklist in order for the parts of the look (and the base, brows,
   mascara and setting steps when you own those products), each with its area and technique, placement for your face
-  shape (`settings.faceShape`, picked or found with a three-question quiz in Settings, *Make-up face*) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
-  *Brushes and tools* types on the Make-up tab), else the kind to use. Ticking a step puts that part on the face, with
+  shape (`settings.faceShape`, picked or found with a three-question quiz in Settings, *Make-up face*) for contour, bronzer, blush and highlight, and the brushes to use: each step names the kind of brush, and your brushes of that kind (the
+  *Brushes and tools* types on the Make-up tab) are offered under it with their photo, one picked for you: your default for that step, else the first that fits. Tapping one makes it your default for that step (`settings.brushes`). Ticking a step puts that part on the face, with
   a brush moving the way the step says (pats on the lid, a sweep under the cheekbone, circles on the cheeks); unticking
-  takes it off, and *Show me* plays it on a loop until you press *Stop*: the brush keeps moving over a dashed outline of where the step goes (contour, bronzer, blush, highlight and setting powder), and nails are painted one at a time, from the base of each nail to its tip. Ticks are not saved. The face chart of every
+  takes it off, and *Show me* plays it on a loop until you press *Stop*: the brush keeps moving over a dashed outline of where the step goes (contour, bronzer, blush, highlight and setting powder), and nails are painted one at a time, from the base of each nail to its tip. Mascara's wand wiggles at the roots and pulls out along the lashes, which come out darker and fuller once its step is shown. Ticks are not saved. The face chart of every
   look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
   family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
   set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes, hair and natural lip colour (shown under the lipstick, or alone when lips are left out) are typical of the season unless you pick your own
@@ -321,7 +325,10 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   of Night gets a night of its own (*Exfoliate night*). *Worth adding* names the kinds of product missing (a cleanser,
   a moisturiser, a sunscreen) and, for each goal nothing you own helps, ingredients that would, never brands. Save a
   suggestion or make your own routines (`doc.routines`): rename, reorder, add or remove steps, set how often each is
-  used; clashes show as you edit. It's a guide, not medical advice, and says so.
+  used; clashes show as you edit. It's a guide, not medical advice, and says so. Products can have photos (the first
+  shows in your list and in routines). Make-up removers (eye make-up remover, micellar water, a balm or oil cleanser)
+  go first in Night on days you wear make-up and make a *Make-up off* routine of their own; *Worth adding* suggests a
+  remover when you own make-up and none, and a brush cleaner when you own brushes.
 - **Leave out** (Looks view): parts, finishes and make-up types that generated looks (starting points, Shuffle, vibe
   changes) never use; the editor doesn't flag them (`settings.lookOut`); you can
   still pick them yourself.
@@ -382,7 +389,8 @@ One document, the same shape as the other apps (see STANDARDS.md, *User data*):
   "looks":   [ { "id": "…", "u": "…", "name": "Spring day", "season": "light-spring", "notes": "…", "words": ["…"],
                  "zones": { "lips": { "cos": "…", "shade": "…", "hex": "#e87473" }, "cheeks": { "hex": "#f6b89a", "name": "Peach", "find": true } },
                  "lidStyle": "smoky", "linerStyle": "wing", "waterline": true } ],
-  "skincare": [ { "id": "…", "u": "…", "added": "…", "step": "serum", "brand": "…", "name": "…", "ingredients": ["niacinamide"], "when": "am", "notes": "…" } ],
+  "skincare": [ { "id": "…", "u": "…", "added": "…", "step": "serum", "brand": "…", "name": "…", "ingredients": ["niacinamide"], "when": "am", "notes": "…",
+                  "photos": [ { "id": "…", "role": "skincare" }, { "id": "…", "role": "skincare", "cropOf": "…", "cropBox": [250, 20, 90, 360] } ] } ],
   "routines": [ { "id": "…", "u": "…", "name": "Night", "when": "pm", "steps": [ { "p": "<skincare id>", "freq": "2 or 3 nights a week" } ] } ],
   "deleted": [ "…" ]
 }
