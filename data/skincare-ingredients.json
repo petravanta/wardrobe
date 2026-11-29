@@ -1,0 +1,18 @@
+[
+  {"id": "retinoid", "name": "Retinoid", "aka": ["retinol", "retinal", "retinaldehyde", "tretinoin", "adapalene", "granactive retinoid"], "kind": "treatment", "goals": ["ageing", "breakouts", "pigmentation", "dullness"], "when": "pm", "freq": "Start 2 or 3 nights a week, then build up", "clashes": ["aha", "bha", "pha", "benzoyl-peroxide", "vitamin-c"], "caution": "Not in pregnancy. It makes skin more sensitive to sun, so wear sunscreen every day."},
+  {"id": "aha", "name": "AHA (glycolic, lactic, mandelic acid)", "aka": ["glycolic acid", "lactic acid", "mandelic acid", "aha"], "kind": "exfoliant", "goals": ["dullness", "pigmentation", "ageing"], "when": "pm", "freq": "2 or 3 nights a week", "clashes": ["retinoid"], "caution": "Makes skin more sensitive to sun."},
+  {"id": "bha", "name": "BHA (salicylic acid)", "aka": ["salicylic acid", "bha", "betaine salicylate"], "kind": "exfoliant", "goals": ["breakouts", "oil"], "when": "pm", "freq": "2 or 3 nights a week, more if your skin likes it", "clashes": ["retinoid"]},
+  {"id": "pha", "name": "PHA (gluconolactone)", "aka": ["gluconolactone", "lactobionic acid", "pha"], "kind": "exfoliant", "goals": ["dullness", "sensitivity"], "when": "pm", "freq": "2 or 3 nights a week", "clashes": ["retinoid"]},
+  {"id": "vitamin-c", "name": "Vitamin C", "aka": ["ascorbic acid", "l-ascorbic acid", "ascorbyl glucoside", "sodium ascorbyl phosphate", "ethyl ascorbic acid"], "kind": "serum", "goals": ["dullness", "pigmentation", "ageing"], "when": "am", "clashes": ["retinoid", "benzoyl-peroxide"]},
+  {"id": "benzoyl-peroxide", "name": "Benzoyl peroxide", "aka": ["benzoyl peroxide"], "kind": "spot", "goals": ["breakouts"], "when": "any", "clashes": ["retinoid", "vitamin-c"], "caution": "Can bleach towels and pillowcases."},
+  {"id": "niacinamide", "name": "Niacinamide", "aka": ["niacinamide", "vitamin b3"], "kind": "serum", "goals": ["oil", "breakouts", "pigmentation", "sensitivity", "dullness"], "when": "any"},
+  {"id": "azelaic", "name": "Azelaic acid", "aka": ["azelaic acid"], "kind": "serum", "goals": ["sensitivity", "breakouts", "pigmentation"], "when": "any"},
+  {"id": "tranexamic", "name": "Tranexamic acid", "aka": ["tranexamic acid"], "kind": "serum", "goals": ["pigmentation"], "when": "any"},
+  {"id": "hyaluronic", "name": "Hyaluronic acid", "aka": ["hyaluronic acid", "sodium hyaluronate"], "kind": "serum", "goals": ["hydration"], "when": "any"},
+  {"id": "glycerin", "name": "Glycerin", "aka": ["glycerin", "glycerine"], "kind": "moisturiser", "goals": ["hydration"], "when": "any"},
+  {"id": "ceramides", "name": "Ceramides", "aka": ["ceramide", "ceramides", "ceramide np"], "kind": "moisturiser", "goals": ["hydration", "sensitivity"], "when": "any"},
+  {"id": "squalane", "name": "Squalane", "aka": ["squalane"], "kind": "face-oil", "goals": ["hydration"], "when": "any"},
+  {"id": "peptides", "name": "Peptides", "aka": ["peptide", "peptides", "matrixyl", "copper peptides"], "kind": "serum", "goals": ["ageing"], "when": "any"},
+  {"id": "soothing", "name": "Soothing (centella, panthenol, allantoin)", "aka": ["centella asiatica", "cica", "panthenol", "allantoin", "madecassoside"], "kind": "moisturiser", "goals": ["sensitivity", "hydration"], "when": "any"},
+  {"id": "spf", "name": "Sunscreen (SPF)", "aka": ["spf", "zinc oxide", "titanium dioxide"], "kind": "sunscreen", "goals": ["ageing", "pigmentation", "sensitivity"], "when": "am"}
+]

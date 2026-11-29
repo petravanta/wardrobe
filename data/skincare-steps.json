@@ -1,0 +1,15 @@
+[
+  {"id": "cleanser-oil", "name": "Oil or balm cleanser", "order": 10, "when": "pm", "tell": "A first cleanse at night that melts sunscreen and make-up. Massage onto dry skin, then rinse."},
+  {"id": "cleanser", "name": "Cleanser", "order": 20, "when": "both", "tell": "A gentle wash. In the morning a splash of water can be enough for dry skin."},
+  {"id": "toner", "name": "Toner or essence", "order": 30, "when": "both", "tell": "Pat on after cleansing. Optional: worth it when it carries something you need."},
+  {"id": "exfoliant", "name": "Exfoliant", "order": 40, "when": "pm", "freq": "2 or 3 nights a week", "tell": "A leave-on acid on clean, dry skin. Build up slowly; tingling is fine, burning isn't."},
+  {"id": "mask", "name": "Mask", "order": 45, "when": "pm", "freq": "Once or twice a week", "tell": "After cleansing, before serums."},
+  {"id": "serum", "name": "Serum", "order": 50, "when": "both", "tell": "Thinnest texture first. A few drops pressed in."},
+  {"id": "treatment", "name": "Treatment", "order": 55, "when": "pm", "tell": "A retinoid or prescription treatment: a pea-sized amount for the whole face, on dry skin."},
+  {"id": "spot", "name": "Spot treatment", "order": 58, "when": "pm", "tell": "Only on the spots themselves."},
+  {"id": "eye", "name": "Eye cream", "order": 60, "when": "both", "tell": "Tap a tiny amount around the eye bone with your ring finger."},
+  {"id": "moisturiser", "name": "Moisturiser", "order": 70, "when": "both", "tell": "Seals in what went before. Also on the neck."},
+  {"id": "face-oil", "name": "Face oil", "order": 80, "when": "pm", "tell": "A few drops pressed over moisturiser, for dry skin."},
+  {"id": "sunscreen", "name": "Sunscreen", "order": 90, "when": "am", "tell": "Last step every morning, even when it's cloudy: two finger lengths for face and neck. Reapply when you're outside for long."},
+  {"id": "lip", "name": "Lip care", "order": 95, "when": "both", "tell": "A balm, or a lip sunscreen in the day."}
+]

@@ -1,0 +1,9 @@
+[
+  {"id": "hydration", "name": "Hydration", "tell": "Tight, flaky or dry-feeling skin.", "tip": "Humectants (hyaluronic acid, glycerin) under a moisturiser with ceramides; skip harsh cleansers."},
+  {"id": "breakouts", "name": "Breakouts", "tell": "Spots, blackheads or clogged pores.", "tip": "Salicylic acid or a retinoid, benzoyl peroxide for spots, and light non-comedogenic textures."},
+  {"id": "ageing", "name": "Fine lines", "tell": "Lines, loss of firmness.", "tip": "Daily sunscreen does the most; a retinoid at night is the best-studied addition."},
+  {"id": "dullness", "name": "Dullness", "tell": "Skin that looks tired or uneven in texture.", "tip": "A gentle acid a few nights a week and vitamin C in the morning."},
+  {"id": "sensitivity", "name": "Redness or sensitivity", "tell": "Flushing, stinging, reacting easily.", "tip": "Fewer products, fragrance-free, soothing and barrier-repairing ingredients; azelaic acid helps redness. Add actives one at a time."},
+  {"id": "pigmentation", "name": "Dark spots", "tell": "Uneven tone, marks left by spots, sun spots.", "tip": "Sunscreen every day first; then vitamin C, niacinamide, azelaic or tranexamic acid, or a retinoid."},
+  {"id": "oil", "name": "Oil control", "tell": "Shine by midday, large-looking pores.", "tip": "Niacinamide and salicylic acid, a gel moisturiser (still use one), and a light sunscreen."}
+]

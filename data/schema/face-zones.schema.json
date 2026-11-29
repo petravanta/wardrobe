@@ -73,6 +73,14 @@
         "minimum": 0,
         "description": "Most CIE chroma for suggestions, to keep a part muted (contour)."
       },
+      "prefer": {
+        "type": "array", "items": {"type": "string"}, "uniqueItems": true,
+        "description": "Make-up types (cosmetic-types.json ids) suggestions take first; the other types are a fallback (highlight: a highlighter before an eyeshadow)."
+      },
+      "optional": {
+        "type": "boolean",
+        "description": "An extra part (brow bone, inner corner): suggestions only fill it when the look's vibe has a rule for it (vibes.json zones)."
+      },
       "ownFirst": {
         "type": "boolean",
         "description": "Suggest the best-suited shade you own for this part even when it is not in your season’s palette (contour, bronzer and highlight depend more on depth than on the palette)."

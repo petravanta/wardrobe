@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/skincare-steps.schema.json",
+  "title": "Wardrobe skincare steps",
+  "description": "The kinds of skincare product, in the order they go on. A skincare product's step (doc.skincare[].step) is one of these ids.",
+  "type": "array",
+  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "order", "when", "tell"], "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id. Never renamed or reused."},
+    "name": {"type": "string", "minLength": 1},
+    "order": {"type": "number", "description": "Where it goes in a routine: lower first (cleansing 10 to 20, sunscreen 90)."},
+    "when": {"enum": ["am", "pm", "both"], "description": "Morning, night or both, unless an ingredient says otherwise."},
+    "freq": {"type": "string", "minLength": 1, "description": "How often, when it isn't every time (masks, exfoliants)."},
+    "tell": {"type": "string", "minLength": 1, "description": "How to use it."}
+  }}
+}

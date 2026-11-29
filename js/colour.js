@@ -18,10 +18,10 @@ const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const rgbHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 const CS_FAMILY = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
 // The average of every answered question on each axis, and the seasons nearest to it
-function csScores() {
+function csScores(answers = CS.answers) {
   const acc = { warmth: [0, 0], depth: [0, 0], clarity: [0, 0] };
   let n = 0;
-  K.colourQuiz.forEach(q => { const o = q.options.find(x => x.id === CS.answers[q.id]); if (!o) return; n++; for (const a in acc) if (typeof o[a] === 'number') { acc[a][0] += o[a]; acc[a][1]++; } });
+  K.colourQuiz.forEach(q => { const o = q.options.find(x => x.id === answers[q.id]); if (!o) return; n++; for (const a in acc) if (typeof o[a] === 'number') { acc[a][0] += o[a]; acc[a][1]++; } });
   const out = { n }; for (const a in acc) out[a] = acc[a][1] ? acc[a][0] / acc[a][1] : 0;
   return out;
 }
@@ -91,7 +91,7 @@ function renderColour() {
   // Finding or picking a season comes before the closet's matching items, which can be a long list
   $('#main').innerHTML = `<div class="stack">${body}</div>`;
 }
-function csUse(id) { setSetting('colourSeason', id); render(); scrollTo({ top: 0 }); toast(id ? `${kname('colourSeasons', id)} is your season` : 'Season cleared'); }
+function csUse(id) { if ($('#csCanvas')) { const cv = $('#csCanvas'); cv.width = cv.height = 0; CS.samples = {}; closeDrawer(); } setSetting('colourSeason', id); render(); scrollTo({ top: 0 }); toast(id ? `${kname('colourSeasons', id)} is your season` : 'Season cleared'); }
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.csQ) { CS.answers[t.dataset.csQ] = t.value; delete CS.from[t.dataset.csQ]; const n = $('.cs-from', t.closest('fieldset')); if (n) n.remove(); const r = $('#csResult'); if (r) r.innerHTML = csResult(); }
@@ -105,10 +105,11 @@ document.addEventListener('click', e => {
   if (d.csAct === 'photo') return $('#csIn').click();
   if (d.csAct === 'reset') { CS.answers = {}; CS.from = {}; return render(); }
   if (d.csAct === 'photo-use') return csApplySamples();
+  if (d.csAct === 'photo-face') return csFaceColours();
 });
 
 /* Photo sampling: tap skin, hair and eyes on a photo; the colours suggest answers, which people can still change */
-const CS_TARGETS = { skin: 'Skin (cheek)', hair: 'Hair', eyes: 'Eye (iris)', white: 'Something white (optional)' };
+const CS_TARGETS = { skin: 'Skin (cheek)', hair: 'Hair', eyes: 'Eye (iris)', lips: 'Lips, bare (optional)', white: 'Something white (optional)' };
 function csPhoto(file) {
   if (!isImage(file)) return toast('Only photos can be used (JPEG, PNG, WebP).');
   const url = URL.createObjectURL(file), img = new Image();
@@ -121,11 +122,12 @@ function csPhoto(file) {
       <div class="chips" role="group" aria-label="What to sample">${Object.entries(CS_TARGETS).map(([k, v]) => `<button type="button" class="chip" data-cs-target="${k}" aria-pressed="${k === CS.target}">${v}</button>`).join('')}</div>
       <div class="cs-photo"><canvas id="csCanvas" aria-label="Your photo: tap to sample a colour"></canvas><div id="csDots"></div></div>
       <ul class="cs-pal" id="csSamples"></ul>
-      <div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-cs-act="photo-use" id="csUseBtn" disabled>Suggest answers</button><button type="button" class="btn" data-close>Cancel</button></div>`);
+      <div id="csLive" class="stack" aria-live="polite"></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-cs-act="photo-use" id="csUseBtn" disabled>Suggest answers</button><button type="button" class="btn" data-cs-act="photo-face" id="csFaceBtn" disabled title="Sets the skin, eyes, hair and lips of the make-up face chart (Settings)">Use these colours for my make-up face</button><button type="button" class="btn ghost" data-close>Cancel</button></div>`);
     const cv = $('#csCanvas'), k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
     cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
     cv.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, cv.width, cv.height);
-    URL.revokeObjectURL(url); img.src = '';
+    URL.revokeObjectURL(url); img.onerror = null; img.src = ''; // (clearing src would fire onerror)
     cv.addEventListener('click', csSample);
   };
   img.src = url;
@@ -140,17 +142,20 @@ function csSample(e) {
   CS.samples[CS.target] = { rgb: med, x: x / cv.width, y: y / cv.height };
   $('#csDots').innerHTML = Object.entries(CS.samples).map(([k, s]) => `<i style="left:${s.x * 100}%;top:${s.y * 100}%;background:${rgbHex(s.rgb)}" title="${esc(CS_TARGETS[k])}"></i>`).join('');
   $('#csSamples').innerHTML = Object.keys(CS_TARGETS).filter(k => CS.samples[k]).map(k => `<li><i style="background:${rgbHex(CS.samples[k].rgb)}"></i><span>${esc(CS_TARGETS[k])}</span></li>`).join('');
-  $('#csUseBtn').disabled = !CS.samples.skin;
+  $('#csUseBtn').disabled = $('#csFaceBtn').disabled = !CS.samples.skin;
+  csLive();
   const next = Object.keys(CS_TARGETS).find(k => !CS.samples[k]);
   if (next) $(`[data-cs-target="${next}"]`).click();
 }
-function csApplySamples() {
-  const s = CS.samples; if (!s.skin) return;
+// What the samples say: their colours (corrected for the light when something white was tapped) and the quiz answers
+// they suggest. Nothing is applied here
+function csDerive() {
+  const s = CS.samples; if (!s.skin) return null;
   // A white sample removes the light's colour cast: scale each channel so the white comes out neutral
   const w = s.white && s.white.rgb, avg = w ? (w[0] + w[1] + w[2]) / 3 : 0;
   const fix = rgb => w ? rgb.map((v, i) => v * Math.min(1.8, Math.max(0.55, avg / Math.max(1, w[i])))) : rgb;
-  const lab = {}; ['skin', 'hair', 'eyes'].forEach(k => { if (s[k]) lab[k] = rgbLab(fix(s[k].rgb)); });
-  const set = (kind, opt) => { const q = K.colourQuiz.find(x => x.photo === kind); if (q && opt) { CS.answers[q.id] = opt; CS.from[q.id] = true; } };
+  const lab = {}, hex = {}; ['skin', 'hair', 'eyes', 'lips'].forEach(k => { if (s[k]) { const c = fix(s[k].rgb); lab[k] = rgbLab(c); hex[k] = rgbHex(c); } });
+  const ans = {}, set = (kind, opt) => { const q = K.colourQuiz.find(x => x.photo === kind); if (q && opt) ans[q.id] = opt; };
   const nearest = (kind, l, lightOnly) => { const q = K.colourQuiz.find(x => x.photo === kind); if (!q) return null; return q.options.filter(o => o.hex).map(o => { const ol = labOf(o.hex); return { o, d: lightOnly ? Math.abs(ol[0] - l[0]) : dE(ol, l) }; }).sort((a, b) => a.d - b.d)[0].o.id; };
   set('skin', nearest('skin', lab.skin, true));
   const hue = Math.atan2(lab.skin[2], lab.skin[1]) * 180 / Math.PI; // skin's hue angle: lower is pinker, higher is more golden
@@ -158,6 +163,33 @@ function csApplySamples() {
   if (lab.hair) set('hair', nearest('hair', lab.hair));
   if (lab.eyes) set('eyes', nearest('eyes', lab.eyes));
   if (lab.hair) { const diff = Math.max(Math.abs(lab.skin[0] - lab.hair[0]), lab.eyes ? Math.abs(lab.skin[0] - lab.eyes[0]) : 0); set('contrast', diff >= 45 ? 'high' : diff < 25 ? 'low' : 'medium'); }
+  return { lab, hex, ans };
+}
+// Likely seasons from the photo: the quiz answers it suggests (over any you've given) ranked as the quiz does, then
+// nudged by how close the sampled skin, eyes, hair and lips are to each season's typical ones
+function csPhotoRank(dv) {
+  const traits = csRank(csScores({ ...CS.answers, ...dv.ans }));
+  return traits.map(({ s, d }) => {
+    const ks = Object.keys(dv.lab).filter(k => s[k] && s[k].hex), m = ks.length ? ks.reduce((t, k) => t + dE(dv.lab[k], labOf(s[k].hex)), 0) / ks.length : 0;
+    return { s, d: d + m / 40 };
+  }).sort((a, b) => a.d - b.d);
+}
+function csLive() {
+  const box = $('#csLive'), dv = csDerive(); if (!box) return;
+  if (!dv) { box.innerHTML = ''; return; }
+  const top = csPhotoRank(dv).slice(0, 3), cur = doc.settings.colourSeason;
+  box.innerHTML = `<h3 style="margin:12px 0 0">Likely seasons</h3><p class="small muted" style="margin:0">From ${Object.keys(dv.lab).length === 1 ? 'your skin alone; tap your hair and eyes too for a better guess' : 'the colours you tapped'}${Object.keys(CS.answers).length ? ', with your answers' : ''}.</p>
+    <div class="stack cs-picks">${top.map((x, i) => `<div class="row cs-pick"><b>${esc(x.s.name)}</b><span class="small muted">${i === 0 ? 'Closest' : x.d - top[0].d < 0.25 ? 'Also close' : 'Next closest'}</span>${csStrip(x.s)}<span class="grow"></span>
+      ${cur === x.s.id ? '<span class="small muted">Your season</span>' : `<button type="button" class="btn sm${i === 0 ? ' primary' : ''}" data-cs-use="${esc(x.s.id)}">Use this</button>`}</div>`).join('')}</div>`;
+}
+function csFaceColours() {
+  const dv = csDerive(); if (!dv) return;
+  setSetting('avatar', { ...(doc.settings.avatar || {}), ...dv.hex });
+  toast(`Your make-up face now uses the ${Object.keys(dv.hex).join(', ').replace(/, ([^,]*)$/, ' and $1')} colours from your photo. Change them in Settings.`, 5000);
+}
+function csApplySamples() {
+  const dv = csDerive(); if (!dv) return;
+  for (const [q, o] of Object.entries(dv.ans)) { CS.answers[q] = o; CS.from[q] = true; }
   const cv = $('#csCanvas'); if (cv) cv.width = cv.height = 0; CS.samples = {};
   closeDrawer(); render(); toast('Answers suggested from your photo. Check them, then see the suggestion.', 5000);
   const r = $('#csResult'); if (r) r.scrollIntoView({ block: 'center' });
