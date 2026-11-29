@@ -195,8 +195,8 @@ function cosRead(c) {
   const n = v => { v = (v || '').trim(); return v || undefined; };
   return {
     ...c, type: ownType ? undefined : tv === COS_OWN ? 'lips' : tv, ownType: ownType || undefined,
-    brand: n(fd.get('brand')), name: n(fd.get('name')), shades,
-    price: fd.get('price') === '' ? undefined : +fd.get('price'), purchased: n(fd.get('purchased')), opened: n(fd.get('opened')),
+    brand: n(fd.get('brand')), name: n(fd.get('name')), shades: $('#cosShades') ? shades : (c.shades || []), // the brush form has no shades or Opened: what the record has stays
+    price: fd.get('price') === '' ? undefined : +fd.get('price'), purchased: n(fd.get('purchased')), opened: form.elements.opened ? n(fd.get('opened')) : c.opened,
     notes: n(fd.get('notes')), words: formWords(fd, c)
   };
 }
