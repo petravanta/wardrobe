@@ -50,6 +50,13 @@ function skSuggest() {
   const am = skBuild('am', pool, goals), pm = skBuild('pm', pool, goals);
   out.push({ name: 'Morning', when: 'am', ...am });
   out.push({ name: 'Night', when: 'pm', ...pm });
+  // Make-up off: your removers (eye make-up remover, micellar water, a balm or oil) then a cleanser, the double cleanse
+  const rem = pool.filter(p => skStep(p.step).removal);
+  if (rem.length) {
+    const by = st => pool.filter(p => p.step === st).sort((a, b) => skScore(b, goals) - skScore(a, goals))[0];
+    const steps = ['remover-eye', 'micellar', 'cleanser-oil', 'cleanser'].map(by).filter(Boolean);
+    out.push({ name: 'Make-up off', when: 'pm', off: true, steps: steps.map(p => ({ p: p.id, freq: skStep(p.step).freq || undefined })), notes: [] });
+  }
   // what a clash kept out of Night gets its own night: Night's clashing products out, the left-out ones in
   const left = pm.notes.map(n => n.p);
   if (left.length) {
@@ -60,10 +67,13 @@ function skSuggest() {
   return out;
 }
 // What's missing: the basics, then one kind of product for each goal nothing you own helps
+const skTool = c => (K.byId.cosmeticTypes.get(c.type) || {}).parent === 'tools';
 function skGaps() {
   const pool = skProducts(), goals = skGoals(), has = st => pool.some(p => p.step === st), type = K.byId.skinTypes.get(doc.settings.skinType);
   const out = [];
   if (!has('cleanser') && !has('cleanser-oil')) out.push({ what: 'A gentle cleanser', why: type ? type.tip : 'Morning and night, or just at night with a rinse in the morning.' });
+  if (doc.cosmetics.some(c => !skTool(c)) && !pool.some(p => skStep(p.step).removal)) out.push({ what: 'A make-up remover: a cleansing balm or oil, or micellar water', why: 'Make-up and sunscreen come off best with a first cleanse before your usual cleanser; an eye make-up remover helps with mascara.' });
+  if (doc.cosmetics.some(c => skTool(c) && c.type !== 'brush-cleaner') && !doc.cosmetics.some(c => c.type === 'brush-cleaner')) out.push({ what: 'A brush cleaner (or a gentle soap)', why: 'Wash brushes and sponges once a week, eye brushes more often; lay them flat to dry. Add it on the Products tab under Brushes and tools.' });
   if (!has('moisturiser')) out.push({ what: 'A moisturiser', why: type ? type.tip : 'Even oily skin does better with a light one.' });
   if (!pool.some(p => p.step === 'sunscreen' || (p.ingredients || []).includes('spf'))) out.push({ what: 'A broad-spectrum sunscreen, SPF 30 or higher', why: 'Every morning, as the last step. It protects whatever else you use, and does the most for lines and dark spots.' });
   for (const g of goals) {
@@ -98,6 +108,7 @@ function skRoutineCard(r, i, saved) {
       ${saved ? `<button type="button" class="btn sm" data-sk-edit-r="${esc(r.id)}">Edit</button>` : `<button type="button" class="btn sm" data-sk-save="${i}">Save as my routine</button>`}</div>
     ${rows ? `<ol class="sk-steps">${rows}</ol>` : '<p class="small muted">No steps yet.</p>'}
     ${r.alt ? '<p class="small muted">Swap this in for Night on the nights you exfoliate.</p>' : ''}
+    ${r.off ? '<p class="small muted">The start of Night on days you wear make-up: take it off first, then carry on with the rest.</p>' : ''}
     ${[...notes, ...clashes.map(c => `${c} shouldn't share a routine: move one to the other time of day or to alternate nights.`), ...(spfLast ? ['No sunscreen in this morning routine: add one as the last step.'] : [])].map(t => `<p class="small sk-warn">${esc(t)}</p>`).join('')}
   </article>`;
 }

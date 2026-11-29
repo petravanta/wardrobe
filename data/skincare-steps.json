@@ -1,5 +1,7 @@
 [
-  {"id": "cleanser-oil", "name": "Oil or balm cleanser", "order": 10, "when": "pm", "tell": "A first cleanse at night that melts sunscreen and make-up. Massage onto dry skin, then rinse."},
+  {"id": "remover-eye", "name": "Eye make-up remover", "order": 5, "when": "pm", "removal": true, "freq": "On days you wear make-up", "tell": "Hold a soaked cotton pad on closed eyes for a few seconds so mascara and liner melt, then wipe gently down and out. A bi-phase one (shake it) takes waterproof mascara."},
+  {"id": "micellar", "name": "Micellar water", "order": 8, "when": "pm", "removal": true, "freq": "On days you wear make-up", "tell": "Press a soaked pad on the skin, then sweep. Follow with your cleanser, so nothing is left sitting on the skin."},
+  {"id": "cleanser-oil", "name": "Oil or balm cleanser", "order": 10, "when": "pm", "removal": true, "tell": "A first cleanse at night that melts sunscreen and make-up. Massage onto dry skin, add a little water to turn it milky, then rinse."},
   {"id": "cleanser", "name": "Cleanser", "order": 20, "when": "both", "tell": "A gentle wash. In the morning a splash of water can be enough for dry skin."},
   {"id": "toner", "name": "Toner or essence", "order": 30, "when": "both", "tell": "Pat on after cleansing. Optional: worth it when it carries something you need."},
   {"id": "exfoliant", "name": "Exfoliant", "order": 40, "when": "pm", "freq": "2 or 3 nights a week", "tell": "A leave-on acid on clean, dry skin. Build up slowly; tingling is fine, burning isn't."},

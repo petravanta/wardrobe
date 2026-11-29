@@ -10,6 +10,7 @@
     "order": {"type": "number", "description": "Where it goes in a routine: lower first (cleansing 10 to 20, sunscreen 90)."},
     "when": {"enum": ["am", "pm", "both"], "description": "Morning, night or both, unless an ingredient says otherwise."},
     "freq": {"type": "string", "minLength": 1, "description": "How often, when it isn't every time (masks, exfoliants)."},
+    "removal": {"type": "boolean", "description": "Takes make-up off: suggested routines put it first at night, and a Make-up off routine is made from these and a cleanser."},
     "tell": {"type": "string", "minLength": 1, "description": "How to use it."}
   }}
 }

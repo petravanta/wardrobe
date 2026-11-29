@@ -36,5 +36,6 @@
   {"id": "brush-blending", "name": "Fluffy blending brush", "parent": "tools"},
   {"id": "brush-liner", "name": "Angled liner brush", "parent": "tools"},
   {"id": "brush-brow", "name": "Spoolie or brow brush", "parent": "tools"},
-  {"id": "brush-lip", "name": "Lip brush", "parent": "tools"}
+  {"id": "brush-lip", "name": "Lip brush", "parent": "tools"},
+  {"id": "brush-cleaner", "name": "Brush cleaner", "parent": "tools"}
 ]
