@@ -118,7 +118,7 @@ function shadeRow(s, i) {
     ${shadeUses(cosEditing, s).length ? `<span class="shade-uses small muted">Suits ${esc(shadeUses(cosEditing, s).join(', ').toLowerCase())}</span>` : ''}</div>`;
 }
 function cosThumbs(c) {
-  return (c.photos || []).map(p => `<figure><img alt="" class="zoomable" data-photo="${esc(p.id)}"><button type="button" class="rm" data-cos-rmphoto="${esc(p.id)}" aria-label="Remove photo">×</button>
+  return (c.photos || []).map(p => `<figure><img alt="" class="zoomable" data-photo="${esc(p.id)}"><button type="button" class="rm" data-cos-rmphoto="${esc(p.id)}" aria-label="Remove photo">×</button>${cropBtn(p.id)}
     <figcaption><button type="button" class="linkbtn" data-cos-role="${esc(p.id)}" title="Tap to switch between product and swatch photo">${p.role === 'swatch' ? 'swatch' : 'product'}</button></figcaption>
     <button type="button" class="btn sm clean" data-cos-sample="${esc(p.id)}">Pick shades</button></figure>`).join('');
 }
@@ -506,7 +506,7 @@ addEventListener('keydown', e => {
 $('#sheetIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) sheetSampler(f); });
 $('#cosIn').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) cosTake(f); });
 // On the Cosmetics tab, or with a product open, dropped photos go to make-up, never into the closet
-const cosDropHere = () => cosEditing || (tab === 'cosmetics' && !$('#layer').innerHTML);
+const cosDropHere = () => cosEditing || (tab === 'cosmetics' && cosF().view !== 'skin' && !$('#layer').innerHTML);
 addEventListener('dragenter', e => { if (isFileDrag(e) && cosDropHere()) setTimeout(() => { const p = $('#dropOverlay p'); if (p) p.textContent = cosSamp ? 'Go back to the product to add photos' : cosEditing ? 'Drop to add the photos to this product' : 'Drop to add make-up with these photos'; }); });
 addEventListener('drop', e => {
   if (!isFileDrag(e) || !cosDropHere()) return;

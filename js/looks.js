@@ -189,6 +189,8 @@ function lookFace(l, big, shown) {
   const st = (id, w) => { const h = z(id); return h ? `stroke="${esc(h)}" stroke-width="${w}"` : shown ? 'stroke="none"' : `stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"`; };
   const g = (id, inner) => `<g data-zone="${id}"${big && !shown ? ` class="fz${lookEd && lookEd.zone === id ? ' on' : ''}" role="button" tabindex="0" aria-label="${esc(kname('faceZones', id))}"` : ''}>${inner}</g>`;
   const ink = 'stroke="var(--muted)" stroke-linecap="round" fill="none"';
+  // Mascara has no part of its own: once How to apply shows its step, the lashes come out darker and fuller
+  const lashOn = !!(shown && shown.has('mascara')), lash = op => lashOn ? `stroke="${esc(MASCARA_HEX())}" stroke-linecap="round" fill="none" stroke-width="2" opacity=".9"` : `${ink} stroke-width="1.2" opacity="${op}"`;
   // Eyes closed, as on a make-up artist's face chart: the whole lid shows, the lash line carries the liner
   // Liner sits under the open eye and over the lid when closed. d is -1 for the eye on the left, 1 on the right: the outer corner is cx + d*21
   const linerG = (cx, d) => `${g('liner', `<path d="M${cx - d * 21} 131 Q${cx} 141 ${cx + d * 21} 131 ${l.linerStyle === 'wing' ? `L${cx + d * 34} 121` : `L${cx + d * 27} 127`}" fill="none" ${st('liner', 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
@@ -200,12 +202,12 @@ function lookFace(l, big, shown) {
     ${g('crease', `<path d="M${cx - 23} 128 Q${cx} 104 ${cx + 23} 128" fill="none" ${st('crease', 5)} stroke-linecap="round" opacity="${z('crease') ? '.5' : '.75'}"${z('crease') ? ' filter="url(#fzLid)"' : ''}/>`)}
     ${linerG(cx, d)}
     <g class="shut"><path d="M${cx - 21} 131 Q${cx} 141 ${cx + 21} 131" ${ink} stroke-width="1.6" opacity=".8"/>
-    ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${139 - Math.abs(x) / 3} l${x / 6 + d * 1.5} 5" ${ink} stroke-width="1.2" opacity=".6"/>`).join('')}</g>
+    ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${139 - Math.abs(x) / 3} l${x / 6 + d * 1.5} ${lashOn ? 6 : 5}" ${lash('.6')}/>`).join('')}</g>
     ${big ? `<g class="eye-open"><clipPath id="eyeClip${cx}"><path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z"/></clipPath>
       <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z" fill="#fbfaf8"/>
       <g clip-path="url(#eyeClip${cx})"><g class="iris" data-cx="${cx}"><circle cx="${cx}" cy="130" r="7" fill="${esc(av.eyes)}"/><circle cx="${cx}" cy="130" r="3" fill="#1a1a1a"/><circle cx="${cx + 2}" cy="128" r="1.3" fill="#fff"/></g></g>
       <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - d * 19} 131 Q${cx} 118 ${cx + d * 19} 131 ${l.linerStyle === 'wing' ? `L${cx + d * 32} 121` : `L${cx + d * 25} 127`}" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${l.waterline ? `<path d="M${cx - 16} 133 Q${cx} 139.5 ${cx + 16} 133" fill="none" stroke="${esc(z('liner'))}" stroke-width="1.8" stroke-linecap="round"/>` : ''}` : ''}
-      ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} -5" ${ink} stroke-width="1.2" opacity=".7"/>`).join('')}
+      ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} ${lashOn ? -6 : -5}" ${lash('.7')}/>`).join('')}
       <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}
     ${g('inner', `<circle cx="${cx - d * 21}" cy="131.5" r="3.4" ${z('inner') ? `fill="${esc(z('inner'))}" opacity=".8" filter="url(#fzLid)"` : big ? f('inner') : 'fill="none"'}/>`)}`;
 
@@ -509,6 +511,10 @@ const AREA = {
 };
 BRUSH.set = 'M92 92 L148 92 M120 106 L120 184 M74 146 Q86 152 100 146 M140 146 Q154 152 166 146 M110 232 L130 232';
 const SET_HEX = '#efe3d6'; // setting powder: a translucent veil, not a colour
+// Mascara: the colour of a mascara you own (its first shade), else black-brown
+const MASCARA_HEX = () => { const c = doc.cosmetics.find(x => x.type === 'mascara' && (x.shades || []).some(s => okHex(s.hex))); return c ? c.shades.find(s => okHex(s.hex)).hex : '#1d1717'; };
+// The wand: wiggled at the roots, then pulled out along each lash, outer lashes last
+BRUSH.mascara = 'M76 136 l-1 4 l2 0 l-3 6 M82 137 l0 4 l2 0 l-2 6 M88 138 l0 4 l2 0 l0 6 M95 137 l0 4 l2 0 l1 6 M145 137 l0 4 l-2 0 l-1 6 M152 138 l0 4 l-2 0 l0 6 M158 137 l0 4 l-2 0 l2 6 M164 136 l1 4 l-2 0 l3 6';
 // Nails, as drawn on the hand: [x, y, w, h] for the fingers (base is the bottom edge), then the thumb
 const NAILS = [[238.5, 192, 7, 10], [252.5, 182, 7, 10], [266.5, 186, 7, 10], [280, 199, 6, 9]];
 // Show me (loop) plays until you stop it or pick another step; ticking a step plays it once
@@ -516,12 +522,12 @@ function applyPlay(id, loop) {
   const svg = $('#main svg.face-lg'); if (!svg) return;
   const g = svg.querySelector(`[data-zone="${id}"]`);
   if (g) { g.classList.remove('applying'); void g.getBoundingClientRect(); g.classList.add('applying'); }
-  const l = applyLook(), hex = id === 'set' ? SET_HEX : l && zoneHex((l.zones || {})[id]), art = svg.querySelector('.face-art');
+  const l = applyLook(), hex = id === 'set' ? SET_HEX : id === 'mascara' ? MASCARA_HEX() : l && zoneHex((l.zones || {})[id]), art = svg.querySelector('.face-art');
   if (!hex || !art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (id === 'nails') return g && paintNails(g, hex, loop);
   if (!BRUSH[id]) return;
   if (loop && AREA[id]) art.insertAdjacentHTML('beforeend', `<g class="apply-area"><path d="${AREA[id]}" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".75" stroke-width="2.6"/><path d="${AREA[id]}" fill="none" stroke="#2b2b2b" stroke-opacity=".8" stroke-width="1.3" stroke-dasharray="4 3"/></g>`);
-  art.insertAdjacentHTML('beforeend', `<g class="brush"><circle r="6" fill="${esc(hex)}" stroke="var(--ink)" stroke-width="1.2"/><path d="M3 -3 L16 -16" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><animateMotion dur="2.4s" fill="freeze" begin="indefinite"${loop ? ' repeatCount="indefinite"' : ''} path="${BRUSH[id]}"/></g>`);
+  art.insertAdjacentHTML('beforeend', `<g class="brush">${id === 'mascara' ? `<ellipse rx="2.6" ry="6" fill="${esc(hex)}" stroke="var(--ink)" stroke-width="1"/>` : `<circle r="6" fill="${esc(hex)}" stroke="var(--ink)" stroke-width="1.2"/>`}<path d="M3 -3 L16 -16" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><animateMotion dur="2.4s" fill="freeze" begin="indefinite"${loop ? ' repeatCount="indefinite"' : ''} path="${BRUSH[id]}"/></g>`);
   const b = art.lastElementChild; b.querySelector('animateMotion').beginElement(); if (!loop) setTimeout(() => b.remove(), 2500);
 }
 // One nail at a time, colour flowing from the base of the nail to its tip; looped, the hand starts bare again each round
@@ -538,6 +544,10 @@ function paintNails(g, hex, loop) {
 }
 // After a re-render of How to apply, keep a looping Show me going
 function applyResume() { if (applySt.playing && applySt.shown.has(applySt.playing)) applyPlay(applySt.playing, true); else applySt.playing = null; }
+// Your brushes for a step: those of the kinds it names (settings.brushes holds your default per step, by step id)
+const brushesFor = st => st.tools.filter(t => t !== 'fingers').flatMap(t => doc.cosmetics.filter(c => c.type === t));
+const brushDefault = st => { const id = (doc.settings.brushes || {})[st.id]; return id ? doc.cosmetics.find(c => c.id === id) || null : null; };
+const brushPick = (st, mine = brushesFor(st)) => { const d = brushDefault(st); return d && mine.includes(d) ? d : mine[0] || null; };
 // The checklist for a look, in order, placed for your face shape, with tool options (yours first)
 function applyPane(l) {
   const shape = K.byId.faceShapes.get(doc.settings.faceShape), out = lookOut();
@@ -551,11 +561,12 @@ function applyPane(l) {
     const have = st.types.filter(t => !out.types.includes(t)).flatMap(owned); if (!have.length) return null;
     return { st, name: st.name, what: have.map(c => c.name || cosTypeName(c)).join(', ') };
   }).filter(Boolean);
-  const tools = st => st.tools.map(t => {
-    if (t === 'fingers') return '<span class="chip static">Fingers</span>';
-    const mine = owned(t);
-    return mine.length ? mine.map(c => `<span class="chip static on" title="Yours">✓ ${esc([c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' '))}</span>`).join('') : `<span class="chip static">${esc(kname('cosmeticTypes', t))}</span>`;
-  }).join('');
+  const tools = st => {
+    const kinds = st.tools.map(t => `<span class="chip static">${t === 'fingers' ? 'Fingers' : esc(kname('cosmeticTypes', t))}</span>`).join('');
+    const mine = brushesFor(st), pick = brushPick(st, mine);
+    return kinds + (mine.length ? `<span class="small muted apply-yours">Yours:</span>${mine.map(c => { const p = cosCover(c);
+      return `<button type="button" class="chip brush-pick" data-brush-pick="${esc(st.id)}" data-brush="${esc(c.id)}" aria-pressed="${pick === c}" title="${pick === c ? (brushDefault(st) === c ? 'Your default for this step' : 'Suggested: tap to make it your default') : 'Make this your default for this step'}">${p ? `<img alt="" data-photo="${esc(p.id)}">` : ''}${esc([c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' '))}</button>`; }).join('')}` : '');
+  };
   return `<div class="row"><span class="small muted">${shape ? `Placed for your <b>${esc(shape.name.toLowerCase())}</b> face.` : 'No face shape set yet: contour, bronzer, blush and highlight are placed for it once you pick one or take the quiz.'}</span><button type="button" class="btn ghost sm" data-tab="settings">${shape ? 'Change in Settings' : 'Set it in Settings'}</button></div>
     ${steps.length ? `<ol class="apply-list">${steps.map(({ st, name, what, hex, extra = [] }) => { const on = applySt.shown.has(st.id); return `<li class="${on ? 'on' : ''}">
       <div class="apply-head"><label><input type="checkbox" data-apply-step="${esc(st.id)}"${on ? ' checked' : ''}>${hex ? `<i class="lz-sw" style="background:${esc(hex)}"></i>` : ''}<b>${esc(name)}</b></label><span class="small muted">${esc(what)}</span>${BRUSH[st.zone || st.id] || st.zone === 'nails' ? `<button type="button" class="btn ghost sm" data-apply-play="${esc(st.zone || st.id)}" aria-pressed="${applySt.playing === (st.zone || st.id)}" title="Show how and where it goes on">${applySt.playing === (st.zone || st.id) ? '■ Stop' : '▶ Show me'}</button>` : ''}</div>
@@ -564,7 +575,7 @@ function applyPane(l) {
       ${shape && st.shapes && st.shapes[shape.id] ? `<p class="small apply-shape"><b>For ${esc(shape.name.toLowerCase())} faces:</b> ${esc(st.shapes[shape.id])}</p>` : ''}
       ${st.tools.length ? `<div class="chips apply-tools"><span class="small muted">With</span>${tools(st)}</div>` : ''}
     </li>`; }).join('')}</ol>
-    <p class="small muted" style="margin:0">Tick a step to put it on the face (untick to take it off). Brushes you add under <i>Brushes and tools</i> on the Products tab are marked ✓.</p>`
+    <p class="small muted" style="margin:0">Tick a step to put it on the face (untick to take it off). Each step names the kind of brush; brushes you add under <i>Brushes and tools</i> on the Products tab are offered under it, one picked for you. Tap one to make it your default for that step.</p>`
     : '<p class="small muted">Choose some colours first; the steps follow the parts of this look.</p>'}`;
 }
 // Face shape quiz: three looks in the mirror, hair pulled back. The shape matching most answers wins (the first on a tie)
@@ -606,6 +617,7 @@ document.addEventListener('click', e => {
   if (d.lookApply !== undefined && lookEd) { applySt = { id: lookEd.look.id, draft: lookRead(), shown: new Set(), quiz: null }; lookEd = null; closeDrawer(); return setCosF('view', 'apply'); }
   if (d.applyEdit !== undefined) { const l = applyLook(); lookEd = null; return l && lookForm(structuredClone(l)); }
   if (d.applyAll) { const l = applyLook(); applySt.shown = d.applyAll === 'show' && l ? new Set(K.application.map(x => x.id)) : new Set(); return render(); }
+  if (d.brushPick) { setSetting('brushes', { ...(doc.settings.brushes || {}), [d.brushPick]: d.brush }); return render(); }
   if (d.applyPlay) { applySt.playing = applySt.playing === d.applyPlay ? null : d.applyPlay; if (applySt.playing) applySt.shown.add(d.applyPlay); return render(); }
   if (d.shapeQuiz) { const [k, v] = d.shapeQuiz.split('|'); applySt.quiz = k === 'cancel' ? null : k === 'start' ? {} : { ...applySt.quiz, [k]: v }; return render(); }
   if (d.shapePick) { applySt.quiz = null; setSetting('faceShape', d.shapePick); return render(); }
