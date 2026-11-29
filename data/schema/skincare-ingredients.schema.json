@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/skincare-ingredients.schema.json",
+  "title": "Wardrobe skincare ingredients",
+  "description": "Key ingredients the routine builder knows: what they help, when they go on, how often, and what they shouldn't share a routine with. Generic: no brands.",
+  "type": "array",
+  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "aka", "kind", "goals", "when"], "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id. Never renamed or reused."},
+    "name": {"type": "string", "minLength": 1},
+    "aka": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Names on an ingredient list, lower case; typing one into a product's ingredients finds this."},
+    "kind": {"type": "string", "description": "The skincare step (skincare-steps.json id) a product for this usually is, for gap suggestions."},
+    "goals": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "skin-goals.json ids it helps."},
+    "when": {"enum": ["am", "pm", "any"], "description": "Morning only, night only, or either."},
+    "freq": {"type": "string", "minLength": 1, "description": "How often, when it isn't every time."},
+    "clashes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "Ingredient ids not to use in the same routine (the builder splits them between morning and night, or onto alternate nights)."},
+    "caution": {"type": "string", "minLength": 1}
+  }}
+}

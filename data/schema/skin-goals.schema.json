@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/skin-goals.schema.json",
+  "title": "Wardrobe skin goals",
+  "description": "What someone wants from their skincare. Only the ids are saved, in settings.skinGoals.",
+  "type": "array",
+  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "tell", "tip"], "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id. Never renamed or reused."},
+    "name": {"type": "string", "minLength": 1},
+    "tell": {"type": "string", "minLength": 1},
+    "tip": {"type": "string", "minLength": 1}
+  }}
+}

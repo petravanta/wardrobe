@@ -1,0 +1,7 @@
+[
+  {"id": "dry", "name": "Dry", "tell": "Feels tight after washing, rarely shiny.", "tip": "A creamy cleanser, a richer cream, and a face oil at night if you like it."},
+  {"id": "oily", "name": "Oily", "tell": "Shiny all over by midday.", "tip": "A gel or foaming cleanser, a light gel or lotion moisturiser, and non-comedogenic products."},
+  {"id": "combination", "name": "Combination", "tell": "Shiny forehead, nose and chin; normal or dry cheeks.", "tip": "A light lotion all over, a little more on the dry parts."},
+  {"id": "normal", "name": "Normal", "tell": "Comfortable, rarely tight or shiny.", "tip": "Keep it simple: cleanse, moisturise, sunscreen."},
+  {"id": "sensitive", "name": "Sensitive", "tell": "Stings, flushes or reacts to new products.", "tip": "Fragrance-free and short routines; patch-test each new product on your jaw for a few days."}
+]

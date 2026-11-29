@@ -446,3 +446,25 @@ nav.tabs.subtabs button{font-size:14px;padding:6px 12px 7px;margin-bottom:-1px}
 @keyframes area-pulse{from{opacity:.45}to{opacity:1}}
 .face .nail-paints{pointer-events:none}
 @media (prefers-reduced-motion: reduce){.face .apply-area{animation:none}}
+/* Skincare (Make-up → Skincare) */
+.sk-view{max-width:1000px}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sk-routine{padding:12px 14px;gap:8px}
+.sk-routine.alt{border-style:dashed}
+.sk-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sk-steps li{display:flex;gap:10px;align-items:flex-start}
+.sk-steps .sk-n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font-size:12px;font-weight:600}
+.sk-steps.sk-edit li{align-items:center}
+.sk-steps .grow{flex:1;min-width:0}
+.sk-freq{display:block;margin-top:4px;width:100%;font-size:13px}
+.sk-warn{margin:0;padding:6px 10px;border-radius:8px;background:var(--accent-soft)}
+.sk-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.sk-item{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);color:inherit;font:inherit;cursor:pointer}
+.sk-item:hover{border-color:var(--muted)}
+.sk-pills{display:flex;flex-wrap:wrap;gap:4px}
+.sk-pills i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--accent-soft)}
+.sk-gaps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.sk-gaps li span{display:block}
+.chip-check{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;cursor:pointer}
+.chip-check:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.sk-title{font-size:16px;font-weight:600}

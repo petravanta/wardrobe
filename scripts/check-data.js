@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const DATA = path.join(__dirname, '..', 'data');
-const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application'];
+const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application', 'skincare-steps', 'skincare-ingredients', 'skin-goals', 'skin-types'];
 const errors = [];
 const load = set => {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, `${set}.json`), 'utf8')); }
@@ -88,6 +88,13 @@ data.application.forEach(st => {
   Object.keys(st.shapes || {}).filter(x => !shapeIds.has(x)).forEach(x => errors.push(`application.json: "${st.id}" has shape "${x}", which face-shapes.json doesn't have`));
 });
 
+// Skincare: ingredient kinds, goals and clashes point at real entries, and clashes go both ways
+const stepIds = new Set(data['skincare-steps'].map(x => x.id)), ingIds = new Map(data['skincare-ingredients'].map(x => [x.id, x])), goalIds = new Set(data['skin-goals'].map(x => x.id));
+data['skincare-ingredients'].forEach(i => {
+  if (!stepIds.has(i.kind)) errors.push(`skincare-ingredients.json: "${i.id}" has kind "${i.kind}", which skincare-steps.json doesn't have`);
+  i.goals.filter(g => !goalIds.has(g)).forEach(g => errors.push(`skincare-ingredients.json: "${i.id}" has goal "${g}", which skin-goals.json doesn't have`));
+  (i.clashes || []).forEach(c => { const o = ingIds.get(c); if (!o) errors.push(`skincare-ingredients.json: "${i.id}" clashes with "${c}", which isn't an ingredient`); else if (!(o.clashes || []).includes(i.id)) errors.push(`skincare-ingredients.json: "${i.id}" clashes with "${c}" but not the other way round`); });
+});
 if (errors.length) { console.error(errors.map(e => '✗ ' + e).join('\n')); process.exit(1); }
 console.log(`✓ ${SETS.length} datasets, ${Object.values(data).reduce((n, r) => n + r.length, 0)} entries`);
 
