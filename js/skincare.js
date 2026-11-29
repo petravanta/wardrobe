@@ -7,6 +7,7 @@
 const skStep = id => K.byId.skincareSteps.get(id) || { id, name: 'Other', order: 65, when: 'both', tell: '' };
 const skIng = id => K.byId.skincareIngredients.get(id);
 const skProducts = () => doc.skincare.slice().sort((a, b) => skStep(a.step).order - skStep(b.step).order || (a.name || '').localeCompare(b.name || ''));
+const skCover = p => (p.photos || [])[0];
 const skName = p => [p.brand, p.name].filter(Boolean).join(' ') || skStep(p.step).name;
 const skGoals = () => (doc.settings.skinGoals || []).filter(g => K.byId.skinGoals.has(g));
 // When a product goes on: its own setting, else night-only or morning-only when an ingredient says so, else its step's
@@ -88,7 +89,7 @@ const skWhenName = w => w === 'am' ? 'Morning' : w === 'pm' ? 'Night' : 'Morning
 
 function skRoutineCard(r, i, saved) {
   const rows = r.steps.map((s, k) => { const p = skById(s.p); if (!p) return ''; const st = skStep(p.step);
-    return `<li><span class="sk-n">${k + 1}</span><div><b>${esc(skName(p))}</b> <span class="small muted">${esc(st.name)}${s.freq ? ` · ${esc(s.freq)}` : ''}</span></div></li>`; }).join('');
+    return `<li><span class="sk-n">${k + 1}</span>${skCover(p) ? `<img class="sk-ph" alt="" data-photo="${esc(skCover(p).id)}">` : ''}<div><b>${esc(skName(p))}</b> <span class="small muted">${esc(st.name)}${s.freq ? ` · ${esc(s.freq)}` : ''}</span></div></li>`; }).join('');
   const clashes = saved ? skRoutineClashes(r) : [];
   const notes = (r.notes || []).map(n => `${skName(n.p)} isn't used with ${skName(n.q)} (${skIngName(n.pair[0])} and ${skIngName(n.pair[1])} don't mix)${r.when === 'pm' ? ', so it gets a night of its own' : r.when === 'am' ? '; it goes on at night instead' : ''}.`);
   const spfLast = r.when === 'am' && r.steps.length && !r.steps.some(s => { const p = skById(s.p); return p && (p.step === 'sunscreen' || (p.ingredients || []).includes('spf')); });
@@ -113,7 +114,7 @@ function renderSkincare() {
     ${type ? `<p class="small muted" style="margin:0">${esc(K.byId.skinTypes.get(type).tip)}</p>` : ''}
   </section>
   <section class="stack"><div class="row"><h2 style="margin:0">Your products <span class="count">${ps.length || ''}</span></h2><span class="grow"></span><button type="button" class="btn primary" data-sk-add>Add a product</button></div>
-    ${ps.length ? `<ul class="sk-list">${ps.map(p => `<li><button type="button" class="sk-item" data-sk-edit="${esc(p.id)}"><b>${esc(skName(p))}</b><span class="small muted">${esc(skStep(p.step).name)} · ${esc(skWhenName(skWhen(p)))}</span>
+    ${ps.length ? `<ul class="sk-list">${ps.map(p => `<li><button type="button" class="sk-item${skCover(p) ? ' has-ph' : ''}" data-sk-edit="${esc(p.id)}">${skCover(p) ? `<img alt="" data-photo="${esc(skCover(p).id)}">` : ''}<b>${esc(skName(p))}</b><span class="small muted">${esc(skStep(p.step).name)} · ${esc(skWhenName(skWhen(p)))}</span>
       ${(p.ingredients || []).length ? `<span class="sk-pills">${p.ingredients.map(i => `<i>${esc(skIngName(i))}</i>`).join('')}</span>` : ''}</button></li>`).join('')}</ul>`
       : '<p class="small muted">Add the cleansers, serums, creams and sunscreens you use, with their key ingredients, and routines are suggested from them.</p>'}
   </section>
@@ -132,6 +133,8 @@ function skForm(p) {
   skEditing = p; const isNew = !skById(p.id);
   const brands = [...new Set(doc.skincare.map(x => x.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   openDrawer(`<h2>${isNew ? 'Add a skincare product' : esc(skName(p))}</h2>
+  <div class="thumbs" id="skThumbs">${(p.photos || []).map(ph => `<figure><img alt="" class="zoomable" data-photo="${esc(ph.id)}"><button type="button" class="rm" data-sk-rmphoto="${esc(ph.id)}" aria-label="Remove photo">×</button>${cropBtn(ph.id)}</figure>`).join('')}</div>
+  <div class="row"><button type="button" class="btn sm" data-sk-photo>Add photo</button><span class="small muted">A photo helps tell bottles apart. The first one shows in your list.</span></div>
   <form class="form" id="skForm">
     <label class="field">What it is<select name="step">${K.skincareSteps.map(s => `<option value="${esc(s.id)}"${p.step === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
     <div class="two"><label class="field">Brand<input type="text" name="brand" value="${esc(p.brand || '')}" list="dlSkBrand" autocomplete="off"></label>
@@ -166,13 +169,15 @@ function skRForm(r) {
 const skRRead = () => { const f = $('#skRForm'); if (!f) return skREditing; const d = new FormData(f); return { ...skREditing, name: String(d.get('name') || '').trim(), when: d.get('when') === 'pm' ? 'pm' : 'am', steps: skREditing.steps.map((s, k) => { const i = $(`[data-sk-freq="${k}"]`); const fq = i ? i.value.trim() : s.freq; return { p: s.p, ...(fq ? { freq: fq } : {}) }; }) }; };
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-sk-type],[data-sk-goal],[data-sk-add],[data-sk-edit],[data-sk-del],[data-sk-save],[data-sk-new-r],[data-sk-edit-r],[data-sk-del-r],[data-sk-move],[data-sk-drop],[data-sk-sort]'); if (!t) return;
+  const t = e.target.closest('[data-sk-photo],[data-sk-rmphoto],[data-sk-type],[data-sk-goal],[data-sk-add],[data-sk-edit],[data-sk-del],[data-sk-save],[data-sk-new-r],[data-sk-edit-r],[data-sk-del-r],[data-sk-move],[data-sk-drop],[data-sk-sort]'); if (!t) return;
   const d = t.dataset;
+  if (d.skPhoto !== undefined) return $('#skIn').click();
+  if (d.skRmphoto && skEditing) return skRmPhoto(d.skRmphoto);
   if (d.skType) { setSetting('skinType', doc.settings.skinType === d.skType ? undefined : d.skType); return render(); }
   if (d.skGoal) { const g = skGoals(); setSetting('skinGoals', g.includes(d.skGoal) ? g.filter(x => x !== d.skGoal) : [...g, d.skGoal]); return render(); }
   if (d.skAdd !== undefined) return skForm({ id: uid(), step: 'cleanser', ingredients: [] });
   if (d.skEdit) { const p = skById(d.skEdit); if (p) skForm({ ...p }); return; }
-  if (d.skDel) { if (!confirm('Delete this product? It also leaves any routine it is in.')) return; remove('skincare', d.skDel); doc.routines.filter(r => r.steps.some(s => s.p === d.skDel)).forEach(r => put('routines', { ...r, steps: r.steps.filter(s => s.p !== d.skDel) })); closeDrawer(); return render(); }
+  if (d.skDel) { if (!confirm('Delete this product and its photos? It also leaves any routine it is in.')) return; const gone = (skById(d.skDel) || {}).photos || []; gone.forEach(x => Photos.drop(x.id)); GPhotos.unlink(gone); remove('skincare', d.skDel); doc.routines.filter(r => r.steps.some(s => s.p === d.skDel)).forEach(r => put('routines', { ...r, steps: r.steps.filter(s => s.p !== d.skDel) })); closeDrawer(); return render(); }
   if (d.skSave !== undefined) { const r = skSuggest()[+d.skSave]; if (!r) return; const name = doc.routines.some(x => x.name === r.name) ? `${r.name} ${doc.routines.filter(x => x.name.startsWith(r.name)).length + 1}` : r.name; put('routines', { id: uid(), name, when: r.when, steps: r.steps }); toast(`Saved as ${name}`); return render(); }
   if (d.skNewR !== undefined) return skRForm({ id: uid(), name: '', when: new Date().getHours() < 15 ? 'am' : 'pm', steps: [] });
   if (d.skEditR) { const r = doc.routines.find(x => x.id === d.skEditR); if (r) skRForm({ ...r, steps: r.steps.map(s => ({ ...s })) }); return; }
@@ -191,13 +196,44 @@ document.addEventListener('input', e => {
   const txt = e.target.value.toLowerCase();
   K.skincareIngredients.forEach(i => { if (i.aka.some(a => new RegExp(`(^|[^a-z])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(txt))) { const c = $(`#skIngs input[value="${i.id}"]`); if (c) c.checked = true; } });
 });
+// What the open product form holds now (its photos live on skEditing)
+function skRead() {
+  const f = $('#skForm'); if (!f) return skEditing; const d = new FormData(f), w = d.get('when');
+  const p = { ...skEditing, step: d.get('step'), brand: String(d.get('brand') || '').trim() || undefined, name: String(d.get('name') || '').trim() || undefined, ingredients: d.getAll('ing'), notes: String(d.get('notes') || '').trim() || undefined };
+  if (w) p.when = w; else delete p.when;
+  return p;
+}
+async function skTake(files) {
+  const imgs = [...files].filter(isImage); if (!imgs.length) return toast('Only photos can be added (JPEG, PNG, WebP, HEIC).');
+  const p = skEditing ? skRead() : { id: uid(), step: 'cleanser', ingredients: [] };
+  for (const f of imgs) p.photos = [...(p.photos || []), { id: await Photos.add(f), role: 'skincare' }];
+  skForm(p);
+}
+function skRmPhoto(pid) {
+  const p = skRead(), gone = (p.photos || []).filter(x => x.id === pid);
+  p.photos = (p.photos || []).filter(x => x.id !== pid);
+  gone.forEach(x => Photos.drop(x.id)); GPhotos.unlink(gone);
+  const saved = skById(p.id); if (saved) put('skincare', { ...saved, photos: (saved.photos || []).filter(x => x.id !== pid) });
+  skForm(p);
+}
+function skClosed() { // from closeDrawer(): a new product that was never saved takes its photos with it
+  const p = skEditing; skEditing = null; skREditing = null;
+  if (p && !skById(p.id)) (p.photos || []).forEach(x => Photos.drop(x.id));
+}
+$('#skIn').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) skTake(f); });
+// On the Skincare view, or with a skincare product open, dropped photos go to skincare
+const skDropHere = () => skEditing || (tab === 'cosmetics' && cosF().view === 'skin' && !$('#layer').innerHTML);
+addEventListener('dragenter', e => { if (isFileDrag(e) && skDropHere()) setTimeout(() => { const p = $('#dropOverlay p'); if (p) p.textContent = skEditing ? 'Drop to add the photos to this product' : 'Drop to add a skincare product with these photos'; }); });
+addEventListener('drop', e => {
+  if (!isFileDrag(e) || !skDropHere()) return;
+  e.preventDefault(); e.stopImmediatePropagation(); dragDepth = 0; const d = $('#dropOverlay'); if (d) d.remove();
+  skTake(e.dataTransfer.files);
+}, true);
 document.addEventListener('submit', e => {
   if (e.target.id === 'skForm') {
-    e.preventDefault(); const d = new FormData(e.target), w = d.get('when');
-    const p = { ...skEditing, step: d.get('step'), brand: String(d.get('brand') || '').trim() || undefined, name: String(d.get('name') || '').trim() || undefined, ingredients: d.getAll('ing'), notes: String(d.get('notes') || '').trim() || undefined };
-    if (w) p.when = w; else delete p.when;
+    e.preventDefault(); const p = skRead(); skEditing = p;
     if (!skById(p.id)) p.added = now();
-    put('skincare', p); closeDrawer(); render(); toast('Saved');
+    put('skincare', p); skEditing = null; closeDrawer(); render(); toast('Saved');
   } else if (e.target.id === 'skRForm') {
     e.preventDefault(); const r = skRRead(); if (!r.name) r.name = r.when === 'am' ? 'Morning' : 'Night';
     put('routines', r); closeDrawer(); render(); toast('Routine saved');

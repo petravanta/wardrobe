@@ -64,6 +64,8 @@ const GPhotos = (() => {
     const it = itemById(itemId); if (it) put('items', { ...it, photos: mark(it.photos) });
     const o = doc.outfits.find(x => x.id === itemId); if (o) put('outfits', { ...o, photos: mark(o.photos) }); // an outfit photo (What I wore)
     const c = cosById(itemId); if (c) put('cosmetics', { ...c, photos: mark(c.photos) }); // make-up
+    const k = skById(itemId); if (k) put('skincare', { ...k, photos: mark(k.photos) }); // skincare
+    if (typeof skEditing !== 'undefined' && skEditing && skEditing.id === itemId) skEditing.photos = mark(skEditing.photos);
     if (editing && editing.id === itemId) editing.photos = mark(editing.photos);
     if (cosEditing && cosEditing.id === itemId) cosEditing.photos = mark(cosEditing.photos);
   }
@@ -72,10 +74,10 @@ const GPhotos = (() => {
   // Each upload gets a description naming the app, the kind of photo and the item or outfit, so it can be told apart
   // in Google Photos. Photos uploaded before that get it later with mediaItems.patch, which Google allows for media
   // items the app created (photoslibrary.edit.appcreateddata, already in SCOPES). photo.mediaDesc is the text it has.
-  const KIND_TEXT = { main: 'item photo', label: 'label photo', cutout: 'clean background', crop: 'crop from an outfit photo', worn: 'outfit photo', product: 'make-up photo', swatch: 'make-up swatch photo' };
+  const KIND_TEXT = { main: 'item photo', label: 'label photo', cutout: 'clean background', crop: 'crop from an outfit photo', worn: 'outfit photo', product: 'make-up photo', swatch: 'make-up swatch photo', skincare: 'skincare photo' };
   const describe = (ownerId, p) => {
-    const it = itemById(ownerId), o = !it && doc.outfits.find(x => x.id === ownerId), c = !it && !o && cosById(ownerId);
-    const name = it ? itemLabel(it) : o ? (o.name || 'Outfit') : c ? cosLabel(c) : '';
+    const it = itemById(ownerId), o = !it && doc.outfits.find(x => x.id === ownerId), c = !it && !o && cosById(ownerId), k = !it && !o && !c && skById(ownerId);
+    const name = it ? itemLabel(it) : o ? (o.name || 'Outfit') : c ? cosLabel(c) : k ? skName(k) : '';
     return ['Wardrobe app', KIND_TEXT[p.role] || 'photo', name].filter(Boolean).join(' · ').slice(0, 900);
   };
   function setDesc(ownerId, photoId, mediaDesc) {
@@ -83,6 +85,7 @@ const GPhotos = (() => {
     const it = itemById(ownerId); if (it) put('items', { ...it, photos: mark(it.photos) });
     const o = doc.outfits.find(x => x.id === ownerId); if (o) put('outfits', { ...o, photos: mark(o.photos) });
     const c = cosById(ownerId); if (c) put('cosmetics', { ...c, photos: mark(c.photos) });
+    const k = skById(ownerId); if (k) put('skincare', { ...k, photos: mark(k.photos) });
     if (editing && editing.id === ownerId) editing.photos = mark(editing.photos);
     if (cosEditing && cosEditing.id === ownerId) cosEditing.photos = mark(cosEditing.photos);
   }

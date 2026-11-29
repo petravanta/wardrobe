@@ -44,7 +44,7 @@ const coverPhoto = it => { const p = it.photos || []; return p.find(x => x.role 
 // it stays on the device and never goes to Google Photos. Older crops without from/box upload like any photo.
 const regenerable = p => !!(p && p.role === 'crop' && p.from && Array.isArray(p.box) && p.box.length === 4 && Array.isArray(p.of));
 // Everything that holds photos: items, outfits, make-up, and (open) whatever form is open
-const photoOwners = (open = true) => [...doc.items, ...doc.outfits, ...doc.cosmetics, ...(open && editing ? [editing] : []), ...(open && typeof cosEditing !== 'undefined' && cosEditing ? [cosEditing] : [])];
+const photoOwners = (open = true) => [...doc.items, ...doc.outfits, ...doc.cosmetics, ...(open && editing ? [editing] : []), ...(open && typeof cosEditing !== 'undefined' && cosEditing ? [cosEditing] : []), ...(doc.skincare || []), ...(open && typeof skEditing !== 'undefined' && skEditing ? [skEditing] : [])];
 const photoRec = id => { for (const it of photoOwners()) for (const p of it.photos || []) if (p.id === id) return p; return null; };
 async function regenCrop(p) {
   const src = await Photos.full(p.from); if (!src) return false;
