@@ -24,5 +24,17 @@
   {"id": "primer", "name": "Primer", "parent": "face"},
   {"id": "setting-spray", "name": "Setting spray", "parent": "face"},
   {"id": "nails", "name": "Nails"},
-  {"id": "nail-polish", "name": "Nail polish", "parent": "nails"}
+  {"id": "nail-polish", "name": "Nail polish", "parent": "nails"},
+  {"id": "tools", "name": "Brushes and tools"},
+  {"id": "brush-foundation", "name": "Foundation brush", "parent": "tools"},
+  {"id": "sponge", "name": "Make-up sponge", "parent": "tools"},
+  {"id": "brush-powder", "name": "Large powder brush", "parent": "tools"},
+  {"id": "brush-blush", "name": "Blush brush", "parent": "tools"},
+  {"id": "brush-contour", "name": "Angled contour brush", "parent": "tools"},
+  {"id": "brush-fan", "name": "Fan or highlight brush", "parent": "tools"},
+  {"id": "brush-shader", "name": "Flat eyeshadow brush", "parent": "tools"},
+  {"id": "brush-blending", "name": "Fluffy blending brush", "parent": "tools"},
+  {"id": "brush-liner", "name": "Angled liner brush", "parent": "tools"},
+  {"id": "brush-brow", "name": "Spoolie or brow brush", "parent": "tools"},
+  {"id": "brush-lip", "name": "Lip brush", "parent": "tools"}
 ]

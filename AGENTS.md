@@ -92,6 +92,22 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   `shadeUses()` and Suggest only take shades whose colour suits a zone (`zoneMiss()` ≤ 6). `gapRows()` (Shades view, placed by `shadeTiles()` under the first shelf whose type fits each zone; `cos.gapsOff` hides them) and the look picker use
   `zoneMissing()`: season targets no `zoneHave()` colour comes near (only ✓ shades, each `parts` colour of a multicolour one). Multicolour shades keep `parts` and `multi`; `hex` stays the main colour,
   so anything else that matches colours (looks, the Colour tab) reads `hex`, and anything that draws one uses `shadeBg()`.
+- **Vibes**: `data/vibes.json` (`look.vibe`). A vibe with `seasons` is only offered for those (`vibesFor()`; a look keeps the one it has); `linerStyle` is the style a new look in it starts with; a zone rule's `range` replaces that part's lightness range in `lookSuggest()`. `vibeScore()` is relative to `vibeRange()` (the zone's season targets and
+  your suited shades), so a vibe never adds colours outside the season. Suggest with a vibe takes only shades scoring
+  ≥ `VIBE_FIT` (not for `ownFirst` zones), else a season colour. `zoneFit()` badges are information only; never block
+  a choice on them. In the editor, chips that score ≥ `VIBE_FIT` get `vibe` and the rest `off-vibe` (faded, never hidden).
+  `lookStart(season)` is the New look screen (`lookStarts` holds its drafts, each with up to `START_VARS` (10) `vars` from `startVars()`; `startStep` 0 is the season grid (`startSeasonGrid()`), 1 the vibe, 2 the variations, all drawn through `startPanel()`; `startSel`/`startVar` are the picks, handled by its own capture-phase click listener; `startSeason` is its season picker, reset by
+  *New look*). A season's or vibe's `skip` (zone id → why) is a part it usually leaves out: `zoneSkip()`; Suggestions leave
+  it empty and the editor says why, but it can still be filled. Parts you pick carry `own: true`; `lookSuggest()` redoes every other part on a vibe or season change and on
+  *Shuffle*, so older saved looks regenerate too); `own` and `none: true` (left out) parts are kept. `lookFace()` uses viewBox `0 0 300 290`: the nails are on a line-art hand beside the head.
+- **How to apply**: the Make-up tab's `apply` view, `renderApply()` / `applyPane()`; state in `applySt` (look id, an unsaved
+  `draft` from the editor, `shown` step ids, never saved). `lookFace(l, true, shown)` draws only the shown parts;
+  `applyPlay(id, loop)` fades a part in with a brush on `BRUSH[zone]` (SMIL animateMotion; `BRUSH.set` for setting powder, which has no zone); Show me loops it (`applySt.playing`, picked up again after a render by `applyResume()`) over a dashed `AREA[id]`, and nails go through `paintNails()` (`NAILS` must match the hand in `lookFace()`), steps from `data/application.json`,
+  shapes from `data/face-shapes.json` (`quiz` answers for `shapeQuiz()`, shown in Settings by `avatarSettings()` with `applySt.quiz` as its state, `outline` for `faceOutline()`, which every face chart uses). Tools are make-up types in the `tools` group (plus `fingers`), so owned brushes
+  match by type. **Leave out**: `lookOut()` / `outShade()`; `zoneSkip()` checks your opt-outs first.
+- **Make-up face**: `avatarColours()` (skin, eyes, hair, natural lips: `settings.avatar` hex, else the season's `skin`/`eyes`/`hair`/`lips`), set in
+  Settings (`avatarSettings()`). `faceWake()` opens every big chart's eyes now and then (class `awake`, `.eye-open` over `.shut`)
+  (more often while the editor is open) and the irises follow the pointer; nothing runs with reduced motion. The liner group (`linerG`) is drawn under `.eye-open`, so a smoky wash never covers the open eye; the lid is a gradient wash (`lidG…`), never flat colour. Liner options live on the look (`linerStyle`: `wing`/`smoky`, unset is a line; `waterline`); the waterline is drawn inside `.eye-open`.
 - The design and roadmap are in the README (*Next steps*).
 
 Checked against General as of 2026-11-28.

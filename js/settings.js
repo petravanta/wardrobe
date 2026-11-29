@@ -29,6 +29,7 @@ function renderSettings() {
     <label class="row"><input type="checkbox" id="showSpicy"${doc.settings.showSpicy ? ' checked' : ''}> Show spicy items</label>
     <p class="small muted">When this is off, spicy items are hidden everywhere: the closet, outfits, stats and search.</p>
   </section>
+  ${avatarSettings()}
   <section class="panel stack"><h3>Clean background</h3>
     ${Cutout.supported ? `<label class="row"><input type="checkbox" id="autoCutout"${autoCutout() ? ' checked' : ''}> Clean the background of new photos automatically</label>
     <p class="small muted">Makes a cut-out of each item’s main photo, right here on your device: the photo is never sent anywhere for this. The first time, the browser downloads the model (tens of MB) and keeps it, so later cut-outs work offline. The original photo is always kept, and any photo has a <i>Clean background</i> button in the item form.</p>`

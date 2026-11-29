@@ -70,16 +70,18 @@ function shadeTiles(list) {
   return (gaps && !gaps.s ? gapHint() : '') + shelves + rest;
 }
 function renderCosmetics() {
-  const f = cosF(), list = doc.cosmetics.filter(cosMatches), view = ['shades', 'looks'].includes(f.view) ? f.view : 'products';
+  const f = cosF(), list = doc.cosmetics.filter(cosMatches), view = ['shades', 'looks', 'apply'].includes(f.view) ? f.view : 'products';
   const groups = [...K.cosmeticTypes.filter(t => !t.parent).map(t => [t.id, t.name]), ...(ownTypes().length ? [['own', 'Your own types']] : [])];
   const fins = K.finishes.filter(x => doc.cosmetics.some(c => (c.shades || []).some(s => s.finish === x.id)));
   const tags = sortedWords().filter(w => doc.cosmetics.some(c => (c.words || []).includes(w.id)));
   const on = (k, v) => (f[k] || []).includes(v);
   const filtered = (f.groups || []).length || (f.finishes || []).length || (f.words || []).length || f.q;
-  const views = `<div class="chips seg" role="group" aria-label="Show">${[['products', 'Products'], ['shades', 'Shades'], ['looks', 'Looks']].map(([k, n]) => `<button type="button" class="chip" data-cos-view="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`;
+  // Products, Shades and Looks are tabs within Make-up, under the app's own tabs
+  const views = `<nav class="tabs subtabs" role="tablist" aria-label="Make-up">${[['products', 'Products'], ['shades', 'Shades'], ['looks', 'Looks'], ['apply', 'How to apply']].map(([k, n]) => `<button type="button" role="tab" data-cos-view="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</nav>`;
   const shelves = view === 'shades' ? shadeTiles(list) : '';
-  if (view === 'looks') { $('#main').innerHTML = `<div class="bar"><span class="grow"></span>${views}</div>${renderLooks()}`; return; }
-  $('#main').innerHTML = `
+  if (view === 'looks') { $('#main').innerHTML = views + renderLooks(); return; }
+  if (view === 'apply') { $('#main').innerHTML = views + renderApply(); faceWake(); applyResume(); return; }
+  $('#main').innerHTML = `${views}
   <div class="bar">
     <button type="button" class="btn primary" data-cos-act="add">Add make-up</button>
     <button type="button" class="btn" data-cos-act="sheet" title="One photo of swatches from several products, such as lipsticks swatched on paper">Swatch sheet</button>
@@ -95,7 +97,6 @@ function renderCosmetics() {
     ${filtered ? '<button type="button" class="btn ghost sm" data-cos-act="clear">Clear filters</button>' : ''}
     <span class="grow"></span>
     ${view === 'shades' ? `<button type="button" class="chip" data-cos-gaps aria-pressed="${!f.gapsOff}" title="Colours from your season you don’t own yet, under the make-up they’d be">Season suggestions</button>` : ''}
-    ${views}
   </div>
   ${shelves && !doc.cosmetics.length ? shelves : ''}
   ${shelves && doc.cosmetics.length ? shelves : !list.length ? `<div class="empty">${doc.cosmetics.length ? 'Nothing matches these filters.' : 'No make-up yet. Add a lipstick or a palette, or drop a photo of it (and of a paper swatch) here, then tap each shade on the photo to save its colour. Swatched several products on one sheet of paper? Use <i>Swatch sheet</i>: each swatch becomes its own product.'}</div>`

@@ -257,7 +257,7 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   They are stored and synced like item photos (this browser, then the Google Photos album if connected; never Drive).
   Dropped photos on the *Make-up* tab make one product with all of them, since a palette and its paper swatch belong
   together; with a product open they're added to it. A new palette or a single first photo opens *Pick shades* straight away.
-- **Views**: *Products* shows shelves by type; *Shades* shows every shade as a tile, lightest first within each type,
+- **Views** (tabs under *Make-up*): *Products* shows shelves by type; *Shades* shows every shade as a tile, lightest first within each type,
   so similar colours sit side by side; *Looks* shows your saved looks (below). Filter by category (Lips, Eyes, Face, Nails, your own types), finish and tag, and search
   brand, name, shade names, notes and tags.
 - **Zoom**: in *Pick shades* and *Swatch sheet*, zoom the photo with − and +, Ctrl + scroll (or a trackpad pinch),
@@ -284,10 +284,37 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   crease, liner and nails (`data/face-zones.json`), shown on a face chart. It opens in a large panel like an outfit:
   tap a part of the face, or its row, to choose from your own shades that fit it (✓ marks those in your colour
   season's palette, the same rule as the closet on the *Colour* tab) or from the season's colours to look for (the ones your ✓ shades for that part don't already cover).
-  *Suggest* fills the empty parts (your shades in the palette first, a season colour only where you have none) and
-  *Mix it up* picks again for every part. Each zone in `data/face-zones.json` says which make-up types fit it and
+  Suggestions (`lookSuggest()`) fill every part you haven't chosen yourself (your shades in the palette first, a season colour only where you have none);
+  every part you haven't picked yourself is picked again when the vibe or season changes, or at random on *Shuffle*; your picks (`own: true`, marked *Your pick*, with *Let Shuffle choose* to hand one back) and parts you leave out (`none: true`) stay. Each zone in `data/face-zones.json` says which make-up types fit it and
   which part of the palette to suggest (colours or neutrals, with lightness, chroma and hue ranges), and `ownFirst` makes Suggest take your best-suited shade even outside the palette. Looks keep a
-  season, a name, notes and tags.
+  season, a vibe, a name, notes and tags.
+- **Vibes** (`data/vibes.json`): natural, barely there (the no-make-up look, which leaves out liner, crease and contour), classic, dramatic, bold pop, soft romantic, warm glow, glam and goth (dark and moody, with a smoky liner; offered only for the seasons it suits, its `seasons` list, and a vibe's per-part `range` lets it reach deeper colours than the part usually takes). A vibe sits on
+  top of the season: for each part of the face it prefers the lightest, middle or deepest (and softest or brightest) of
+  the colours on offer, so each season reads it its own way (dramatic on a Light season is depth within its light
+  palette), plus hue ranges and, for your own shades, finishes. *New look* opens with a starting point for each vibe
+  (and the season's best), drawn as a mini face with its swatches, built from your shades that fit the vibe and a season
+  colour to look for where none does; or start blank, for any season (*Change season* shows every season's face wearing its closest look, by family). Picking one shows it large on the left; *Variations* (step 2, with *Back to vibes*) shows up to ten clearly different takes on it, larger (the closest match first, chosen by default); A tick lets the variations also use season colours you don't own yet (`lookSuggest(l, rand, wide)`), to cover more ground. *Start configuring* (bottom right) opens the editor with the one you chose. In the editor, the vibe chips rank
+  your shades (those that fit the vibe are marked, the rest faded) and narrow the season colours to look for. Each part
+  shows whether its colour is in the season's palette and fits the vibe, for information only: nothing stops you
+  choosing anything. Some parts are usually left out: bronzer for the cool Winters and Summers, contour for Natural and
+  Soft romantic. Suggest leaves those empty and the part says why; you can still fill it. Nails are on a hand beside
+  the face, and the face has a jaw-length bob in a hair colour typical of the look's season (`hair` in
+  `data/colour-seasons.json`; only a picture, nothing is judged by it).
+- **How to apply** (its own Make-up tab, also opened from a look with *How to apply*): a big face and a checklist in order for the parts of the look (and the base, brows,
+  mascara and setting steps when you own those products), each with its area and technique, placement for your face
+  shape (`settings.faceShape`, picked or found with a three-question quiz in Settings, *Make-up face*) for contour, bronzer, blush and highlight, and the brushes to use: yours first (the
+  *Brushes and tools* types on the Make-up tab), else the kind to use. Ticking a step puts that part on the face, with
+  a brush moving the way the step says (pats on the lid, a sweep under the cheekbone, circles on the cheeks); unticking
+  takes it off, and *Show me* plays it on a loop until you press *Stop*: the brush keeps moving over a dashed outline of where the step goes (contour, bronzer, blush, highlight and setting powder), and nails are painted one at a time, from the base of each nail to its tip. Ticks are not saved. The face chart of every
+  look takes your face shape (`outline` in `data/face-shapes.json`; oval until you pick one), in a scene of its season
+  family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
+  set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes, hair and natural lip colour (shown under the lipstick, or alone when lips are left out) are typical of the season unless you pick your own
+  (Settings, *Make-up face*). The neck is filled in skin colour. Blush, contour, bronzer and highlight are drawn as the soft, well blended wash they are on skin; a vibe's
+  `intensity` makes them fainter (Barely there) or stronger (Dramatic, Glam). The liner part has a style (*Line*, *Wing*, or *Smoky*, a soft gradient up from the lash line; `look.linerStyle`) and a *Waterline too* tick (`look.waterline`, the lower inner rim, seen when the eyes are open); How to apply adds their steps (`variants` in `data/application.json`). The big face charts open their eyes now and then, glance at your pointer and close them
+  again, so the eyeshadow shows most of the time (not with reduced motion).
+- **Leave out** (Looks view): parts, finishes and make-up types that generated looks (starting points, Shuffle, vibe
+  changes) never use; the editor doesn't flag them (`settings.lookOut`); you can
+  still pick them yourself.
 
 ## Next steps
 
@@ -380,6 +407,9 @@ What the app knows is data, in `data/`. Each file has a JSON Schema in `data/sch
 | Colour questions | `data/colour-quiz.json` | `data/schema/colour-quiz.schema.json` | The *Colour* tab's questions and answers, how each answer scores, and which ones a photo sample can suggest |
 | Make-up types | `data/cosmetic-types.json` | `data/schema/cosmetic-types.schema.json` | Two-level list of make-up types on the *Make-up* tab (Lips › Lip liner); `multi` marks palettes, which open the shade picker on their first photo |
 | Face zones | `data/face-zones.json` | `data/schema/face-zones.schema.json` | The parts of a make-up look, the make-up types that fit each, and which season colours to suggest for it |
+| Vibes | `data/vibes.json` | `data/schema/vibes.schema.json` | Moods for a look: which colours each prefers for each part of the face, relative to the season |
+| Face shapes | `data/face-shapes.json` | `data/schema/face-shapes.schema.json` | Face shapes for the How to apply guide, each with how to recognise it |
+| Application | `data/application.json` | `data/schema/application.schema.json` | The How to apply checklist in order: area, technique, placement per face shape and tool options |
 | Finishes | `data/finishes.json` | `data/schema/finishes.schema.json` | Finishes a make-up shade can have (matte, satin, shimmer…) |
 
 Check the data locally with `node scripts/check-data.js`.

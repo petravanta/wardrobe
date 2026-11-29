@@ -345,12 +345,12 @@ legend{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercas
 .sheet-prod input,.sheet-prod select{flex:1 1 120px;min-width:0;width:auto}
 /* Looks */
 .face{display:block;width:100%;height:auto}
-.face-lg{max-width:min(380px,calc((92vh - 120px) * .8));margin:0 auto;background:var(--sunk);border-radius:16px}
+.face-lg{max-width:min(440px,calc((92vh - 120px) * 1.03));margin:0 auto;background:var(--sunk);border-radius:16px}
 .face .fz{cursor:pointer}
 .face .fz:hover>*,.face .fz:focus-visible>*{filter:drop-shadow(0 0 3px var(--accent))}
 .face .fz:focus{outline:none}
 .face .fz.on>*{filter:drop-shadow(0 0 2px var(--ink)) drop-shadow(0 0 4px var(--accent))}
-.card .ph.look-ph{aspect-ratio:4/5;padding:8px}
+.card .ph.look-ph{aspect-ratio:300/290;padding:8px}
 .lz{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .lz.open{border-color:var(--accent)}
 .lz-head{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:none;border:0;text-align:left;flex-wrap:wrap}
@@ -372,3 +372,75 @@ legend{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercas
 .gaps{margin-bottom:14px}
 .gap-row{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line);border-radius:var(--r)}
 .gap-chip{display:inline-flex;align-items:center;gap:5px;cursor:default}
+/* Vibes: fit badges on a look's parts, the vibe chips, and the starting points */
+.lz-head .lz-fit{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%;padding-left:36px}
+.lz-head .lz-fit .pill{flex:none}
+.lz-skip{margin:0;padding:8px 10px;border-radius:10px;background:var(--raised)}
+.lk-vibes{align-items:center}
+.shade-chip.vibe{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.shade-chip.vibe::after{content:"fits";position:absolute;top:4px;right:4px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--surface);color:var(--ink)}
+.shade-chip{position:relative}
+.off-vibe{opacity:.45}
+.off-vibe:hover,.off-vibe:focus-visible,.off-vibe[aria-pressed="true"]{opacity:1}
+.chip.vibe{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.vibe-key{font-size:11px}
+.drawer.start-panel{width:min(1100px,96vw)}
+.start-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.start-sw{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px}
+.start-sw .swatch{width:14px;height:14px}
+.start-blank .look-ph{opacity:.6}
+@media (max-width:640px){.drawer.start-panel{width:100%}.start-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.start-grid .cap span:last-child{display:none}}
+/* Make-up's own tabs (Products, Shades, Looks), a quieter row under the app's tabs */
+nav.tabs.subtabs{padding-top:0;margin:-4px 0 14px;border-bottom:1px solid var(--line)}
+nav.tabs.subtabs button{font-size:14px;padding:6px 12px 7px;margin-bottom:-1px}
+
+/* How to apply (look editor) */
+.apply-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:step}
+.apply-list li{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.apply-list li.done{opacity:.55}
+.apply-list p{margin:0}
+.apply-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.apply-head .lz-sw{width:18px;height:18px}
+.apply-shape{padding:6px 8px;border-radius:8px;background:var(--raised)}
+.apply-tools{align-items:center}
+.chip.static{cursor:default}
+.op-side > nav.subtabs{flex:none;margin:0}
+/* The face chart's eyes open now and then (looks.js faceWake) */
+/* the lid lifts from the lash line and comes down again */
+.face .eye-open{pointer-events:none;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.04);opacity:0;transition:transform .42s cubic-bezier(.3,.7,.3,1),opacity .08s .34s}
+.face.awake .eye-open{transform:scaleY(1);opacity:1;transition:transform .42s cubic-bezier(.3,.7,.3,1),opacity .06s}
+.face .shut{transition:opacity .1s .3s}
+.face.awake .shut{opacity:0;transition:opacity .1s}
+.face .iris{transition:transform .12s}
+/* How to apply (Make-up tab) */
+.apply-view{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:20px;align-items:start}
+.apply-fig{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--raised);border-radius:var(--r-lg);padding:12px}
+.apply-fig .face-lg{width:100%;max-width:min(680px,100%);max-height:calc(100vh - 150px)}
+.apply-list li.on{border-color:var(--accent)}
+.apply-head label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.apply-head .btn{margin-left:auto}
+.face [data-zone].applying{animation:apply-in 2.2s ease}
+@keyframes apply-in{from{opacity:0}to{opacity:1}}
+.face .brush{pointer-events:none}
+@media (max-width:760px){.apply-view{grid-template-columns:1fr}.apply-fig{top:0;z-index:3;padding:8px}.apply-fig .face-lg{max-height:36vh}}
+.apply-view > *{min-width:0}
+.apply-fig .face-lg{height:auto}
+.lz-head .pill.own{flex:none;margin-left:auto}
+.liner-opts{justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* Start a look: the picked vibe or variation large on the left, the choices on the right, actions at the bottom (looks.js lookStart) */
+.start-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.start-layout > *{min-width:0}
+.start-pick{position:sticky;top:0}
+.start-big .face-lg{width:100%;max-width:min(460px,max(240px,calc((100vh - 260px) * 1.03)));height:auto;display:block;margin:0}
+.start-grid .card[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.start-var-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.start-foot .grow{flex:1}
+.start-fam{margin:14px 0 6px}
+.start-season-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.start-foot{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 0;background:var(--raised);border-top:1px solid var(--line)}
+@media (max-width:760px){.start-layout{grid-template-columns:1fr}.start-pick{position:static}.start-big .face-lg{max-width:300px;margin:0 auto}.start-var-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* How to apply, Show me: where the step goes, gently pulsing (looks.js applyPlay) */
+.face .apply-area{pointer-events:none;animation:area-pulse 1.6s ease-in-out infinite alternate}
+@keyframes area-pulse{from{opacity:.45}to{opacity:1}}
+.face .nail-paints{pointer-events:none}
+@media (prefers-reduced-motion: reduce){.face .apply-area{animation:none}}
