@@ -281,19 +281,19 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   part, as a shopping guide. A part with none of its make-up yet (nails, say) gets its own shelf. *Season suggestions*
   at the top turns them off and on.
 - **Looks**: a look is a face palette, one colour each for lips, cheeks, contour, bronzer, highlight, eyelid,
-  crease, liner and nails (`data/face-zones.json`), shown on a face chart. It opens in a large panel like an outfit:
+  crease, brow bone, inner corner, liner and nails (`data/face-zones.json`), shown on a face chart. It opens in a large panel like an outfit:
   tap a part of the face, or its row, to choose from your own shades that fit it (✓ marks those in your colour
   season's palette, the same rule as the closet on the *Colour* tab) or from the season's colours to look for (the ones your ✓ shades for that part don't already cover).
   Suggestions (`lookSuggest()`) fill every part you haven't chosen yourself (your shades in the palette first, a season colour only where you have none);
   every part you haven't picked yourself is picked again when the vibe or season changes, or at random on *Shuffle*; your picks (`own: true`, marked *Your pick*, with *Let Shuffle choose* to hand one back) and parts you leave out (`none: true`) stay. Each zone in `data/face-zones.json` says which make-up types fit it and
-  which part of the palette to suggest (colours or neutrals, with lightness, chroma and hue ranges), and `ownFirst` makes Suggest take your best-suited shade even outside the palette. Looks keep a
+  which part of the palette to suggest (colours or neutrals, with lightness, chroma and hue ranges), and `ownFirst` makes Suggest take your best-suited shade even outside the palette; `prefer` lists the types to take first (highlight takes a highlighter or face palette before an eyeshadow), and `optional` parts (brow bone, inner corner) are only filled when the vibe asks for them. Looks keep a
   season, a vibe, a name, notes and tags.
-- **Vibes** (`data/vibes.json`): natural, barely there (the no-make-up look, which leaves out liner, crease and contour), classic, dramatic, bold pop, soft romantic, warm glow, glam and goth (dark and moody, with a smoky liner; offered only for the seasons it suits, its `seasons` list, and a vibe's per-part `range` lets it reach deeper colours than the part usually takes). A vibe sits on
+- **Vibes** (`data/vibes.json`): natural, barely there (the no-make-up look, which leaves out liner, crease and contour), classic, dramatic, bold pop, soft romantic, warm glow, glam and goth (dark and moody, with a smoky eyelid, `lidStyle`; offered only for the seasons it suits, its `seasons` list, and a vibe's per-part `range` lets it reach deeper colours than the part usually takes). A vibe sits on
   top of the season: for each part of the face it prefers the lightest, middle or deepest (and softest or brightest) of
   the colours on offer, so each season reads it its own way (dramatic on a Light season is depth within its light
   palette), plus hue ranges and, for your own shades, finishes. *New look* opens with a starting point for each vibe
   (and the season's best), drawn as a mini face with its swatches, built from your shades that fit the vibe and a season
-  colour to look for where none does; or start blank, for any season (*Change season* shows every season's face wearing its closest look, by family). Picking one shows it large on the left; *Variations* (step 2, with *Back to vibes*) shows up to ten clearly different takes on it, larger (the closest match first, chosen by default); A tick lets the variations also use season colours you don't own yet (`lookSuggest(l, rand, wide)`), to cover more ground. *Start configuring* (bottom right) opens the editor with the one you chose. In the editor, the vibe chips rank
+  colour to look for where none does; or start blank, for any season (*Change season* shows every season's face wearing its closest look, by family). Picking one shows it large on the left; *Variations* (step 2, with *Back to vibes*) shows up to ten clearly different takes on it, larger: the closest match first (chosen by default), then one built around each of the season's key colours (its palette in order, the vibe's favourites first), placed on the part it suits best among lips, eyelid, cheeks and nails as a shade you own that matches it, with the rest suggested around it; some try a wing or a smoky lid where the vibe lists them (`styles`), and random takes fill the rest. A tick lets the variations also use season colours you don't own yet (`lookSuggest(l, rand, wide)`), to cover more ground. *Start configuring* (bottom right) opens the editor with the one you chose. In the editor, the vibe chips rank
   your shades (those that fit the vibe are marked, the rest faded) and narrow the season colours to look for. Each part
   shows whether its colour is in the season's palette and fits the vibe, for information only: nothing stops you
   choosing anything. Some parts are usually left out: bronzer for the cool Winters and Summers, contour for Natural and
@@ -310,8 +310,18 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   family (spring blossom, summer sea, autumn leaves, winter snow; `seasonScene()`), tinted with its palette, under a sky
   set by its traits (`seasonSky()`: warm golden or cool blue, pale or dusky with depth, clear or hazy with clarity). Skin, eyes, hair and natural lip colour (shown under the lipstick, or alone when lips are left out) are typical of the season unless you pick your own
   (Settings, *Make-up face*). The neck is filled in skin colour. Blush, contour, bronzer and highlight are drawn as the soft, well blended wash they are on skin; a vibe's
-  `intensity` makes them fainter (Barely there) or stronger (Dramatic, Glam). The liner part has a style (*Line*, *Wing*, or *Smoky*, a soft gradient up from the lash line; `look.linerStyle`) and a *Waterline too* tick (`look.waterline`, the lower inner rim, seen when the eyes are open); How to apply adds their steps (`variants` in `data/application.json`). The big face charts open their eyes now and then, glance at your pointer and close them
-  again, so the eyeshadow shows most of the time (not with reduced motion).
+  `intensity` makes them fainter (Barely there) or stronger (Dramatic, Glam). The eyelid colour is densest on the middle and outer lid and fades up and in. The eyelid has a style (*Soft* or *Smoky*: deepest on the outer lid, blended up and out and smudged under the lower lashes; `look.lidStyle`; looks saved with the older smoky liner open as a smoky lid). The liner part has a style (*Line* or *Wing*, which flicks out from each eye's outer corner; `look.linerStyle`) and a *Waterline too* tick (`look.waterline`, the lower inner rim, seen when the eyes are open); How to apply adds their steps (`variants` in `data/application.json`). The big face charts open their eyes now and then, glance at your pointer and close them
+  again, so the eyeshadow shows most of the time (not with reduced motion); the *Eyes* button beside the big charts switches between blinking, open and closed (`settings.eyes`).
+- **Skincare** (its own Make-up tab): the products you use (`doc.skincare`: what kind of product, brand, name, key
+  ingredients, when you use it), your skin type and what you'd like help with (`settings.skinType`, `settings.skinGoals`).
+  Pasting an ingredient list ticks the key ingredients it recognises. Suggested routines put your products in the order
+  they go on: morning and night, at most one product per step (two serums), those that help your goals most first,
+  sunscreen last in the morning, retinoids and acids at night and vitamin C in the morning. Two products whose
+  ingredients clash (a retinoid with an acid, benzoyl peroxide or vitamin C) never share a routine: what gets left out
+  of Night gets a night of its own (*Exfoliate night*). *Worth adding* names the kinds of product missing (a cleanser,
+  a moisturiser, a sunscreen) and, for each goal nothing you own helps, ingredients that would, never brands. Save a
+  suggestion or make your own routines (`doc.routines`): rename, reorder, add or remove steps, set how often each is
+  used; clashes show as you edit. It's a guide, not medical advice, and says so.
 - **Leave out** (Looks view): parts, finishes and make-up types that generated looks (starting points, Shuffle, vibe
   changes) never use; the editor doesn't flag them (`settings.lookOut`); you can
   still pick them yourself.
@@ -336,9 +346,9 @@ harder to wear, and lists the closet items whose main colour is in the palette.
 - **Questionnaire**: questions from `data/colour-quiz.json` (skin depth and undertone, veins, jewellery, white or
   cream, hair, eyes, contrast). Each answer scores warmth, depth and clarity; the suggestion is the season in
   `data/colour-seasons.json` nearest the average, with the next two closest. Any question can be skipped.
-- **Photo help, on this device**: tap skin, hair, an eye and optionally something white on a photo. The app reads the
-  colours under the taps (the white corrects for the colour of the light) and suggests answers, marked as from the
-  photo, which you can change. The photo is only drawn on a canvas in the open panel: it is never saved, uploaded,
+- **Photo help, on this device**: tap skin, hair, an eye, and optionally bare lips and something white on a photo. The app reads the
+  colours under the taps (the white corrects for the colour of the light). As you tap, it shows the three likeliest seasons (the answers the photo suggests, ranked as the quiz does and nudged by how close your colours are to each season's typical skin, eyes, hair and lips), each with *Use this*. *Suggest answers* fills in the questions, marked as from the
+  photo, which you can change; *Use these colours for my make-up face* sets the face chart's skin, eyes, hair and lips (Settings, *Make-up face*). The photo is only drawn on a canvas in the open panel: it is never saved, uploaded,
   kept in IndexedDB or added to the closet, and it is gone when the panel closes.
 - **Override**: pick any season yourself. Only the chosen season id is saved, as `settings.colourSeason`, so it syncs;
   answers and samples are never saved.
@@ -370,7 +380,10 @@ One document, the same shape as the other apps (see STANDARDS.md, *User data*):
                  "photos": [ { "id": "…", "role": "product" }, { "id": "…", "role": "swatch", "white": [250, 225, 190] } ],
                  "price": 32, "purchased": "2026-10-01", "opened": "2026-10-02", "notes": "…", "words": ["…"] } ],
   "looks":   [ { "id": "…", "u": "…", "name": "Spring day", "season": "light-spring", "notes": "…", "words": ["…"],
-                 "zones": { "lips": { "cos": "…", "shade": "…", "hex": "#e87473" }, "cheeks": { "hex": "#f6b89a", "name": "Peach", "find": true } } } ],
+                 "zones": { "lips": { "cos": "…", "shade": "…", "hex": "#e87473" }, "cheeks": { "hex": "#f6b89a", "name": "Peach", "find": true } },
+                 "lidStyle": "smoky", "linerStyle": "wing", "waterline": true } ],
+  "skincare": [ { "id": "…", "u": "…", "added": "…", "step": "serum", "brand": "…", "name": "…", "ingredients": ["niacinamide"], "when": "am", "notes": "…" } ],
+  "routines": [ { "id": "…", "u": "…", "name": "Night", "when": "pm", "steps": [ { "p": "<skincare id>", "freq": "2 or 3 nights a week" } ] } ],
   "deleted": [ "…" ]
 }
 ```
@@ -410,6 +423,10 @@ What the app knows is data, in `data/`. Each file has a JSON Schema in `data/sch
 | Vibes | `data/vibes.json` | `data/schema/vibes.schema.json` | Moods for a look: which colours each prefers for each part of the face, relative to the season |
 | Face shapes | `data/face-shapes.json` | `data/schema/face-shapes.schema.json` | Face shapes for the How to apply guide, each with how to recognise it |
 | Application | `data/application.json` | `data/schema/application.schema.json` | The How to apply checklist in order: area, technique, placement per face shape and tool options |
+| Skincare steps | `data/skincare-steps.json` | `data/schema/skincare-steps.schema.json` | Kinds of skincare product in the order they go on, morning or night, how often, and how to use each |
+| Skincare ingredients | `data/skincare-ingredients.json` | `data/schema/skincare-ingredients.schema.json` | Key ingredients: names on a label, goals they help, morning or night, how often, and which they clash with |
+| Skin goals | `data/skin-goals.json` | `data/schema/skin-goals.schema.json` | What someone wants help with, and a tip for each |
+| Skin types | `data/skin-types.json` | `data/schema/skin-types.schema.json` | Skin types, how to tell, and a tip |
 | Finishes | `data/finishes.json` | `data/schema/finishes.schema.json` | Finishes a make-up shade can have (matte, satin, shimmer…) |
 
 Check the data locally with `node scripts/check-data.js`.
