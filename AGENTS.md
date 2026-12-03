@@ -17,7 +17,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   changing data. Item records refer to entries by id; ids are never renamed or reused.
 - **User data**: `localStorage` key `wardrobe.data`; Drive file `petravanta/Wardrobe/Wardrobe data.json` (app id `wardrobe`, key prefix
   `wardrobe.drive`). Lists: `items`, `outfits`, `wears`, `words`, `cosmetics`, `looks`, `skincare`, `routines`; settings include `showSpicy`, `filters`, `sort`, `sortReverse`,
-  `groupBy`, `cos` (the Make-up tab's view and filters), `thumbSize` (`s`, `m`, `l`), `brushes` (default brush per How to apply step), `autoCutout` (unset means on), `photosAlbum` and `photosAccount`. Merge rules are
+  `groupBy`, `cos` (the Make-up tab's view and filters), `thumbSize` (`s`, `m`, `l`), `brushes` (default brush per How to apply step), `autoCutout` (unset means on), `colourSeason`, `styleType`, `photosAlbum` and `photosAccount`. Merge rules are
   `mergeDocs()`.
 - **Photos**: bytes live in IndexedDB database `wardrobe` (`photos` full size, `thumbs` 400 px), keyed by the photo
   id stored on the item. Every way of adding a photo goes through `Photos.add()` / `takePhotos()`.
@@ -77,6 +77,14 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   `data/colour-quiz.json`. Only `settings.colourSeason` (a season id) is saved. A photo used for sampling lives only on
   the sampler's canvas: never pass it to `Photos.add()`, IndexedDB, Drive or Google Photos, and never save answers or
   samples. On the Colour tab a drop goes to the sampler (capture-phase listener), never into the closet. `csDerive()` reads the samples (white-corrected colours and the answers they suggest) without applying anything; `csPhotoRank()` / `csLive()` show likely seasons as you tap; only *Suggest answers*, *Use this* and *Use these colours for my make-up face* (`settings.avatar`) act, each on an explicit tap.
+- **Kibbe tab** (Kibbe-inspired style type): `renderStyle()` and the `st…` functions in `js/style.js`, data in `data/style-types.json`
+  and `data/style-quiz.json`. Only `settings.styleType` (a type id) is saved; answers live in `ST` while the page is open.
+  Answers score four axes (`length`, `breadth`, `sharp`, `soft`; each axis averages only the answers that set it) and
+  `stRank()` takes the nearest `traits`. Template pieces name ids from `data/types.json` (a category matches all of it);
+  `stFits()` fills them from the closet, palette items first when a colour season is set. *Start an outfit* only opens
+  `outfitForm()`, it saves nothing. **Copyright**: every description, question, template and pattern note is original
+  to this app. Never copy text or diagrams from any book or site about the system, never call it official or imply
+  endorsement; the type names are fine. Keep it labelled Kibbe-inspired.
 - **Make-up**: `js/cosmetics.js` (README, *Make-up*): `renderCosmetics()`, `cosForm()` (the open product is `cosEditing`,
   never `editing`), and the sampler `cosSampler()` (`cosSamp` while open; its × and Esc go back to the product). Its
   photos go through `Photos.add()` in `cosTake()`, and `GPhotos` finds them through `photoOwners()`: anything new that

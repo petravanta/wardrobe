@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/style-quiz.schema.json",
+  "title": "Style type questionnaire",
+  "description": "Questions on the Kibbe tab. Each answer scores the person's lines on four axes (length, breadth, sharp, soft); an axis an answer leaves out counts as 0. The average over every answered question is compared with each type's traits in data/style-types.json. Answers are kept only while the tab is open.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "question", "options"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id: lowercase letters, digits and hyphens."},
+      "question": {"type": "string", "minLength": 1, "description": "The question as shown."},
+      "help": {"type": "string", "minLength": 1, "description": "Optional hint on how to answer it."},
+      "options": {
+        "type": "array",
+        "minItems": 2,
+        "description": "Answers, in display order.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "label"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id, unique within the question."},
+            "label": {"type": "string", "minLength": 1, "description": "Answer as shown."},
+            "length": {"type": "number", "minimum": -1, "maximum": 1, "description": "-1 compact to 1 long vertical line."},
+            "breadth": {"type": "number", "minimum": -1, "maximum": 1, "description": "-1 narrow and delicate to 1 broad or blunt."},
+            "sharp": {"type": "number", "minimum": -1, "maximum": 1, "description": "-1 no angles to 1 sharp and angular."},
+            "soft": {"type": "number", "minimum": -1, "maximum": 1, "description": "-1 lean and straight to 1 rounded and curvy."}
+          }
+        }
+      }
+    }
+  }
+}

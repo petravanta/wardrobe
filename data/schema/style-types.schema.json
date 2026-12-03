@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/style-types.schema.json",
+  "title": "Style types (Kibbe-inspired)",
+  "description": "The body-line style types on the Kibbe tab, with original guidance on lines, fabrics, details, patterns and outfit templates. All text is written for this app. The type names follow the widely used names; the descriptions are not taken from any book.",
+  "definitions": {
+    "list": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "axis": {"type": "number", "minimum": -1, "maximum": 1}
+  },
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "family", "traits", "essence", "summary", "lines", "fabrics", "details", "harder", "patterns", "outfits"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id, saved as settings.styleType. Never renamed or reused."},
+      "name": {"type": "string", "minLength": 1},
+      "family": {"type": "string", "enum": ["dramatic", "natural", "classic", "gamine", "romantic"]},
+      "traits": {
+        "type": "object", "additionalProperties": false, "required": ["length", "breadth", "sharp", "soft"],
+        "description": "Where the type sits on the quiz axes (see style-quiz.schema.json).",
+        "properties": {"length": {"$ref": "#/definitions/axis"}, "breadth": {"$ref": "#/definitions/axis"}, "sharp": {"$ref": "#/definitions/axis"}, "soft": {"$ref": "#/definitions/axis"}}
+      },
+      "essence": {"type": "string", "minLength": 1, "description": "A few words."},
+      "summary": {"type": "string", "minLength": 1},
+      "lines": {"$ref": "#/definitions/list", "description": "Shapes and silhouettes that tend to work."},
+      "fabrics": {"$ref": "#/definitions/list"},
+      "details": {"$ref": "#/definitions/list", "description": "Accessories, trims and finishing touches."},
+      "harder": {"$ref": "#/definitions/list", "description": "Things that tend to fight the lines; shown as harder to wear, never forbidden."},
+      "patterns": {
+        "type": "object", "additionalProperties": false, "required": ["scale", "summary", "try", "skip"],
+        "properties": {
+          "scale": {"type": "string", "enum": ["small", "medium", "large"]},
+          "summary": {"type": "string", "minLength": 1},
+          "try": {"$ref": "#/definitions/list"},
+          "skip": {"$ref": "#/definitions/list"}
+        }
+      },
+      "outfits": {
+        "type": "array", "minItems": 1,
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "name", "when", "pieces"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Unique within the type."},
+            "name": {"type": "string", "minLength": 1},
+            "when": {"type": "string", "minLength": 1},
+            "tip": {"type": "string", "minLength": 1},
+            "pieces": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["label", "types"],
+                "properties": {
+                  "label": {"type": "string", "minLength": 1},
+                  "types": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Ids from data/types.json (a type, or a category to match all of it); closet items of these types fill the piece."}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

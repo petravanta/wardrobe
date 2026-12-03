@@ -1,0 +1,91 @@
+[
+  {
+    "id": "frame", "question": "In a full-length photo in plain clothes, what is the first impression of your frame?",
+    "help": "Think of how you read, not your exact height. A full-length mirror or photo helps.",
+    "options": [
+      {"id": "long-narrow", "label": "Long and narrow", "length": 1, "breadth": -0.3, "sharp": 0.3},
+      {"id": "long-broad", "label": "Long and broad, or sturdy", "length": 0.7, "breadth": 1},
+      {"id": "balanced", "label": "Even, nothing stands out", "length": 0, "breadth": 0, "sharp": 0, "soft": 0},
+      {"id": "compact", "label": "Compact or petite", "length": -1},
+      {"id": "small-curvy", "label": "Small with clear curves", "length": -0.6, "soft": 0.7}
+    ]
+  },
+  {
+    "id": "shoulders", "question": "Which describes your shoulders best?",
+    "options": [
+      {"id": "sharp", "label": "Narrow and sharp, or squared", "sharp": 0.8, "breadth": -0.2},
+      {"id": "broad", "label": "Broad, square or blunt", "breadth": 1, "sharp": 0.1},
+      {"id": "even", "label": "In line with my hips, neat", "length": 0, "breadth": 0, "sharp": 0, "soft": 0},
+      {"id": "sloped", "label": "Sloped or rounded", "soft": 0.7, "sharp": -0.5},
+      {"id": "small", "label": "Small and narrow", "length": -0.4, "breadth": -0.6}
+    ]
+  },
+  {
+    "id": "bones", "question": "How do your hands and wrists look?",
+    "help": "Compare them with friends' if you're not sure.",
+    "options": [
+      {"id": "long-bony", "label": "Long and slim, a little bony", "length": 0.6, "sharp": 0.7},
+      {"id": "wide", "label": "Wide, with large knuckles or joints", "breadth": 0.9, "sharp": -0.2},
+      {"id": "medium", "label": "Medium, in proportion", "length": 0, "breadth": 0, "sharp": 0, "soft": 0},
+      {"id": "small", "label": "Small and delicate", "length": -0.6, "breadth": -0.6, "soft": 0.2}
+    ]
+  },
+  {
+    "id": "face", "question": "Which describes your face best?",
+    "options": [
+      {"id": "angular", "label": "Angular: strong cheekbones, jaw or nose", "sharp": 1, "soft": -0.4},
+      {"id": "open", "label": "Open and wide, relaxed features", "breadth": 0.6, "sharp": -0.3},
+      {"id": "even", "label": "Even and symmetrical, nothing dominant", "length": 0, "breadth": 0, "sharp": 0, "soft": 0},
+      {"id": "rounded", "label": "Rounded and full: cheeks, lips or eyes", "soft": 1, "sharp": -0.6},
+      {"id": "mixed", "label": "Small features, some sharp and some round", "length": -0.5, "sharp": 0.5, "soft": 0.5}
+    ]
+  },
+  {
+    "id": "flesh", "question": "How does your body carry weight?",
+    "help": "Your shape over time, not on a particular day.",
+    "options": [
+      {"id": "lean", "label": "Lean and straight; it spreads evenly", "soft": -0.8},
+      {"id": "athletic", "label": "Muscular or athletic", "breadth": 0.5, "soft": -0.3},
+      {"id": "some", "label": "Some curve, nothing extreme", "soft": 0.3},
+      {"id": "curvy", "label": "Curvy; it goes to bust, hips or thighs", "soft": 1}
+    ]
+  },
+  {
+    "id": "blazer", "question": "How does a stiff, sharply tailored jacket look on you?",
+    "options": [
+      {"id": "right", "label": "Sharp, it suits me", "sharp": 0.8, "soft": -0.5},
+      {"id": "armour", "label": "Stiff and boxy, like armour", "sharp": -0.6, "breadth": 0.3},
+      {"id": "waisted", "label": "Fine if it's shaped at the waist", "soft": 0.7},
+      {"id": "short", "label": "Best when it's short and cropped", "length": -0.7, "sharp": 0.4}
+    ]
+  },
+  {
+    "id": "oversized", "question": "In a big, loose jumper you look…",
+    "options": [
+      {"id": "relaxed", "label": "Relaxed and effortless", "breadth": 0.8, "sharp": -0.3},
+      {"id": "swamped", "label": "Swamped or lost", "length": -0.6, "soft": 0.4},
+      {"id": "shapeless", "label": "Shapeless; I need a waist", "soft": 0.8},
+      {"id": "sharp", "label": "Fine if it's long and sleek", "length": 0.6, "sharp": 0.4}
+    ]
+  },
+  {
+    "id": "fit", "question": "Which fit feels most like you?",
+    "options": [
+      {"id": "column", "label": "Long, close and column-like", "length": 0.8, "sharp": 0.5},
+      {"id": "loose", "label": "Loose and unstructured", "breadth": 0.7, "sharp": -0.3},
+      {"id": "tailored", "label": "Tailored and neat", "length": 0, "breadth": 0, "sharp": 0.2, "soft": 0},
+      {"id": "waisted", "label": "Fitted at the waist, flowing below", "soft": 0.9},
+      {"id": "cropped", "label": "Cropped and snappy, in short pieces", "length": -0.8, "sharp": 0.4}
+    ]
+  },
+  {
+    "id": "impression", "question": "Which words do people often use about how you look?",
+    "options": [
+      {"id": "striking", "label": "Striking, sleek, elegant", "length": 0.6, "sharp": 0.8},
+      {"id": "easy", "label": "Easygoing, outdoorsy, laid-back", "breadth": 0.7, "sharp": -0.4},
+      {"id": "polished", "label": "Polished, put-together, refined", "length": 0, "breadth": 0, "sharp": 0, "soft": 0},
+      {"id": "lively", "label": "Lively, cute, playful", "length": -0.8, "sharp": 0.3, "soft": 0.3},
+      {"id": "lush", "label": "Glamorous, soft, sensual", "soft": 1, "sharp": -0.3}
+    ]
+  }
+]

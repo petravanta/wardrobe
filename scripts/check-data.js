@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const DATA = path.join(__dirname, '..', 'data');
-const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application', 'skincare-steps', 'skincare-ingredients', 'skin-goals', 'skin-types'];
+const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application', 'skincare-steps', 'skincare-ingredients', 'skin-goals', 'skin-types', 'style-types', 'style-quiz'];
 const errors = [];
 const load = set => {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, `${set}.json`), 'utf8')); }
@@ -95,6 +95,17 @@ data['skincare-ingredients'].forEach(i => {
   i.goals.filter(g => !goalIds.has(g)).forEach(g => errors.push(`skincare-ingredients.json: "${i.id}" has goal "${g}", which skin-goals.json doesn't have`));
   (i.clashes || []).forEach(c => { const o = ingIds.get(c); if (!o) errors.push(`skincare-ingredients.json: "${i.id}" clashes with "${c}", which isn't an ingredient`); else if (!(o.clashes || []).includes(i.id)) errors.push(`skincare-ingredients.json: "${i.id}" clashes with "${c}" but not the other way round`); });
 });
+// Style types (Kibbe tab): outfit ids unique within a type, and every piece names real clothing types
+data['style-types'].forEach(st => {
+  const ids = st.outfits.map(o => o.id);
+  if (new Set(ids).size !== ids.length) errors.push(`style-types.json: "${st.id}" has an outfit id used twice`);
+  st.outfits.forEach(o => o.pieces.forEach(p => p.types.filter(t => !types.has(t)).forEach(t => errors.push(`style-types.json: "${st.id}" outfit "${o.id}" names type "${t}", which types.json doesn't have`))));
+});
+data['style-quiz'].forEach(q => {
+  const ids = q.options.map(o => o.id);
+  if (new Set(ids).size !== ids.length) errors.push(`style-quiz.json: "${q.id}" has an option id used twice`);
+});
+
 if (errors.length) { console.error(errors.map(e => '✗ ' + e).join('\n')); process.exit(1); }
 console.log(`✓ ${SETS.length} datasets, ${Object.values(data).reduce((n, r) => n + r.length, 0)} entries`);
 
