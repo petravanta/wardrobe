@@ -84,7 +84,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   Answers score four axes (`length`, `breadth`, `sharp`, `soft`; each axis averages only the answers that set it) and
   `stRank()` takes the nearest `traits`. Template pieces name ids from `data/types.json` (a category matches all of it);
   `stFits()` fills them from the closet, palette items first when a colour season is set. Picks per row are `ST.picks` (`stChosen()` fills unset rows with defaults; never saved). *Start an outfit* only opens
-  `outfitForm()`, it saves nothing. **Copyright**: every description, question, template and pattern note is original
+  `outfitForm()`, it saves nothing. **Figures**: `stFigure()` in `js/style-art.js` draws each type's flat look (body from `traits`, clothes from the type's `figure.pieces` through the garment vocabulary `ST_G`, skin and hair from `avatarColours()`); a new garment needs an `ST_G` entry and the schema's enum. **Copyright**: every description, question, template and pattern note is original
   to this app. Never copy text or diagrams from any book or site about the system, never call it official or imply
   endorsement; the type names are fine. Keep it labelled Kibbe-inspired.
 - **Make-up**: `js/cosmetics.js` (README, *Make-up*): `renderCosmetics()`, `cosForm()` (the open product is `cosEditing`,

@@ -11,6 +11,15 @@
     ]
   },
   {
+    "id": "height", "question": "Compared with most people of the gender you present as (or most people around you, if that fits better), you're usually…",
+    "help": "Optional. It only nudges the length of your frame; how long you look matters more than the number.",
+    "options": [
+      {"id": "taller", "label": "Taller", "length": 0.6},
+      {"id": "average", "label": "About average", "length": 0},
+      {"id": "shorter", "label": "Shorter", "length": -0.6}
+    ]
+  },
+  {
     "id": "shoulders", "question": "Which describes your shoulders best?",
     "options": [
       {"id": "sharp", "label": "Narrow and sharp, or squared", "sharp": 0.8, "breadth": -0.2},
