@@ -21,7 +21,14 @@ document.addEventListener('visibilitychange', async () => {
   const act = new URLSearchParams(location.search).get('do');
   if (act) { history.replaceState(null, '', location.pathname); if (act === 'add-item') itemForm(newItem()); if (act === 'log-wear') wearForm(); }
   if (store.known && store.live()) {
-    try { doc = mergeDocs(doc, await store.load(false)); lsSet(KEY, doc); store.save(doc); remoteIn(doc); } catch (e) { showSaveState(); }
+    // Only write back to Drive when this browser had something Drive didn't (an edit made offline or signed out);
+    // just opening the app reads and never saves
+    try {
+      const remote = await store.load(false), same = d => { const m = mergeDocs(d, blankDoc()); LISTS.forEach(l => m[l].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); m.deleted.sort(); return JSON.stringify(m); };
+      doc = mergeDocs(doc, remote); lsSet(KEY, doc);
+      if (same(doc) !== same(remote)) store.save(doc);
+      remoteIn(doc);
+    } catch (e) { showSaveState(); }
   }
   GPhotos.sync();
 })();
