@@ -99,6 +99,8 @@ data['skincare-ingredients'].forEach(i => {
 data['style-types'].forEach(st => {
   const ids = st.outfits.map(o => o.id);
   if (new Set(ids).size !== ids.length) errors.push(`style-types.json: "${st.id}" has an outfit id used twice`);
+  const looks = st.figure.looks.map(l => l.outfit).join();
+  if (looks !== ids.join()) errors.push(`style-types.json: "${st.id}" figure looks must draw its outfits in order (${ids.join(', ')})`);
   st.outfits.forEach(o => o.pieces.forEach(p => p.types.filter(t => !types.has(t)).forEach(t => errors.push(`style-types.json: "${st.id}" outfit "${o.id}" names type "${t}", which types.json doesn't have`))));
 });
 data['style-quiz'].forEach(q => {

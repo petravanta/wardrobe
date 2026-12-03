@@ -2,7 +2,11 @@
   {
     "id": "dramatic", "name": "Dramatic", "family": "dramatic",
     "traits": {"length": 1, "breadth": -0.1, "sharp": 1, "soft": -0.9},
-    "figure": {"alt": "black bodysuit and straight trousers under a long open coat, pointed boots", "hair": "short", "colours": ["#1d1d23", "#c9ccd3", "#b3122e"], "pieces": [{"g": "trousers", "c": "a", "cut": "straight"}, {"g": "top", "c": "a", "len": "hip", "sleeve": "long", "neck": "high"}, {"g": "shoes", "c": "a", "kind": "boots", "pointed": true}, {"g": "coat", "c": "b", "len": "ankle", "open": true, "sharp": true, "ease": 2}, {"g": "earrings", "c": "c", "long": true, "len": 11}]},
+    "figure": {"hair": "short", "colours": ["#1d1d23", "#c9ccd3", "#b3122e"], "looks": [
+      {"outfit": "column", "alt": "black bodysuit and straight trousers under a long open coat, pointed boots", "pieces": [{"g": "trousers", "c": "a", "cut": "straight"}, {"g": "top", "c": "a", "len": "hip", "sleeve": "long", "neck": "high"}, {"g": "shoes", "c": "a", "kind": "boots", "pointed": true}, {"g": "coat", "c": "b", "len": "ankle", "open": true, "sharp": true, "ease": 2}, {"g": "earrings", "c": "c", "long": true, "len": 11}]},
+      {"outfit": "sharp-tailoring", "alt": "sharp black blazer over a pale shirt, narrow trousers, heels and a long metal pendant", "pieces": [{"g": "trousers", "c": "a", "cut": "slim"}, {"g": "shoes", "c": "a", "kind": "heels"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "sharp": true, "ease": 1.5}, {"g": "necklace", "c": "b", "long": true}]},
+      {"outfit": "night-drama", "alt": "close red floor-length dress under a cropped black jacket, long angular earrings", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "c", "len": "maxi", "flare": 0.1, "neck": "high", "sleeve": "none", "ease": 0.3}, {"g": "coat", "c": "a", "len": "waist", "open": true, "sharp": true, "ease": 1.5}, {"g": "earrings", "c": "b", "long": true, "len": 12}]}
+    ]},
     "essence": "Long, narrow and sharp.",
     "summary": "Your frame reads as one long, straight stroke, with angles in the shoulders, face or hands. Clothes look best when they keep that line unbroken and crisp: clean edges, strong shapes and little fuss.",
     "lines": ["Long, unbroken columns: one colour or one fabric head to toe", "Sharp shoulders and straight, narrow cuts", "Hems that skim the ankle or floor rather than cutting across the calf", "Asymmetric or geometric shapes with a clear edge"],
@@ -30,7 +34,11 @@
   {
     "id": "soft-dramatic", "name": "Soft Dramatic", "family": "dramatic",
     "traits": {"length": 0.9, "breadth": 0.3, "sharp": 0.4, "soft": 1},
-    "figure": {"alt": "long draped wrap dress with a gold belt and heels", "hair": "long", "colours": ["#6b1f3a", "#b8893b", "#e9d7b8"], "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "maxi", "flare": 0.45, "wrap": true, "neck": "v", "sleeve": "long", "slit": true}, {"g": "belt", "c": "b"}, {"g": "earrings", "c": "b", "r": 2.6}]},
+    "figure": {"hair": "long", "colours": ["#6b1f3a", "#b8893b", "#e9d7b8"], "looks": [
+      {"outfit": "wrap-and-drape", "alt": "cream wrap top belted over long fluid wine trousers, heels and bold round earrings", "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "shoes", "c": "a", "kind": "heels"}, {"g": "top", "c": "c", "len": "hip", "wrap": true, "neck": "v", "sleeve": "long", "ease": 1.5}, {"g": "belt", "c": "b"}, {"g": "earrings", "c": "b", "r": 2.6}]},
+      {"outfit": "velvet-night", "alt": "long draped wrap dress with a gold belt and heels", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "maxi", "flare": 0.45, "wrap": true, "neck": "v", "sleeve": "long", "slit": true}, {"g": "belt", "c": "b"}, {"g": "earrings", "c": "b", "r": 2.6}]},
+      {"outfit": "soft-power", "alt": "long belted wine coat over a silky cream blouse and wide trousers", "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "shoes", "c": "a", "kind": "heels"}, {"g": "top", "c": "c", "len": "hip", "neck": "scoop", "sleeve": "long"}, {"g": "coat", "c": "a", "len": "knee", "open": true, "ease": 2, "belt": "#b8893b"}, {"g": "earrings", "c": "b", "r": 2.2}]}
+    ]},
     "essence": "Long and strong, with lush curves.",
     "summary": "You have length and a bold frame, softened by curves and fuller features. Clothes look best when they are big in presence but follow your shape: a long line, a defined waist and fabric that drapes rather than stands away.",
     "lines": ["Long hems with a defined waist", "Wrap shapes and draped necklines", "Fitted through the body, flowing at the hem", "Bold, sweeping shapes rather than small fussy ones"],
@@ -58,7 +66,11 @@
   {
     "id": "flamboyant-natural", "name": "Flamboyant Natural", "family": "natural",
     "traits": {"length": 0.8, "breadth": 1, "sharp": -0.2, "soft": -0.4},
-    "figure": {"alt": "loose shirt and wide trousers under a long open cardigan, chunky boots", "hair": "long", "colours": ["#4d5b3a", "#d9cbb2", "#8b6b4a"], "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "shoes", "c": "c", "kind": "boots"}, {"g": "top", "c": "b", "len": "tunic", "sleeve": "long", "sleeveW": 1.6, "ease": 3, "neck": "v"}, {"g": "coat", "c": "c", "len": "knee", "open": true, "lapels": false, "ease": 4, "flare": 0.15, "sleeveW": 2.2}, {"g": "necklace", "c": "c", "long": true}]},
+    "figure": {"hair": "long", "colours": ["#4d5b3a", "#d9cbb2", "#8b6b4a"], "looks": [
+      {"outfit": "easy-layers", "alt": "loose shirt and wide trousers under a long open cardigan, chunky boots", "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "shoes", "c": "c", "kind": "boots"}, {"g": "top", "c": "b", "len": "tunic", "sleeve": "long", "sleeveW": 1.6, "ease": 3, "neck": "v"}, {"g": "coat", "c": "c", "len": "knee", "open": true, "lapels": false, "ease": 4, "flare": 0.15, "sleeveW": 2.2}, {"g": "necklace", "c": "c", "long": true}]},
+      {"outfit": "relaxed-suit", "alt": "unstructured olive blazer and wide trousers over a cream tee, flat loafers", "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "shoes", "c": "c", "kind": "flats"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "short", "neck": "scoop", "ease": 1.5}, {"g": "coat", "c": "a", "len": "hip", "open": true, "ease": 3.5, "sleeveW": 2}]},
+      {"outfit": "maxi-swagger", "alt": "long loose cream maxi dress with a denim jacket, boots and a long pendant", "pieces": [{"g": "shoes", "c": "c", "kind": "boots"}, {"g": "dress", "c": "b", "len": "maxi", "flare": 0.5, "sleeve": "none", "neck": "scoop", "ease": 1.5}, {"g": "coat", "c": "#5d6f86", "len": "waist", "open": true, "ease": 3, "sleeveW": 2}, {"g": "necklace", "c": "c", "long": true}]}
+    ]},
     "essence": "Long and broad, with a relaxed edge.",
     "summary": "You have length and width, usually with broad or blunt shoulders, and a frame that looks at ease rather than precise. Clothes look best with room to move: long, loose layers, unstructured shapes and a casual swagger.",
     "lines": ["Long, loose and open layers", "Oversized shapes, relaxed shoulders, dropped seams", "Wide-leg or straight trousers with a long line", "Asymmetry and a bit of slouch"],
@@ -86,7 +98,11 @@
   {
     "id": "soft-natural", "name": "Soft Natural", "family": "natural",
     "traits": {"length": -0.3, "breadth": 0.6, "sharp": -0.6, "soft": 0.7},
-    "figure": {"alt": "sage wrap dress at midi length with a soft open cardigan and flats", "hair": "long", "colours": ["#7d8f6a", "#efe3d0", "#c9a27e"], "pieces": [{"g": "shoes", "c": "c", "kind": "flats"}, {"g": "dress", "c": "a", "len": "midi", "flare": 0.35, "wrap": true, "neck": "v", "sleeve": "short"}, {"g": "coat", "c": "b", "len": "hip", "open": true, "lapels": false, "ease": 2.5, "sleeveW": 1.6}]},
+    "figure": {"hair": "long", "colours": ["#7d8f6a", "#efe3d0", "#c9a27e"], "looks": [
+      {"outfit": "soft-casual", "alt": "soft sage knit belted over easy jeans, slouchy boots", "pieces": [{"g": "trousers", "c": "#5d6f86", "cut": "straight"}, {"g": "shoes", "c": "c", "kind": "boots"}, {"g": "top", "c": "a", "len": "hip", "sleeve": "long", "neck": "scoop", "ease": 1.5}, {"g": "belt", "c": "c"}]},
+      {"outfit": "wrap-day", "alt": "sage wrap dress at midi length with a soft open cardigan and flats", "pieces": [{"g": "shoes", "c": "c", "kind": "flats"}, {"g": "dress", "c": "a", "len": "midi", "flare": 0.35, "wrap": true, "neck": "v", "sleeve": "short"}, {"g": "coat", "c": "b", "len": "hip", "open": true, "lapels": false, "ease": 2.5, "sleeveW": 1.6}]},
+      {"outfit": "gentle-evening", "alt": "cream silky camisole with a flowing sage midi skirt and low heels", "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "skirt", "c": "a", "len": "midi", "flare": 0.6}, {"g": "top", "c": "b", "len": "waist", "sleeve": "none", "neck": "scoop", "ease": 0.5}, {"g": "earrings", "c": "c", "r": 2.2}]}
+    ]},
     "essence": "Relaxed and soft, with a little width.",
     "summary": "Your frame has a slight bluntness or width, often in the shoulders, softened by curves and a gentle look. Clothes look best when they are easy and soft but still show your waist: drape, ease and natural textures without stiffness.",
     "lines": ["Soft shapes that skim the body and mark the waist", "Wrap and tie styles", "Moderate lengths: knee to midi, ankle-length trousers", "Soft shoulders, no sharp padding"],
@@ -114,7 +130,11 @@
   {
     "id": "dramatic-classic", "name": "Dramatic Classic", "family": "classic",
     "traits": {"length": 0.1, "breadth": -0.2, "sharp": 0.6, "soft": -0.4},
-    "figure": {"alt": "navy tailored suit over a crisp white shirt, pointed heels", "hair": "bob", "colours": ["#1f2a44", "#f4f4f2", "#9aa3b5"], "pieces": [{"g": "trousers", "c": "a", "cut": "straight"}, {"g": "shoes", "c": "a", "kind": "heels"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "sharp": true, "ease": 1.5}]},
+    "figure": {"hair": "bob", "colours": ["#1f2a44", "#f4f4f2", "#9aa3b5"], "looks": [
+      {"outfit": "the-suit", "alt": "navy tailored suit over a crisp white shirt, pointed heels", "pieces": [{"g": "trousers", "c": "a", "cut": "straight"}, {"g": "shoes", "c": "a", "kind": "heels"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "sharp": true, "ease": 1.5}]},
+      {"outfit": "polished-weekend", "alt": "beige trench over a fine grey knit and dark straight jeans, sleek boots", "pieces": [{"g": "trousers", "c": "#2b3550", "cut": "straight"}, {"g": "shoes", "c": "a", "kind": "boots", "pointed": true}, {"g": "top", "c": "c", "len": "hip", "sleeve": "long", "neck": "high"}, {"g": "coat", "c": "#b9a684", "len": "knee", "open": true, "sharp": true, "ease": 2, "belt": "#b9a684"}]},
+      {"outfit": "sheath-evening", "alt": "navy sheath dress, pointed heels and geometric earrings", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "knee", "flare": 0, "neck": "high", "sleeve": "none", "ease": 0.3}, {"g": "earrings", "c": "c", "r": 2.2}]}
+    ]},
     "essence": "Balanced and refined, with a crisp edge.",
     "summary": "Your proportions are even and moderate, with a touch of sharpness in the face or bones. Clothes look best when they are tailored, symmetrical and precise: neat lines, a clean finish and a little edge.",
     "lines": ["Tailored, symmetrical shapes", "Clean, defined shoulders without exaggeration", "Knee-length or just below; straight or slim trousers", "Matching sets and neat layering"],
@@ -142,7 +162,11 @@
   {
     "id": "soft-classic", "name": "Soft Classic", "family": "classic",
     "traits": {"length": -0.1, "breadth": -0.2, "sharp": -0.2, "soft": 0.4},
-    "figure": {"alt": "soft mauve cardigan jacket over a silky blouse and A-line skirt, pearls", "hair": "bob", "colours": ["#8c7a8f", "#f2e8e4", "#e9e4dc"], "pieces": [{"g": "shoes", "c": "a", "kind": "flats"}, {"g": "skirt", "c": "a", "len": "knee", "flare": 0.4}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "scoop"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "lapels": false, "ease": 1.8}, {"g": "necklace", "c": "c", "pearls": true}]},
+    "figure": {"hair": "bob", "colours": ["#8c7a8f", "#f2e8e4", "#e9e4dc"], "looks": [
+      {"outfit": "soft-tailoring", "alt": "soft mauve cardigan jacket over a silky blouse and A-line skirt, pearls", "pieces": [{"g": "shoes", "c": "a", "kind": "flats"}, {"g": "skirt", "c": "a", "len": "knee", "flare": 0.4}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "scoop"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "lapels": false, "ease": 1.8}, {"g": "necklace", "c": "c", "pearls": true}]},
+      {"outfit": "twinset", "alt": "mauve cardigan over a toning knit, slim jeans and ballet flats", "pieces": [{"g": "trousers", "c": "#3d4a63", "cut": "slim"}, {"g": "shoes", "c": "a", "kind": "flats"}, {"g": "top", "c": "c", "len": "waist", "sleeve": "short", "neck": "scoop"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "lapels": false, "ease": 1.2}]},
+      {"outfit": "graceful-dress", "alt": "mauve fit-and-flare dress with a fine pendant and modest heels", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "knee", "flare": 0.5, "neck": "scoop", "sleeve": "short"}, {"g": "necklace", "c": "c", "long": true}]}
+    ]},
     "essence": "Balanced and elegant, with a gentle curve.",
     "summary": "Your proportions are even and moderate, with soft curves and gentle features. Clothes look best when they are elegant and smoothly shaped: tailored but softened, with a light waist and nothing harsh or extreme.",
     "lines": ["Softly tailored pieces with a light waist", "Rounded or gently shaped necklines", "Knee to midi lengths, smooth and graceful", "Matching sets in soft fabrics"],
@@ -170,7 +194,11 @@
   {
     "id": "flamboyant-gamine", "name": "Flamboyant Gamine", "family": "gamine",
     "traits": {"length": -0.7, "breadth": -0.2, "sharp": 0.8, "soft": -0.2},
-    "figure": {"alt": "cropped black jacket over a striped tee, slim cropped trousers and sneakers", "hair": "short", "colours": ["#141416", "#f5f5f5", "#d6262f"], "pieces": [{"g": "trousers", "c": "a", "cut": "slim", "len": "crop"}, {"g": "shoes", "c": "b", "kind": "sneakers"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "long", "stripes": "#d6262f"}, {"g": "coat", "c": "a", "len": "crop", "open": true, "sharp": true, "ease": 1.5}]},
+    "figure": {"hair": "short", "colours": ["#141416", "#f5f5f5", "#d6262f"], "looks": [
+      {"outfit": "cropped-and-snappy", "alt": "cropped black jacket over a striped tee, slim cropped trousers and sneakers", "pieces": [{"g": "trousers", "c": "a", "cut": "slim", "len": "crop"}, {"g": "shoes", "c": "b", "kind": "sneakers"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "long", "stripes": "#d6262f"}, {"g": "coat", "c": "a", "len": "crop", "open": true, "sharp": true, "ease": 1.5}]},
+      {"outfit": "sharp-mini", "alt": "black structured mini with red tights, a fitted white top and pointed boots", "pieces": [{"g": "tights", "c": "c"}, {"g": "shoes", "c": "a", "kind": "boots", "pointed": true}, {"g": "skirt", "c": "a", "len": "mini", "flare": 0}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#141416"}]},
+      {"outfit": "mod-work", "alt": "short boxy red blazer, crisp white shirt, black cigarette trousers and loafers", "pieces": [{"g": "trousers", "c": "a", "cut": "slim", "len": "crop"}, {"g": "shoes", "c": "a", "kind": "flats"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "c", "len": "waist", "open": true, "sharp": true, "ease": 1.5}]}
+    ]},
     "essence": "Compact, quick and angular.",
     "summary": "You are compact with a sharp, lively energy and a mix of straight and angular lines. Clothes look best when they are short, snappy and broken into blocks: cropped pieces, contrast, and a bit of play.",
     "lines": ["Cropped jackets and short hems", "Narrow, tapered trousers", "Colour blocking: separate top and bottom", "Sharp, small-scale structure"],
@@ -198,7 +226,11 @@
   {
     "id": "soft-gamine", "name": "Soft Gamine", "family": "gamine",
     "traits": {"length": -0.8, "breadth": -0.2, "sharp": 0.3, "soft": 0.6},
-    "figure": {"alt": "short cardigan and fitted top with a flared mini skirt, tights and Mary Janes", "hair": "bob", "colours": ["#2f3f6e", "#f3e6d8", "#c2405a"], "pieces": [{"g": "tights", "c": "a"}, {"g": "shoes", "c": "c", "kind": "flats"}, {"g": "skirt", "c": "a", "len": "mini", "flare": 0.9}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "c", "len": "crop", "open": true, "lapels": false, "ease": 1.2, "sleeveW": 1}]},
+    "figure": {"hair": "bob", "colours": ["#2f3f6e", "#f3e6d8", "#c2405a"], "looks": [
+      {"outfit": "fit-and-flare", "alt": "short cardigan and fitted top with a flared mini skirt, tights and Mary Janes", "pieces": [{"g": "tights", "c": "a"}, {"g": "shoes", "c": "c", "kind": "flats"}, {"g": "skirt", "c": "a", "len": "mini", "flare": 0.9}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "c", "len": "crop", "open": true, "lapels": false, "ease": 1.2, "sleeveW": 1}]},
+      {"outfit": "cropped-tailoring", "alt": "short rose jacket over a collared blouse, cropped navy trousers and ballet flats", "pieces": [{"g": "trousers", "c": "a", "cut": "slim", "len": "crop"}, {"g": "shoes", "c": "a", "kind": "flats"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "c", "len": "waist", "open": true, "ease": 1}]},
+      {"outfit": "party-sweet", "alt": "short fitted rose dress under a cropped navy jacket, playful earrings", "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "dress", "c": "c", "len": "mini", "flare": 0.4, "neck": "scoop", "sleeve": "none"}, {"g": "coat", "c": "a", "len": "crop", "open": true, "lapels": false, "ease": 1}, {"g": "earrings", "c": "b", "r": 2.2}]}
+    ]},
     "essence": "Compact and lively, with sweet curves.",
     "summary": "You are compact and bright, mixing small sharp touches with rounded curves. Clothes look best when they are short to moderate, fitted at the waist, and a little playful: crisp shapes with a curve.",
     "lines": ["Fitted waists with short or flared skirts", "Cropped cardigans and short jackets", "Tapered or cropped trousers", "Neat, rounded collars and fitted tops"],
@@ -226,7 +258,11 @@
   {
     "id": "theatrical-romantic", "name": "Theatrical Romantic", "family": "romantic",
     "traits": {"length": -0.6, "breadth": -0.5, "sharp": 0.4, "soft": 1},
-    "figure": {"alt": "fitted wine dress with a sweetheart neckline, sparkling earrings and heels", "hair": "long", "colours": ["#5b1830", "#d9b36a", "#1a1a1a"], "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "dress", "c": "a", "len": "knee", "flare": 0, "neck": "scoop", "sleeve": "none", "ease": 0.2}, {"g": "top", "c": "a", "len": "waist", "sleeve": "none", "peplum": true, "ease": 0.2}, {"g": "earrings", "c": "b", "r": 2.4}, {"g": "necklace", "c": "b"}]},
+    "figure": {"hair": "long", "colours": ["#5b1830", "#d9b36a", "#1a1a1a"], "looks": [
+      {"outfit": "glamour-day", "alt": "wine wrap blouse with slim black trousers, dainty heels and gold earrings", "pieces": [{"g": "trousers", "c": "c", "cut": "slim"}, {"g": "shoes", "c": "c", "kind": "heels"}, {"g": "top", "c": "a", "len": "hip", "wrap": true, "neck": "v", "sleeve": "long", "ease": 0.3}, {"g": "earrings", "c": "b", "r": 2.2}]},
+      {"outfit": "silk-and-lace", "alt": "fitted wine dress with a sweetheart neckline, sparkling earrings and heels", "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "dress", "c": "a", "len": "knee", "flare": 0, "neck": "scoop", "sleeve": "none", "ease": 0.2}, {"g": "top", "c": "a", "len": "waist", "sleeve": "none", "peplum": true, "ease": 0.2}, {"g": "earrings", "c": "b", "r": 2.4}, {"g": "necklace", "c": "b"}]},
+      {"outfit": "soft-office", "alt": "wine peplum top over a black pencil skirt with a delicate gold necklace", "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "skirt", "c": "c", "len": "knee", "flare": 0, "slit": true}, {"g": "top", "c": "a", "len": "waist", "sleeve": "short", "neck": "scoop", "peplum": true, "ease": 0.2}, {"g": "necklace", "c": "b"}]}
+    ]},
     "essence": "Small and curvy, with a fine sharp edge.",
     "summary": "You are delicately built with lush curves and a sharper touch in the face or bones. Clothes look best when they are fitted, shaped and glamorous: a tight waist, rounded lines and ornate detail with a crisp finish.",
     "lines": ["Close fit through the waist and hips", "Sweetheart, scoop and wrap necklines", "Short to knee lengths, or long and fitted", "Shaped, tailored pieces with a soft curve"],
@@ -254,7 +290,11 @@
   {
     "id": "romantic", "name": "Romantic", "family": "romantic",
     "traits": {"length": -0.4, "breadth": -0.3, "sharp": -0.8, "soft": 1},
-    "figure": {"alt": "rose wrap dress with a swingy midi skirt, soft cardigan and pearls", "hair": "long", "colours": ["#b04a6a", "#f4dfe4", "#efe6da"], "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "midi", "flare": 0.7, "wrap": true, "neck": "v", "sleeve": "none"}, {"g": "coat", "c": "b", "len": "waist", "open": true, "lapels": false, "ease": 1.6, "sleeveW": 1.6}, {"g": "necklace", "c": "c", "pearls": true}]},
+    "figure": {"hair": "long", "colours": ["#b04a6a", "#f4dfe4", "#efe6da"], "looks": [
+      {"outfit": "wrap-and-swirl", "alt": "rose wrap dress with a swingy midi skirt, soft cardigan and pearls", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "midi", "flare": 0.7, "wrap": true, "neck": "v", "sleeve": "none"}, {"g": "coat", "c": "b", "len": "waist", "open": true, "lapels": false, "ease": 1.6, "sleeveW": 1.6}, {"g": "necklace", "c": "c", "pearls": true}]},
+      {"outfit": "soft-work", "alt": "rose A-line skirt, blush blouse and a soft cream knit jacket, pearls", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "skirt", "c": "a", "len": "knee", "flare": 0.3}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "scoop", "ease": 0.6}, {"g": "coat", "c": "c", "len": "waist", "open": true, "lapels": false, "ease": 1.2, "sleeveW": 1.2}, {"g": "necklace", "c": "c", "pearls": true}]},
+      {"outfit": "velvet-and-pearls", "alt": "deep rose velvet dress fitted to the knee, statement pearls and delicate heels", "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "#6e2340", "len": "knee", "flare": 0.15, "neck": "scoop", "sleeve": "long", "ease": 0.3}, {"g": "necklace", "c": "c", "pearls": true}, {"g": "earrings", "c": "c", "r": 2}]}
+    ]},
     "essence": "Rounded, soft and lush.",
     "summary": "Your frame is soft and rounded throughout, with full curves and gentle features. Clothes look best when they follow those curves: a defined waist, soft drape, rounded shapes and luxurious, gentle detail.",
     "lines": ["Fitted waists with soft, flowing skirts", "Rounded and draped necklines", "Wrap dresses and soft gathers", "Clothes that follow the body rather than stand away"],

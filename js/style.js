@@ -75,14 +75,14 @@ const stList = xs => `<ul class="st-list">${xs.map(x => `<li>${esc(x)}</li>`).jo
 const ST_SCALE = { small: 'Small', medium: 'Medium', large: 'Large' };
 // Three dots of growing size, the type's scale filled in
 const stScale = s => `<span class="st-scale" role="img" aria-label="Pattern scale: ${ST_SCALE[s].toLowerCase()}">${Object.keys(ST_SCALE).map((k, i) => `<i class="${k === s ? 'on' : ''}" style="--d:${8 + i * 6}px"></i>`).join('')}<b>${ST_SCALE[s]}</b></span>`;
-function stPicker(cur) {
-  return `<section class="panel stack"><h3>Pick your type yourself</h3>
-    <p class="small muted">Already know it, or feel another one fits better? Choose it here; it replaces any suggestion.</p>
-    <label class="sr-only" for="stPick">Style type</label><select id="stPick"><option value="">Not chosen</option>${Object.entries(ST_FAMILY).map(([f, name]) => `<optgroup label="${name}">${K.styleTypes.filter(s => s.family === f).map(s => `<option value="${esc(s.id)}"${cur && cur.id === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select></section>`;
+// The ten types as figures, five family columns with each pair stacked. On Type a tap makes it your type (pick);
+// on Recipes it shows that type's recipes (show) without changing your type. Neither changes the page.
+function stGrid(mode, sel) {
+  const mine = doc.settings.styleType;
+  return `<ul class="st-gallery">${K.styleTypes.map(s => `<li><button type="button" class="st-card${s.id === mine ? ' mine' : ''}" data-st-${mode}="${esc(s.id)}" aria-pressed="${s.id === sel}">${stFigure(s)}${stFigure(s, 'one', 0)}<b>${esc(s.name)}</b><span>${esc(s.essence)}</span>${mode === 'show' && s.id === mine ? '<i class="st-yours">Yours</i>' : ''}</button></li>`).join('')}</ul>`;
 }
-// All ten as figures: each opens its recipes to try, without changing the saved type
-const stBrowse = () => `<section class="panel stack"><h3>The ten types</h3><p class="small muted">A look for each, drawn in your skin and hair colours. Tap one to try its recipes; your type stays as it is.</p>
-  <ul class="st-gallery">${K.styleTypes.map(s => `<li><button type="button" class="st-card${s.id === doc.settings.styleType ? ' mine' : ''}" data-st-try="${esc(s.id)}">${stFigure(s)}<b>${esc(s.name)}</b><span>${esc(s.essence)}</span></button></li>`).join('')}</ul></section>`;
+const stPicker = cur => `<section class="panel stack"><div class="row"><h3>Pick your type yourself</h3><span class="grow"></span>${cur ? '<button type="button" class="btn ghost sm" data-st-act="clear">Clear my type</button>' : ''}</div>
+  <p class="small muted">Already know it, or feel another one fits better? Tap its figure; it replaces any suggestion. Each is drawn in your skin and hair colours.</p>${stGrid('pick', cur && cur.id)}</section>`;
 // Type: the quiz and the saved type (settings.styleType)
 function stTypeView() {
   const cur = K.byId.styleTypes.get(doc.settings.styleType);
@@ -90,24 +90,24 @@ function stTypeView() {
       <p>This looks at the lines of your body and face: long or compact, sharp or rounded, narrow or broad. It suggests one of ten Kibbe-inspired types; <i>Recipes</i> then shows the shapes, fabrics, patterns and outfits that tend to work with those lines.</p>
       <p class="small muted">${ST_GUIDE}</p></section>
     <section class="panel stack"><h3>Questions</h3>${stQuiz()}</section>
-    ${stPicker(null)}${stBrowse()}`;
+    ${stPicker(null)}`;
   return `<section class="panel st-hero">${stFigure(cur, 'lg')}<div class="stack"><div class="row"><h2>${esc(cur.name)}</h2><span class="small muted">Your type · ${ST_FAMILY[cur.family]} family · Kibbe-inspired</span></div>
       <p class="st-essence">${esc(cur.essence)}</p><p>${esc(cur.summary)}</p>
       <div class="row"><button type="button" class="btn primary sm" data-st-try="${esc(cur.id)}">See its recipes</button></div>
       <p class="small muted">${ST_GUIDE}</p></div></section>
     <details class="panel more"${Object.keys(ST.answers).length ? ' open' : ''}><summary>Take the quiz again</summary><div class="stack" style="margin-top:12px">${stQuiz()}</div></details>
-    ${stPicker(cur)}${stBrowse()}`;
+    ${stPicker(cur)}`;
 }
 // Recipes: guidance for any type. The one shown is ST.browse (starts as your type), kept only while the page is open.
 function stRecipesView() {
   const mine = K.byId.styleTypes.get(doc.settings.styleType), cur = K.byId.styleTypes.get(ST.browse) || mine;
-  const sel = `<section class="panel stack"><label class="field">Recipes for<select id="stBrowse">${cur ? '' : '<option value="">Choose a type</option>'}${Object.entries(ST_FAMILY).map(([f, name]) => `<optgroup label="${name}">${K.styleTypes.filter(s => s.family === f).map(s => `<option value="${esc(s.id)}"${cur && cur.id === s.id ? ' selected' : ''}>${esc(s.name)}${mine && mine.id === s.id ? ' (your type)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
-    ${!mine ? '<p class="small muted">Try any type here. To find yours, take the quiz under <i>Type</i>.</p>' : cur && cur.id !== mine.id ? `<p class="small muted">Trying ${esc(cur.name)}. Your type is still ${esc(mine.name)}. <button type="button" class="linkish" data-st-try="${esc(mine.id)}">Back to ${esc(mine.name)}</button></p>` : '<p class="small muted">Pick any other type to try its recipes; your type stays as it is.</p>'}</section>`;
+  const sel = `<section class="panel stack"><h3>Recipes for</h3>${stGrid('show', cur && cur.id)}
+    ${!mine ? '<p class="small muted">Tap any type to see its recipes. To find yours, take the quiz under <i>Type</i>.</p>' : cur && cur.id !== mine.id ? `<p class="small muted">Trying ${esc(cur.name)}. Your type is still ${esc(mine.name)}. <button type="button" class="linkish" data-st-show="${esc(mine.id)}">Back to ${esc(mine.name)}</button></p>` : '<p class="small muted">Tap any other type to try its recipes; your type stays as it is.</p>'}</section>`;
   if (!cur) return sel;
   const pt = cur.patterns, season = K.byId.colourSeasons.get(doc.settings.colourSeason);
   return `${sel}
     <section class="panel st-hero">${stFigure(cur, 'lg')}<div class="stack"><div class="row"><h2>${esc(cur.name)}</h2><span class="small muted">${ST_FAMILY[cur.family]} family · Kibbe-inspired</span></div>
-      <p class="st-essence">${esc(cur.essence)}</p><p class="small muted">${esc(cur.figure.alt[0].toUpperCase() + cur.figure.alt.slice(1))}.</p></div></section>
+      <p class="st-essence">${esc(cur.essence)}</p><p class="small muted">Left to right: ${cur.outfits.map(o => `<i>${esc(o.name)}</i>`).join(', ')}, the three outfits below.</p></div></section>
     <section class="panel stack"><div class="st-cols"><div><h3>Lines that work</h3>${stList(cur.lines)}</div><div><h3>Fabrics</h3>${stList(cur.fabrics)}</div>
       <div><h3>Details</h3>${stList(cur.details)}</div><div><h3>Harder to wear</h3>${stList(cur.harder)}</div></div></section>
     <section class="panel stack"><div class="row"><h2>Patterns</h2><span class="grow"></span>${stScale(pt.scale)}</div>
@@ -122,7 +122,12 @@ function renderStyle() {
   const views = `<nav class="tabs subtabs" role="tablist" aria-label="Kibbe">${[['type', 'Type'], ['recipes', 'Recipes']].map(([k, n]) => `<button type="button" role="tab" data-st-view="${k}" aria-selected="${ST.view === k}">${n}</button>`).join('')}</nav>`;
   $('#main').innerHTML = `${views}<div class="stack">${ST.view === 'recipes' ? stRecipesView() : stTypeView()}<p class="small muted st-about">${ST_ABOUT}</p></div>`;
 }
-function stUse(id) { setSetting('styleType', id); ST.browse = ''; render(); scrollTo({ top: 0 }); toast(id ? `${kname('styleTypes', id)} is your type` : 'Type cleared'); }
+// Re-render keeping el's replacement (same selector) where el was on screen, so a tap never moves the page
+function stKeep(sel, fn) {
+  const el = sel && document.querySelector(sel), top = el ? el.getBoundingClientRect().top : 0, y = scrollY; fn();
+  const now = sel && document.querySelector(sel); scrollTo({ top: now ? scrollY + now.getBoundingClientRect().top - top : y });
+}
+function stUse(id, stay) { if (stay) stKeep(stay === true ? '' : stay, () => { setSetting('styleType', id); ST.browse = ''; render(); }); else { setSetting('styleType', id); ST.browse = ''; render(); scrollTo({ top: 0 }); } toast(id ? `${kname('styleTypes', id)} is your type` : 'Type cleared'); }
 // The picked item of each piece (stChosen), each item once
 function stStartOutfit(oid) {
   const t = K.byId.styleTypes.get(ST.browse) || K.byId.styleTypes.get(doc.settings.styleType), o = t && t.outfits.find(x => x.id === oid); if (!o) return;
@@ -132,13 +137,13 @@ function stStartOutfit(oid) {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.stQ) { ST.answers[t.dataset.stQ] = t.value; const r = $('#stResult'); if (r) r.innerHTML = stResult(); }
-  else if (t.id === 'stPick') stUse(t.value);
-  else if (t.id === 'stBrowse') { ST.browse = t.value; render(); }
 });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-st-act],[data-st-use],[data-st-outfit],[data-st-view],[data-st-try],[data-st-pick]'); if (!t) return;
+  const t = e.target.closest('[data-st-act],[data-st-use],[data-st-outfit],[data-st-view],[data-st-try],[data-st-pick],[data-st-show]'); if (!t) return;
   const d = t.dataset;
   if (d.stUse) return stUse(d.stUse);
+  if (d.stPick && !d.stPick.includes('/')) return stUse(d.stPick, `[data-st-pick="${d.stPick}"]`);
+  if (d.stShow) return stKeep(`[data-st-show="${d.stShow}"]`, () => { ST.browse = d.stShow; render(); });
   if (d.stView) { ST.view = d.stView; lsSet('wardrobe.kibbeView', ST.view); return render(); }
   if (d.stTry) { ST.browse = d.stTry; ST.view = 'recipes'; lsSet('wardrobe.kibbeView', ST.view); render(); return scrollTo({ top: 0 }); }
   if (d.stOutfit) return stStartOutfit(d.stOutfit);
@@ -148,5 +153,6 @@ document.addEventListener('click', e => {
     ST.picks[key] = cur; ST.picks[key][+i] = cur[+i] === id ? null : id; // picking fixes the other rows' defaults too
     const y = scrollY; render(); return scrollTo({ top: y });
   }
+  if (d.stAct === 'clear') return stUse('', '.st-gallery');
   if (d.stAct === 'reset') { ST.answers = {}; return render(); }
 });
