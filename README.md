@@ -96,6 +96,8 @@ Live at **https://petravanta.github.io/wardrobe/**, or locally at http://localho
 - **Colour season**: find your colour season (12-season system) with a short questionnaire, optionally helped by
   tapping skin, hair and eyes on a photo, or pick it yourself; then see its palette and which closet items are in it
   (see *Colour season* below). *Find my season again* and *Pick your season yourself* sit above the matching items.
+- **Kibbe**: a Kibbe-inspired style type from a short questionnaire about your lines, with pattern guidance and outfit
+  templates filled from your closet (see *Kibbe tab* below).
 - Light and dark themes, the hub's *All apps* menu, and install as an app (shortcuts *Add item* and *Log
   what I wore*).
 
@@ -376,6 +378,26 @@ harder to wear, and lists the closet items whose main colour is in the palette.
 - **In your palette**: an item counts when its main colour is within ΔE 20 of a palette or neutral swatch and nearer
   to one than to a colour to avoid. Prints and items with no colour aren't counted.
 - The app says plainly that this is a guide, not a verdict.
+
+## Kibbe tab
+
+The *Kibbe* tab suggests a Kibbe-inspired style type from the lines of your body and face, then gives guidance and
+outfit templates for it. It is inspired by stylist David Kibbe's idea of balancing long and compact, sharp and soft
+lines; it is not affiliated with or endorsed by him, and all of its text (descriptions, questions, templates, pattern
+notes) is written for this app.
+
+- **Questionnaire**: nine questions in `data/style-quiz.json` (frame, shoulders, hands and wrists, face, how the body
+  carries weight, how tailoring and oversized pieces look, preferred fit, the impression you give). Each answer scores
+  length, breadth, sharpness and softness; the suggestion is the type in `data/style-types.json` whose traits are
+  nearest, with the next two. Any question can be skipped; four answers are enough for a suggestion.
+- **Ten types** in five families: Dramatic, Soft Dramatic, Flamboyant Natural, Soft Natural, Dramatic Classic, Soft
+  Classic, Flamboyant Gamine, Soft Gamine, Theatrical Romantic, Romantic. Each has lines that work, fabrics, details,
+  what is harder to wear, and pattern guidance (scale, what to try and what to go easy on).
+- **Outfit templates**: three per type. Each piece shows the closet items of the right types (items in your colour
+  season first, outlined, when one is chosen on the Colour tab). *Start an outfit from this* opens a new outfit with
+  one item per piece, to adjust and save in the outfit panel.
+- **Override**: pick any type yourself. Only the type id is saved, as `settings.styleType`, so it syncs; answers never
+  are, and nothing leaves the device.
 
 ## User data
 

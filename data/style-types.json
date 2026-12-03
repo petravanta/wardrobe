@@ -1,0 +1,272 @@
+[
+  {
+    "id": "dramatic", "name": "Dramatic", "family": "dramatic",
+    "traits": {"length": 1, "breadth": -0.1, "sharp": 1, "soft": -0.9},
+    "essence": "Long, narrow and sharp.",
+    "summary": "Your frame reads as one long, straight stroke, with angles in the shoulders, face or hands. Clothes look best when they keep that line unbroken and crisp: clean edges, strong shapes and little fuss.",
+    "lines": ["Long, unbroken columns: one colour or one fabric head to toe", "Sharp shoulders and straight, narrow cuts", "Hems that skim the ankle or floor rather than cutting across the calf", "Asymmetric or geometric shapes with a clear edge"],
+    "fabrics": ["Firm, smooth weaves that hold an edge: gabardine, wool crepe, heavy cotton", "Leather and coated fabrics", "Matte jersey cut long and close"],
+    "details": ["One bold accessory instead of several small ones", "Pointed toes, sharp collars, clean seams", "Large, angular jewellery: bars, cuffs, long drops"],
+    "harder": ["Lots of small ruffles or gathers", "Cropped, boxy layers that cut your length into blocks", "Tiny, dainty prints and jewellery, which get lost on you"],
+    "patterns": {
+      "scale": "large",
+      "summary": "Go big, graphic and high contrast, or skip pattern altogether. A print should look like it was drawn with a ruler or a single bold brushstroke.",
+      "try": ["Large geometric shapes and wide stripes", "Abstract prints with long, sharp marks", "Strong two-colour contrast, such as black and white"],
+      "skip": ["Ditsy florals and tiny dots", "Soft, blurred watercolour prints", "Busy all-over prints with lots of small pieces"]
+    },
+    "outfits": [
+      {"id": "column", "name": "The long column", "when": "Everyday or evening",
+        "pieces": [{"label": "Long, close top or bodysuit in one colour", "types": ["bodysuit", "t-shirt", "jumper"]}, {"label": "Straight trousers in the same colour", "types": ["trousers"]}, {"label": "Long coat or sharp blazer left open", "types": ["coat", "blazer", "trench-coat"]}, {"label": "Pointed boots or heels", "types": ["boots", "heels"]}],
+        "tip": "Keep top and bottom the same colour so the eye travels up and down without stopping."},
+      {"id": "sharp-tailoring", "name": "Sharp tailoring", "when": "Work",
+        "pieces": [{"label": "Strong-shouldered blazer", "types": ["blazer"]}, {"label": "Crisp shirt or plain fine knit", "types": ["shirt", "jumper"]}, {"label": "Narrow trousers or a long pencil skirt", "types": ["trousers", "skirt"]}, {"label": "One statement piece of metal", "types": ["necklace", "bracelet", "earrings"]}],
+        "tip": "Let the shoulder line be the most defined thing in the outfit."},
+      {"id": "night-drama", "name": "Night drama", "when": "Going out",
+        "pieces": [{"label": "Floor-length or ankle-length dress, close cut", "types": ["dress", "jumpsuit", "catsuit"]}, {"label": "Leather jacket or cape over the shoulders", "types": ["leather-jacket", "cape"]}, {"label": "Long, angular earrings", "types": ["earrings"]}],
+        "tip": "Asymmetry suits you: one shoulder, a diagonal hem or a side slit."}
+    ]
+  },
+  {
+    "id": "soft-dramatic", "name": "Soft Dramatic", "family": "dramatic",
+    "traits": {"length": 0.9, "breadth": 0.3, "sharp": 0.4, "soft": 1},
+    "essence": "Long and strong, with lush curves.",
+    "summary": "You have length and a bold frame, softened by curves and fuller features. Clothes look best when they are big in presence but follow your shape: a long line, a defined waist and fabric that drapes rather than stands away.",
+    "lines": ["Long hems with a defined waist", "Wrap shapes and draped necklines", "Fitted through the body, flowing at the hem", "Bold, sweeping shapes rather than small fussy ones"],
+    "fabrics": ["Fluid fabrics with weight: jersey, satin, crepe, velvet", "Soft leather and suede", "Chunky but soft knits"],
+    "details": ["Large, curved or ornate jewellery", "Dramatic sleeves and drape at the shoulder", "Belts at the waist over long, flowing pieces"],
+    "harder": ["Stiff, boxy tailoring with no waist", "Very short, cropped pieces that chop your length", "Small, delicate details that look lost"],
+    "patterns": {
+      "scale": "large",
+      "summary": "Big, lush and flowing: large florals, sweeping paisleys and bold abstract swirls. Keep the scale generous and the edges soft.",
+      "try": ["Large, opulent florals", "Bold swirls and baroque scrolls", "Animal prints at a large scale"],
+      "skip": ["Small, stiff geometrics", "Tiny repeating prints", "Faint, washed-out prints that disappear"]
+    },
+    "outfits": [
+      {"id": "wrap-and-drape", "name": "Wrap and drape", "when": "Everyday or work",
+        "pieces": [{"label": "Wrap dress or wrap top, fitted at the waist", "types": ["dress", "blouse"]}, {"label": "Long, fluid trousers or a midi to maxi skirt", "types": ["trousers", "skirt"]}, {"label": "Heeled boots or sleek heels", "types": ["boots", "heels"]}, {"label": "Bold, curved earrings", "types": ["earrings"]}],
+        "tip": "Mark the waist, then let everything below fall long."},
+      {"id": "velvet-night", "name": "Velvet night", "when": "Going out",
+        "pieces": [{"label": "Long dress in a lustrous fabric", "types": ["dress", "jumpsuit"]}, {"label": "Belt at the waist", "types": ["belt"]}, {"label": "Statement necklace", "types": ["necklace"]}],
+        "tip": "Rich textures read well on you: velvet, satin, liquid jersey."},
+      {"id": "soft-power", "name": "Soft power", "when": "Work",
+        "pieces": [{"label": "Long, belted coat or soft blazer", "types": ["coat", "blazer", "trench-coat"]}, {"label": "Silky blouse with a draped neck", "types": ["blouse"]}, {"label": "Wide or straight long trousers", "types": ["trousers"]}],
+        "tip": "Tailoring works when it curves in at the waist and the fabric moves."}
+    ]
+  },
+  {
+    "id": "flamboyant-natural", "name": "Flamboyant Natural", "family": "natural",
+    "traits": {"length": 0.8, "breadth": 1, "sharp": -0.2, "soft": -0.4},
+    "essence": "Long and broad, with a relaxed edge.",
+    "summary": "You have length and width, usually with broad or blunt shoulders, and a frame that looks at ease rather than precise. Clothes look best with room to move: long, loose layers, unstructured shapes and a casual swagger.",
+    "lines": ["Long, loose and open layers", "Oversized shapes, relaxed shoulders, dropped seams", "Wide-leg or straight trousers with a long line", "Asymmetry and a bit of slouch"],
+    "fabrics": ["Textured, natural fabrics: linen, raw cotton, denim, tweed", "Chunky knits", "Soft, washed leather and suede"],
+    "details": ["Large, organic jewellery: wood, stone, hammered metal", "Rolled sleeves, open collars, layers left undone", "Big bags and long scarves"],
+    "harder": ["Tight, fussy fits with lots of small seams", "Neat, symmetrical, buttoned-up looks", "Tiny delicate jewellery"],
+    "patterns": {
+      "scale": "large",
+      "summary": "Loose, irregular and large: patterns that look painted or woven by hand rather than printed by a machine.",
+      "try": ["Broad, uneven stripes and big checks", "Large abstract or brushstroke prints", "Ethnic-inspired weaves and tie-dye at a big scale"],
+      "skip": ["Small, precise geometrics", "Tiny florals", "Very neat, evenly spaced polka dots"]
+    },
+    "outfits": [
+      {"id": "easy-layers", "name": "Easy layers", "when": "Everyday",
+        "pieces": [{"label": "Oversized shirt or long tee", "types": ["shirt", "t-shirt"]}, {"label": "Relaxed jeans or wide trousers", "types": ["jeans", "trousers"]}, {"label": "Long, open cardigan or loose jacket", "types": ["cardigan", "jacket"]}, {"label": "Chunky boots or sneakers", "types": ["boots", "sneakers"]}],
+        "tip": "Leave it a little undone: an open layer, rolled sleeves, a half tuck."},
+      {"id": "relaxed-suit", "name": "The relaxed suit", "when": "Work",
+        "pieces": [{"label": "Unstructured blazer, a size easy", "types": ["blazer", "jacket"]}, {"label": "Simple tee or knit", "types": ["t-shirt", "jumper"]}, {"label": "Wide-leg trousers", "types": ["trousers"]}, {"label": "Flat loafers or derbies", "types": ["derby", "flats"]}],
+        "tip": "Soft shoulders and a long, loose line look polished on you without looking stiff."},
+      {"id": "maxi-swagger", "name": "Maxi with swagger", "when": "Weekend or going out",
+        "pieces": [{"label": "Long, loose dress or maxi skirt", "types": ["dress", "skirt"]}, {"label": "Denim or leather jacket", "types": ["jacket", "leather-jacket"]}, {"label": "Big, organic jewellery", "types": ["necklace", "bracelet"]}],
+        "tip": "Pair something flowing with something rugged."}
+    ]
+  },
+  {
+    "id": "soft-natural", "name": "Soft Natural", "family": "natural",
+    "traits": {"length": -0.3, "breadth": 0.6, "sharp": -0.6, "soft": 0.7},
+    "essence": "Relaxed and soft, with a little width.",
+    "summary": "Your frame has a slight bluntness or width, often in the shoulders, softened by curves and a gentle look. Clothes look best when they are easy and soft but still show your waist: drape, ease and natural textures without stiffness.",
+    "lines": ["Soft shapes that skim the body and mark the waist", "Wrap and tie styles", "Moderate lengths: knee to midi, ankle-length trousers", "Soft shoulders, no sharp padding"],
+    "fabrics": ["Soft natural fibres: cotton jersey, linen blends, cashmere, silk", "Light to mid-weight knits", "Washed denim with some stretch"],
+    "details": ["Organic, softly shaped jewellery at a medium size", "Tie belts, gathered waists, soft collars", "Slouchy bags and soft boots"],
+    "harder": ["Stiff, boxy tailoring", "Very sharp, angular details", "Heavy, oversized layers with no waist"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Soft, natural and flowing at a medium scale: florals, leaves and watercolour effects with blurred edges.",
+      "try": ["Loose florals and leafy prints", "Soft, watercolour or tie-dye effects", "Irregular stripes and gentle checks"],
+      "skip": ["Hard-edged geometrics", "Very high contrast graphics", "Rigid, perfectly even grids"]
+    },
+    "outfits": [
+      {"id": "soft-casual", "name": "Soft casual", "when": "Everyday",
+        "pieces": [{"label": "Soft knit or draped tee, tucked or belted", "types": ["jumper", "t-shirt"]}, {"label": "Easy jeans or soft trousers", "types": ["jeans", "trousers"]}, {"label": "Slouchy boots or soft flats", "types": ["boots", "flats"]}],
+        "tip": "A soft tuck or tie belt keeps easy pieces from hiding your shape."},
+      {"id": "wrap-day", "name": "Wrap day", "when": "Work or weekend",
+        "pieces": [{"label": "Wrap or tie-waist dress", "types": ["dress"]}, {"label": "Soft cardigan or unlined jacket", "types": ["cardigan", "jacket"]}, {"label": "Medium, organic earrings", "types": ["earrings"]}],
+        "tip": "Midi lengths and soft drape work better than very short or very stiff."},
+      {"id": "gentle-evening", "name": "Gentle evening", "when": "Going out",
+        "pieces": [{"label": "Silky camisole or soft blouse", "types": ["camisole", "blouse"]}, {"label": "Flowing midi skirt or soft wide trousers", "types": ["skirt", "trousers"]}, {"label": "Strappy sandals or low heels", "types": ["sandals", "heels"]}],
+        "tip": "Movement is your friend: pick fabrics that sway when you walk."}
+    ]
+  },
+  {
+    "id": "dramatic-classic", "name": "Dramatic Classic", "family": "classic",
+    "traits": {"length": 0.1, "breadth": -0.2, "sharp": 0.6, "soft": -0.4},
+    "essence": "Balanced and refined, with a crisp edge.",
+    "summary": "Your proportions are even and moderate, with a touch of sharpness in the face or bones. Clothes look best when they are tailored, symmetrical and precise: neat lines, a clean finish and a little edge.",
+    "lines": ["Tailored, symmetrical shapes", "Clean, defined shoulders without exaggeration", "Knee-length or just below; straight or slim trousers", "Matching sets and neat layering"],
+    "fabrics": ["Smooth, crisp fabrics: fine wool, cotton poplin, silk crepe", "Fine-gauge knits", "Polished leather"],
+    "details": ["Polished, geometric jewellery at a medium size", "Pointed or almond toes", "Sharp collars, clean button stands"],
+    "harder": ["Very loose, slouchy or deconstructed pieces", "Lots of ruffles and frills", "Extremes in either direction: very oversized or very tiny"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Neat, even and a little graphic, at a medium scale: patterns that look as if someone planned them on a grid.",
+      "try": ["Even stripes, houndstooth and herringbone", "Clean geometric prints", "Polished animal prints in a controlled scale"],
+      "skip": ["Loose, painterly prints", "Very large, chaotic patterns", "Tiny ditsy prints"]
+    },
+    "outfits": [
+      {"id": "the-suit", "name": "The suit", "when": "Work",
+        "pieces": [{"label": "Tailored blazer", "types": ["blazer"]}, {"label": "Matching trousers or skirt", "types": ["trousers", "skirt"]}, {"label": "Crisp shirt or silk shell", "types": ["shirt", "blouse"]}, {"label": "Pointed heels or polished flats", "types": ["heels", "flats", "derby"]}],
+        "tip": "Precision is the point: pressed, fitted and symmetrical."},
+      {"id": "polished-weekend", "name": "Polished weekend", "when": "Weekend",
+        "pieces": [{"label": "Fine knit or neat shirt", "types": ["jumper", "shirt"]}, {"label": "Dark, straight jeans", "types": ["jeans"]}, {"label": "Trench or tailored coat", "types": ["trench-coat", "coat"]}, {"label": "Sleek boots", "types": ["boots"]}],
+        "tip": "Even casual pieces look best when they are clean and well fitted."},
+      {"id": "sheath-evening", "name": "Sheath evening", "when": "Going out",
+        "pieces": [{"label": "Sheath dress with a clean neckline", "types": ["dress"]}, {"label": "Structured bag", "types": ["bag"]}, {"label": "Geometric earrings", "types": ["earrings"]}],
+        "tip": "A single strong neckline does more for you than lots of detail."}
+    ]
+  },
+  {
+    "id": "soft-classic", "name": "Soft Classic", "family": "classic",
+    "traits": {"length": -0.1, "breadth": -0.2, "sharp": -0.2, "soft": 0.4},
+    "essence": "Balanced and elegant, with a gentle curve.",
+    "summary": "Your proportions are even and moderate, with soft curves and gentle features. Clothes look best when they are elegant and smoothly shaped: tailored but softened, with a light waist and nothing harsh or extreme.",
+    "lines": ["Softly tailored pieces with a light waist", "Rounded or gently shaped necklines", "Knee to midi lengths, smooth and graceful", "Matching sets in soft fabrics"],
+    "fabrics": ["Smooth, fluid fabrics: silk, fine jersey, soft wool, cashmere", "Fine knits", "Soft leather"],
+    "details": ["Refined, softly rounded jewellery: pearls, small hoops, gentle drops", "Soft bows, gentle draping", "Round or almond toes, modest heels"],
+    "harder": ["Harsh angles and very sharp tailoring", "Heavy, rugged or very textured fabrics", "Very oversized or very tight fits"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Gentle and orderly at a small to medium scale: soft florals, refined paisleys and blended prints without harsh contrast.",
+      "try": ["Soft florals and watercolour prints", "Refined paisleys and gentle dots", "Tone-on-tone prints with low contrast"],
+      "skip": ["Harsh, high-contrast geometrics", "Huge, loud prints", "Rough, rustic weaves"]
+    },
+    "outfits": [
+      {"id": "soft-tailoring", "name": "Soft tailoring", "when": "Work",
+        "pieces": [{"label": "Softly shaped blazer or knit jacket", "types": ["blazer", "cardigan"]}, {"label": "Silky blouse", "types": ["blouse"]}, {"label": "Straight trousers or an A-line skirt", "types": ["trousers", "skirt"]}, {"label": "Pearl or small drop earrings", "types": ["earrings"]}],
+        "tip": "Keep the lines smooth and the finish polished, without hard edges."},
+      {"id": "twinset", "name": "Easy twinset", "when": "Everyday",
+        "pieces": [{"label": "Fine knit top", "types": ["jumper", "t-shirt"]}, {"label": "Matching or toning cardigan", "types": ["cardigan"]}, {"label": "Slim jeans or tailored trousers", "types": ["jeans", "trousers"]}, {"label": "Ballet flats or low boots", "types": ["flats", "boots"]}],
+        "tip": "Matching colours and fine textures give you an easy, finished look."},
+      {"id": "graceful-dress", "name": "Graceful dress", "when": "Going out",
+        "pieces": [{"label": "Fit-and-flare or softly draped dress", "types": ["dress"]}, {"label": "Delicate necklace", "types": ["necklace"]}, {"label": "Modest heels", "types": ["heels"]}],
+        "tip": "Elegant and smooth beats bold and sharp."}
+    ]
+  },
+  {
+    "id": "flamboyant-gamine", "name": "Flamboyant Gamine", "family": "gamine",
+    "traits": {"length": -0.7, "breadth": -0.2, "sharp": 0.8, "soft": -0.2},
+    "essence": "Compact, quick and angular.",
+    "summary": "You are compact with a sharp, lively energy and a mix of straight and angular lines. Clothes look best when they are short, snappy and broken into blocks: cropped pieces, contrast, and a bit of play.",
+    "lines": ["Cropped jackets and short hems", "Narrow, tapered trousers", "Colour blocking: separate top and bottom", "Sharp, small-scale structure"],
+    "fabrics": ["Crisp fabrics with body: cotton twill, denim, leather", "Fine, firm knits", "Shiny or coated fabrics in small doses"],
+    "details": ["Bold, graphic accessories in a small-to-medium size", "Contrast trims, zips and visible hardware", "Pointy flats, ankle boots, chunky sneakers"],
+    "harder": ["Long, flowing, all-one-colour looks that swallow you", "Soft, shapeless drape", "Large, sweeping prints"],
+    "patterns": {
+      "scale": "small",
+      "summary": "Small to medium, sharp and high contrast: playful graphics that pop.",
+      "try": ["Checks, gingham and small houndstooth", "Bold, small polka dots and stripes", "Pop-art or comic-style graphics"],
+      "skip": ["Large, soft florals", "Washed-out or muted prints", "Big sweeping swirls"]
+    },
+    "outfits": [
+      {"id": "cropped-and-snappy", "name": "Cropped and snappy", "when": "Everyday",
+        "pieces": [{"label": "Cropped jacket", "types": ["jacket", "leather-jacket"]}, {"label": "Graphic or striped tee", "types": ["t-shirt", "crop-top"]}, {"label": "Slim, ankle-length trousers or jeans", "types": ["jeans", "trousers"]}, {"label": "Chunky sneakers or ankle boots", "types": ["sneakers", "boots"]}],
+        "tip": "Break the outfit into a few clear blocks of colour."},
+      {"id": "sharp-mini", "name": "Sharp mini", "when": "Going out",
+        "pieces": [{"label": "Short, structured skirt or shorts", "types": ["skirt", "shorts"]}, {"label": "Fitted top with an edge", "types": ["bodysuit", "corset", "tank-top"]}, {"label": "Tights with a contrast", "types": ["tights"]}, {"label": "Pointed boots", "types": ["boots"]}],
+        "tip": "Short lengths and contrast keep your energy in the clothes."},
+      {"id": "mod-work", "name": "Mod at work", "when": "Work",
+        "pieces": [{"label": "Short, boxy blazer", "types": ["blazer"]}, {"label": "Crisp shirt with a sharp collar", "types": ["shirt"]}, {"label": "Cigarette trousers", "types": ["trousers"]}, {"label": "Loafers or derbies", "types": ["derby", "flats"]}],
+        "tip": "Tailoring in short, sharp pieces rather than long lines."}
+    ]
+  },
+  {
+    "id": "soft-gamine", "name": "Soft Gamine", "family": "gamine",
+    "traits": {"length": -0.8, "breadth": -0.2, "sharp": 0.3, "soft": 0.6},
+    "essence": "Compact and lively, with sweet curves.",
+    "summary": "You are compact and bright, mixing small sharp touches with rounded curves. Clothes look best when they are short to moderate, fitted at the waist, and a little playful: crisp shapes with a curve.",
+    "lines": ["Fitted waists with short or flared skirts", "Cropped cardigans and short jackets", "Tapered or cropped trousers", "Neat, rounded collars and fitted tops"],
+    "fabrics": ["Crisp but soft fabrics: cotton poplin, fine wool, light denim", "Fine knits", "A little shine or texture in small pieces"],
+    "details": ["Small to medium jewellery with a playful twist", "Buttons, bows and contrast piping", "Mary Janes, ballet flats, ankle boots"],
+    "harder": ["Long, heavy, all-one-colour looks", "Loose, shapeless layering", "Huge, sweeping shapes and prints"],
+    "patterns": {
+      "scale": "small",
+      "summary": "Small, cheerful and crisp with a rounded edge: think dots, small florals and neat checks with good contrast.",
+      "try": ["Polka dots and small florals", "Gingham and small checks", "Novelty or whimsical small prints"],
+      "skip": ["Large abstract prints", "Very muted, blurry patterns", "Long, sweeping stripes"]
+    },
+    "outfits": [
+      {"id": "fit-and-flare", "name": "Fit and flare", "when": "Everyday",
+        "pieces": [{"label": "Fitted top or short cardigan", "types": ["t-shirt", "cardigan", "blouse"]}, {"label": "Short flared skirt", "types": ["skirt"]}, {"label": "Patterned or contrast tights", "types": ["tights"]}, {"label": "Mary Janes or ankle boots", "types": ["flats", "boots"]}],
+        "tip": "Mark the waist and keep hems short to moderate."},
+      {"id": "cropped-tailoring", "name": "Cropped tailoring", "when": "Work",
+        "pieces": [{"label": "Short, fitted jacket", "types": ["jacket", "blazer"]}, {"label": "Blouse with a neat collar", "types": ["blouse", "shirt"]}, {"label": "Cropped, tapered trousers", "types": ["trousers"]}, {"label": "Ballet flats", "types": ["flats"]}],
+        "tip": "Short, shaped pieces read polished on you."},
+      {"id": "party-sweet", "name": "Sweet party", "when": "Going out",
+        "pieces": [{"label": "Short fitted dress", "types": ["dress"]}, {"label": "Cropped jacket", "types": ["jacket", "leather-jacket", "shrug"]}, {"label": "Playful earrings", "types": ["earrings"]}],
+        "tip": "A little contrast and a little curve: both at once is your thing."}
+    ]
+  },
+  {
+    "id": "theatrical-romantic", "name": "Theatrical Romantic", "family": "romantic",
+    "traits": {"length": -0.6, "breadth": -0.5, "sharp": 0.4, "soft": 1},
+    "essence": "Small and curvy, with a fine sharp edge.",
+    "summary": "You are delicately built with lush curves and a sharper touch in the face or bones. Clothes look best when they are fitted, shaped and glamorous: a tight waist, rounded lines and ornate detail with a crisp finish.",
+    "lines": ["Close fit through the waist and hips", "Sweetheart, scoop and wrap necklines", "Short to knee lengths, or long and fitted", "Shaped, tailored pieces with a soft curve"],
+    "fabrics": ["Luxurious, fluid fabrics: silk, satin, velvet, chiffon", "Fine lace", "Soft, fine knits with a close fit"],
+    "details": ["Ornate, sparkly jewellery with fine detail", "Delicate heels and strappy sandals", "Ruffles, lace trims and shaped seams in moderation"],
+    "harder": ["Boxy, loose or oversized pieces", "Rough, heavy, very casual textures", "Plain, severe minimalism"],
+    "patterns": {
+      "scale": "small",
+      "summary": "Detailed and ornate at a small to medium scale: intricate florals, filigree and lace-like patterns with a fine sharp line.",
+      "try": ["Intricate florals with crisp outlines", "Filigree, damask and ornate scrolls", "Small leopard or snakeskin"],
+      "skip": ["Big blocky geometrics", "Loose, rustic plaids", "Huge prints that overwhelm"]
+    },
+    "outfits": [
+      {"id": "glamour-day", "name": "Daytime glamour", "when": "Everyday",
+        "pieces": [{"label": "Fitted blouse or wrap top", "types": ["blouse", "bodysuit"]}, {"label": "Pencil skirt or slim trousers", "types": ["skirt", "trousers"]}, {"label": "Fitted, shaped jacket", "types": ["jacket", "blazer"]}, {"label": "Dainty heels", "types": ["heels"]}],
+        "tip": "Shape at the waist every time; let one detail be ornate."},
+      {"id": "silk-and-lace", "name": "Silk and lace", "when": "Going out",
+        "pieces": [{"label": "Bodycon or corset-waisted dress", "types": ["dress", "corset"]}, {"label": "Sparkling earrings", "types": ["earrings"]}, {"label": "Strappy sandals or heels", "types": ["sandals", "heels"]}],
+        "tip": "Rich fabrics and a close fit, finished with fine glamour."},
+      {"id": "soft-office", "name": "Soft office", "when": "Work",
+        "pieces": [{"label": "Peplum or fitted knit top", "types": ["blouse", "jumper"]}, {"label": "Pencil skirt", "types": ["skirt"]}, {"label": "Delicate necklace", "types": ["necklace"]}],
+        "tip": "Tailoring with curves and a little sparkle."}
+    ]
+  },
+  {
+    "id": "romantic", "name": "Romantic", "family": "romantic",
+    "traits": {"length": -0.4, "breadth": -0.3, "sharp": -0.8, "soft": 1},
+    "essence": "Rounded, soft and lush.",
+    "summary": "Your frame is soft and rounded throughout, with full curves and gentle features. Clothes look best when they follow those curves: a defined waist, soft drape, rounded shapes and luxurious, gentle detail.",
+    "lines": ["Fitted waists with soft, flowing skirts", "Rounded and draped necklines", "Wrap dresses and soft gathers", "Clothes that follow the body rather than stand away"],
+    "fabrics": ["Soft, fluid fabrics: silk, chiffon, velvet, angora, soft jersey", "Lace and gentle sheers", "Light, fluffy knits"],
+    "details": ["Rounded, ornate jewellery: pearls, cameos, florals", "Soft bows, ruffles and ruching", "Round toes, delicate heels"],
+    "harder": ["Sharp angles, stiff tailoring and hard shoulders", "Boxy, straight or oversized shapes", "Rough, heavy, rugged fabrics"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Soft, rounded and flowing: florals, swirls and watercolours with soft edges and gentle contrast.",
+      "try": ["Rounded florals, roses and peonies", "Soft swirls and paisley", "Gentle watercolour or blurred prints"],
+      "skip": ["Sharp geometrics and hard stripes", "Stark black-and-white graphics", "Rough, chunky plaids"]
+    },
+    "outfits": [
+      {"id": "wrap-and-swirl", "name": "Wrap and swirl", "when": "Everyday",
+        "pieces": [{"label": "Wrap dress or soft blouse tucked in", "types": ["dress", "blouse"]}, {"label": "Soft cardigan", "types": ["cardigan", "shrug"]}, {"label": "Round-toe flats or low heels", "types": ["flats", "heels"]}],
+        "tip": "Soft fabrics that cling a little and swing at the hem."},
+      {"id": "soft-work", "name": "Soft at work", "when": "Work",
+        "pieces": [{"label": "Blouse with a soft neckline or bow", "types": ["blouse"]}, {"label": "Pencil or A-line skirt", "types": ["skirt"]}, {"label": "Fitted, soft knit jacket", "types": ["cardigan", "jacket"]}, {"label": "Pearls or rounded earrings", "types": ["earrings", "necklace"]}],
+        "tip": "Shape at the waist and avoid stiff shoulders."},
+      {"id": "velvet-and-pearls", "name": "Velvet and pearls", "when": "Going out",
+        "pieces": [{"label": "Fitted velvet or silk dress", "types": ["dress"]}, {"label": "Statement necklace", "types": ["necklace"]}, {"label": "Delicate heels", "types": ["heels", "sandals"]}],
+        "tip": "Lush textures and rounded detail make it feel like you."}
+    ]
+  }
+]
