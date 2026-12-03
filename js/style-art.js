@@ -1,20 +1,20 @@
 'use strict';
 /* ---------- Kibbe tab figures ---------- */
 // A flat fashion figure for each style type, drawn like the make-up face: flat fills, a soft muted outline, your own
-// skin and hair colours (avatarColours()). The body's proportions come from the type's traits (length stretches it,
-// breadth widens the shoulders, softness curves waist and hips, sharpness squares the shoulders), and it wears the
+// skin and hair colours (avatarColours()). The body's proportions come from the type's traits (length sets the height
+// while the head keeps its size, so compact types are fewer heads tall; breadth widens the shoulders, softness curves waist and hips, sharpness squares the shoulders), and it wears the
 // type's `figure` from data/style-types.json: garments from the vocabulary below, in the figure's three colours.
 const ST_FIG_W = 120, ST_FIG_H = 260;
 function stBody(tr) {
-  const { length: L, breadth: B, sharp: S, soft: So } = tr, k = 1 + 0.07 * L, gy = 250;
+  const { length: L, breadth: B, sharp: S, soft: So } = tr, k = 0.9 + 0.1 * L, gy = 250;
   const y = v => +(gy - (gy - v) * k).toFixed(1); // stretch upwards from the ground
   const sw = 19 + 3.5 * B + 1.5 * S - 0.5 * So, drop = So > 0 ? 2.5 * So : 0;
   return {
     y, k, sw, drop,
-    head: { cy: y(27), rx: 10.5, ry: 13.5 * Math.min(k, 1.03) }, chin: y(41), neck: y(48), sh: y(53) + drop, arm: y(64),
+    head: { cy: y(41) - 14, rx: 10.5, ry: 13.5 }, chin: y(41), neck: y(48), sh: y(53) + drop, arm: y(64),
     bust: y(74), waist: y(97), hip: y(117), crotch: y(126), thigh: y(140), knee: y(180), calf: y(200), ankle: y(236), ground: gy,
-    bw: 14.5 + 1.5 * B + 2.5 * Math.max(0, So), ww: 11.5 + 2.2 * B - 0.8 * So + (So < 0 ? -1.5 * So : 0), hw: 15.5 + 2.4 * B + 4 * Math.max(0, So) + 1.2 * Math.min(0, So),
-    legW: 7 + 1.2 * Math.max(0, So) + 0.8 * B
+    bw: 15.5 + 1.5 * B + 2.5 * Math.max(0, So), ww: 12.5 + 2.2 * B - 0.8 * So + (So < 0 ? -1.5 * So : 0), hw: 16.5 + 2.4 * B + 4 * Math.max(0, So) + 1.2 * Math.min(0, So),
+    legW: 8 + 1.6 * Math.max(0, So) + 0.8 * B
   };
 }
 const stPath = pts => 'M' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') + 'Z';
@@ -33,7 +33,7 @@ function stTorso(b, toY, e = 0) {
 const stLegX = b => b.hw * 0.48;
 // One leg (right side, mirrored by the caller), from the crotch down to y; w widens it (trousers), flare at the hem
 function stLeg(b, side, toY = b.ankle, w = 0, flare = 0) {
-  const c = ST_FIG_W / 2, s = side, lx = c + s * stLegX(b), at = y => y <= b.knee ? b.legW + (b.legW * 0.62 - b.legW) * (y - b.thigh) / (b.knee - b.thigh) : b.legW * 0.62 + (b.legW * 0.42 - b.legW * 0.62) * (y - b.knee) / (b.ankle - b.knee);
+  const c = ST_FIG_W / 2, s = side, lx = c + s * stLegX(b), at = y => y <= b.knee ? b.legW + (b.legW * 0.7 - b.legW) * (y - b.thigh) / (b.knee - b.thigh) : b.legW * 0.7 + (b.legW * 0.5 - b.legW * 0.7) * (y - b.knee) / (b.ankle - b.knee);
   const hw = y => Math.max(at(Math.max(y, b.thigh)) / 2 + w, 1.5) + (y > b.knee ? flare * (y - b.knee) / (b.ankle - b.knee) : 0);
   const outer = [[c + s * b.hw * 1.0, b.hip], [lx + s * hw(b.thigh), b.thigh], [lx + s * hw(b.knee), b.knee], [lx + s * hw(toY), toY]];
   const inner = [[lx - s * hw(toY), toY], [lx - s * hw(b.knee), b.knee], [c + s * 0.5, b.crotch]];
@@ -93,7 +93,7 @@ const ST_G = {
   belt(b, col) { const c = ST_FIG_W / 2; return `<rect x="${c - b.ww - 1.5}" y="${b.waist - 2}" width="${2 * b.ww + 3}" height="4" rx="1" fill="${col}" ${ST_INK}/>`; },
   tights(b, col) { return [-1, 1].map(s => stShape(stPath(stLeg(b, s, b.ankle, 0.1)), col)).join(''); },
   shoes(b, col, o) { // kind: boots, heels, flats, sneakers. Drawn for the right foot (toe pointing out) and mirrored
-    const c = ST_FIG_W / 2, g = b.ground, w = b.legW * 0.42 / 2 + 0.6, toe = o.kind === 'sneakers' ? 6 : 5;
+    const c = ST_FIG_W / 2, g = b.ground, w = b.legW * 0.5 / 2 + 0.6, toe = o.kind === 'sneakers' ? 6 : 5;
     const foot = o.kind === 'boots' ? [[-w - 0.6, b.calf + 6], [w + 0.6, b.calf + 6], [w + 1, g - 4], [toe + w + (o.pointed ? 3 : 1), g - 1], [toe, g], [-w - 1, g]]
       : o.kind === 'heels' ? [[-w, b.ankle + 3], [w, b.ankle + 3], [toe + 3, g - 1], [toe, g], [-w, g - 1], [-w - 0.5, g + 0.5], [-w - 1.5, g + 0.5]]
       : [[-w - 0.5, b.ankle + 4], [w + 0.5, b.ankle + 4], [toe + 2, g - 1.5], [toe + 1, g], [-w - 1, g]];
@@ -107,8 +107,9 @@ function stHair(b, style, back) {
   const c = ST_FIG_W / 2, h = b.head, top = h.cy - h.ry - 2, hair = 'fill="var(--fig-hair)" stroke="var(--muted)" stroke-opacity=".45" stroke-width="1"';
   if (back) return style === 'long' ? `<path d="M${c - 13} ${h.cy - 4} Q${c - 16} ${b.bust} ${c - 15} ${b.bust + 6} L${c + 15} ${b.bust + 6} Q${c + 16} ${b.bust} ${c + 13} ${h.cy - 4}Z" ${hair}/>` : style === 'short' ? '' : `<path d="M${c - 13} ${h.cy - 6} Q${c - 14.5} ${b.chin} ${c - 13} ${b.neck + 1} L${c + 13} ${b.neck + 1} Q${c + 14.5} ${b.chin} ${c + 13} ${h.cy - 6}Z" ${hair}/>`;
   // Over the head: a crown down to the temples with a side-swept fringe, like the make-up face's
-  const t = h.cy + (style === 'short' ? -2 : 3), fr = h.cy - h.ry * 0.3;
-  return `<path d="M${c - h.rx - 1.6} ${t} C${c - h.rx - 2.5} ${top} ${c + h.rx + 2.5} ${top} ${c + h.rx + 1.6} ${t} C${c + h.rx - 1} ${fr - 1} ${c + 4} ${fr - 3} ${c - 3} ${fr + 1} C${c - 6} ${fr + 3} ${c - h.rx + 1} ${h.cy - 2} ${c - h.rx - 1.6} ${t}Z" ${hair}/>`;
+  // A cubic with both handles at height ctl peaks at a quarter of the way from t to ctl's 3/4: put that at top
+  const t = h.cy + (style === 'short' ? -2 : 3), fr = h.cy - h.ry * 0.3, ctl = (top - 0.25 * t) / 0.75;
+  return `<path d="M${c - h.rx - 1.6} ${t} C${c - h.rx - 2.5} ${ctl} ${c + h.rx + 2.5} ${ctl} ${c + h.rx + 1.6} ${t} C${c + h.rx - 1} ${fr - 1} ${c + 4} ${fr - 3} ${c - 3} ${fr + 1} C${c - 6} ${fr + 3} ${c - h.rx + 1} ${h.cy - 2} ${c - h.rx - 1.6} ${t}Z" ${hair}/>`;
 }
 // One figure in look i (an entry of the type's figure.looks), as SVG content shifted right by dx
 function stDraw(t, i, dx = 0) {
