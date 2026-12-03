@@ -130,15 +130,19 @@ const GPhotos = (() => {
   }
   // Photos added elsewhere: shown from the album. pairs: [[photoId, mediaItemId]]
   async function fetchMissing(pairs) {
-    pairs = pairs.filter(([id]) => !fetching.has(id)); pairs.forEach(([id]) => fetching.add(id));
+    // One request per album item: a page can show the same photo several times (the Kibbe tab's outfit templates do),
+    // and a batch that names an item twice is refused, which left every photo in it blank
+    const ids = new Map(); // mediaItemId -> photo ids
+    pairs.forEach(([id, m]) => { if (fetching.has(id)) return; fetching.add(id); if (!ids.has(m)) ids.set(m, []); if (!ids.get(m).includes(id)) ids.get(m).push(id); });
+    const media = [...ids.keys()];
     let got = 0;
-    for (let i = 0; i < pairs.length; i += 50) {
-      const chunk = pairs.slice(i, i + 50);
-      let j; try { j = await (await call('/mediaItems:batchGet?' + chunk.map(([, m]) => 'mediaItemIds=' + encodeURIComponent(m)).join('&'))).json(); }
-      catch (e) { pairs.slice(i).forEach(([id]) => fetching.delete(id)); break; } // try again on a later render
+    for (let i = 0; i < media.length; i += 50) {
+      const chunk = media.slice(i, i + 50);
+      let j; try { j = await (await call('/mediaItems:batchGet?' + chunk.map(m => 'mediaItemIds=' + encodeURIComponent(m)).join('&'))).json(); }
+      catch (e) { media.slice(i).forEach(m => ids.get(m).forEach(id => fetching.delete(id))); break; } // try again on a later render
       for (const [k, r] of (j.mediaItemResults || []).entries()) {
         const m = r.mediaItem; if (!m) continue;
-        direct.set(chunk[k][0], { url: m.baseUrl + '=w800-h800', exp: Date.now() + 50 * 60000 }); got++;
+        ids.get(chunk[k]).forEach(id => { direct.set(id, { url: m.baseUrl + '=w800-h800', exp: Date.now() + 50 * 60000 }); got++; });
       }
     }
     return got;
