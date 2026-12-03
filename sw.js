@@ -5,7 +5,7 @@ self.APP_SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon.svg',
   'data/colour-seasons.json', 'data/colour-quiz.json', 'data/cosmetic-types.json', 'data/finishes.json', 'data/face-zones.json', 'data/vibes.json', 'data/face-shapes.json', 'data/application.json',
   'data/skincare-steps.json', 'data/skincare-ingredients.json', 'data/skin-goals.json', 'data/skin-types.json', 'data/style-types.json', 'data/style-quiz.json',
   'css/app.css', 'js/core.js', 'js/data.js', 'js/tags.js', 'js/photos.js',
-  'js/cutout.js', 'js/wore.js', 'js/filters.js', 'js/sort.js', 'js/colour.js', 'js/style.js', 'js/cosmetics.js', 'js/looks.js', 'js/skincare.js', 'js/crop.js', 'js/closet.js',
+  'js/cutout.js', 'js/wore.js', 'js/filters.js', 'js/sort.js', 'js/colour.js', 'js/style-art.js', 'js/style.js', 'js/cosmetics.js', 'js/looks.js', 'js/skincare.js', 'js/crop.js', 'js/closet.js',
   'js/outfits.js', 'js/worn.js', 'js/stats.js', 'js/settings.js', 'js/drawers.js', 'js/zoom.js', 'js/forms.js',
   'js/arrange.js', 'js/wears.js', 'js/add-photos.js', 'js/backup.js', 'js/import.js', 'js/events.js',
   'js/toast.js', 'js/drive.js', 'js/gphotos.js', 'js/start.js'];

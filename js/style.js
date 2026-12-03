@@ -80,8 +80,9 @@ function stPicker(cur) {
     <p class="small muted">Already know it, or feel another one fits better? Choose it here; it replaces any suggestion.</p>
     <label class="sr-only" for="stPick">Style type</label><select id="stPick"><option value="">Not chosen</option>${Object.entries(ST_FAMILY).map(([f, name]) => `<optgroup label="${name}">${K.styleTypes.filter(s => s.family === f).map(s => `<option value="${esc(s.id)}"${cur && cur.id === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select></section>`;
 }
-// All ten in one list: each opens its recipes to try, without changing the saved type
-const stBrowse = () => `<details class="panel more"><summary>All ten types at a glance</summary><ul class="st-glance">${K.styleTypes.map(s => `<li><button type="button" class="linkish" data-st-try="${esc(s.id)}"><b>${esc(s.name)}</b></button> <span class="small muted">${esc(s.essence)}</span></li>`).join('')}</ul><p class="small muted">Opens its recipes to try; your type stays as it is.</p></details>`;
+// All ten as figures: each opens its recipes to try, without changing the saved type
+const stBrowse = () => `<section class="panel stack"><h3>The ten types</h3><p class="small muted">A look for each, drawn in your skin and hair colours. Tap one to try its recipes; your type stays as it is.</p>
+  <ul class="st-gallery">${K.styleTypes.map(s => `<li><button type="button" class="st-card${s.id === doc.settings.styleType ? ' mine' : ''}" data-st-try="${esc(s.id)}">${stFigure(s)}<b>${esc(s.name)}</b><span>${esc(s.essence)}</span></button></li>`).join('')}</ul></section>`;
 // Type: the quiz and the saved type (settings.styleType)
 function stTypeView() {
   const cur = K.byId.styleTypes.get(doc.settings.styleType);
@@ -90,10 +91,10 @@ function stTypeView() {
       <p class="small muted">${ST_GUIDE}</p></section>
     <section class="panel stack"><h3>Questions</h3>${stQuiz()}</section>
     ${stPicker(null)}${stBrowse()}`;
-  return `<section class="panel stack"><div class="row"><h2>${esc(cur.name)}</h2><span class="small muted">Your type · ${ST_FAMILY[cur.family]} family · Kibbe-inspired</span></div>
+  return `<section class="panel st-hero">${stFigure(cur, 'lg')}<div class="stack"><div class="row"><h2>${esc(cur.name)}</h2><span class="small muted">Your type · ${ST_FAMILY[cur.family]} family · Kibbe-inspired</span></div>
       <p class="st-essence">${esc(cur.essence)}</p><p>${esc(cur.summary)}</p>
       <div class="row"><button type="button" class="btn primary sm" data-st-try="${esc(cur.id)}">See its recipes</button></div>
-      <p class="small muted">${ST_GUIDE}</p></section>
+      <p class="small muted">${ST_GUIDE}</p></div></section>
     <details class="panel more"${Object.keys(ST.answers).length ? ' open' : ''}><summary>Take the quiz again</summary><div class="stack" style="margin-top:12px">${stQuiz()}</div></details>
     ${stPicker(cur)}${stBrowse()}`;
 }
@@ -105,9 +106,9 @@ function stRecipesView() {
   if (!cur) return sel;
   const pt = cur.patterns, season = K.byId.colourSeasons.get(doc.settings.colourSeason);
   return `${sel}
-    <section class="panel stack"><div class="row"><h2>${esc(cur.name)}</h2><span class="small muted">${ST_FAMILY[cur.family]} family · Kibbe-inspired</span></div>
-      <p class="st-essence">${esc(cur.essence)}</p>
-      <div class="st-cols"><div><h3>Lines that work</h3>${stList(cur.lines)}</div><div><h3>Fabrics</h3>${stList(cur.fabrics)}</div>
+    <section class="panel st-hero">${stFigure(cur, 'lg')}<div class="stack"><div class="row"><h2>${esc(cur.name)}</h2><span class="small muted">${ST_FAMILY[cur.family]} family · Kibbe-inspired</span></div>
+      <p class="st-essence">${esc(cur.essence)}</p><p class="small muted">${esc(cur.figure.alt[0].toUpperCase() + cur.figure.alt.slice(1))}.</p></div></section>
+    <section class="panel stack"><div class="st-cols"><div><h3>Lines that work</h3>${stList(cur.lines)}</div><div><h3>Fabrics</h3>${stList(cur.fabrics)}</div>
       <div><h3>Details</h3>${stList(cur.details)}</div><div><h3>Harder to wear</h3>${stList(cur.harder)}</div></div></section>
     <section class="panel stack"><div class="row"><h2>Patterns</h2><span class="grow"></span>${stScale(pt.scale)}</div>
       <p>${esc(pt.summary)}</p>

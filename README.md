@@ -398,6 +398,9 @@ notes) is written for this app.
   season first, outlined, when one is chosen on the Colour tab). Tap an item to pick it for its row (each row starts with
   the first one picked; tap again to leave the row out), then *Start an outfit with these* opens a new outfit with
   the picks, to adjust and save in the outfit panel.
+- **Figures**: a flat figure for each type, drawn in the style of the make-up face and in your own skin and hair colours
+  (Settings, *Make-up face*). Its proportions follow the type's lines and it wears a look built from the type's outfit
+  templates. *The ten types* on *Type* shows them all; tap one to try its recipes.
 - **Two pages**: *Type* holds the quiz, your type and the override picker; *Recipes* shows the guidance and templates
   for your type, or for any type you pick from its list to try. Trying a type there never changes your saved type.
 - **Override**: pick any type yourself on *Type*. Only the type id is saved, as `settings.styleType`, so it syncs; answers never
