@@ -386,7 +386,8 @@ and outfit templates (*Recipes*). It is inspired by stylist David Kibbe's idea o
 lines; it is not affiliated with or endorsed by him, and all of its text (descriptions, questions, templates, pattern
 notes) is written for this app.
 
-- **Questionnaire**: nine questions in `data/style-quiz.json` (frame, shoulders, hands and wrists, face, how the body
+- **Questionnaire**: ten questions in `data/style-quiz.json` (frame, an optional height question relative to the gender you
+  present as or the people around you (gender itself is never asked), shoulders, hands and wrists, face, how the body
   carries weight, how tailoring and oversized pieces look, preferred fit, the impression you give). Each answer scores
   length, breadth, sharpness and softness; the suggestion is the type in `data/style-types.json` whose traits are
   nearest, with the next two. Any question can be skipped; four answers are enough for a suggestion.
