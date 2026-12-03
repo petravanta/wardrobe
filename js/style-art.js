@@ -92,14 +92,12 @@ const ST_G = {
   },
   belt(b, col) { const c = ST_FIG_W / 2; return `<rect x="${c - b.ww - 1.5}" y="${b.waist - 2}" width="${2 * b.ww + 3}" height="4" rx="1" fill="${col}" ${ST_INK}/>`; },
   tights(b, col) { return [-1, 1].map(s => stShape(stPath(stLeg(b, s, b.ankle, 0.1)), col)).join(''); },
-  shoes(b, col, o) { // kind: boots, heels, flats, sneakers
-    const c = ST_FIG_W / 2, g = b.ground;
-    return [-1, 1].map(s => {
-      const x = c + s * stLegX(b), w = b.legW * 0.42 / 2 + 0.6, toe = s * (o.kind === 'sneakers' ? 6 : 5);
-      if (o.kind === 'boots') return stShape(stPath([[x - w - 0.6, b.calf + 6], [x + w + 0.6, b.calf + 6], [x + w + 1, g - 4], [x + toe + w + (o.pointed ? 3 : 1) * s, g - 1], [x + toe, g], [x - w - 1, g]]), col);
-      if (o.kind === 'heels') return stShape(stPath([[x - w, b.ankle + 3], [x + w, b.ankle + 3], [x + toe + s * 3, g - 1], [x + toe, g], [x - w, g - 1], [x - w - 0.5, g + 0.5], [x - w - 1.5, g + 0.5]]), col);
-      return stShape(stPath([[x - w - 0.5, b.ankle + 4], [x + w + 0.5, b.ankle + 4], [x + toe + s * 2, g - 1.5], [x + toe + s * 1, g], [x - w - 1, g]]), col);
-    }).join('');
+  shoes(b, col, o) { // kind: boots, heels, flats, sneakers. Drawn for the right foot (toe pointing out) and mirrored
+    const c = ST_FIG_W / 2, g = b.ground, w = b.legW * 0.42 / 2 + 0.6, toe = o.kind === 'sneakers' ? 6 : 5;
+    const foot = o.kind === 'boots' ? [[-w - 0.6, b.calf + 6], [w + 0.6, b.calf + 6], [w + 1, g - 4], [toe + w + (o.pointed ? 3 : 1), g - 1], [toe, g], [-w - 1, g]]
+      : o.kind === 'heels' ? [[-w, b.ankle + 3], [w, b.ankle + 3], [toe + 3, g - 1], [toe, g], [-w, g - 1], [-w - 0.5, g + 0.5], [-w - 1.5, g + 0.5]]
+      : [[-w - 0.5, b.ankle + 4], [w + 0.5, b.ankle + 4], [toe + 2, g - 1.5], [toe + 1, g], [-w - 1, g]];
+    return [-1, 1].map(s => { const x = c + s * stLegX(b); return stShape(stPath(foot.map(([dx, y]) => [x + s * dx, y])), col); }).join('');
   },
   necklace(b, col, o) { const c = ST_FIG_W / 2; return o.long ? `<path d="M${c - 6} ${b.neck + 2} L${c} ${b.bust + 6} L${c + 6} ${b.neck + 2}" fill="none" stroke="${col}" stroke-width="1.4"/><circle cx="${c}" cy="${b.bust + 7}" r="2" fill="${col}"/>` : `<path d="M${c - 6.5} ${b.neck + 3} Q${c} ${b.neck + 10} ${c + 6.5} ${b.neck + 3}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${o.pearls ? '0.1 2.6' : 'none'}" stroke-linecap="round"/>`; },
   earrings(b, col, o) { const c = ST_FIG_W / 2; return [-1, 1].map(s => o.long ? `<path d="M${c + s * 10} ${b.head.cy + 2} v${o.len || 9}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>` : `<circle cx="${c + s * 10.3}" cy="${b.head.cy + 4}" r="${o.r || 1.8}" fill="${col}"/>`).join(''); }
@@ -112,14 +110,22 @@ function stHair(b, style, back) {
   const t = h.cy + (style === 'short' ? -2 : 3), fr = h.cy - h.ry * 0.3;
   return `<path d="M${c - h.rx - 1.6} ${t} C${c - h.rx - 2.5} ${top} ${c + h.rx + 2.5} ${top} ${c + h.rx + 1.6} ${t} C${c + h.rx - 1} ${fr - 1} ${c + 4} ${fr - 3} ${c - 3} ${fr + 1} C${c - 6} ${fr + 3} ${c - h.rx + 1} ${h.cy - 2} ${c - h.rx - 1.6} ${t}Z" ${hair}/>`;
 }
-// The whole figure. t is a style type; size is the CSS width class (sm for the gallery, lg beside the guide)
-function stFigure(t, size = 'sm') {
-  const f = t.figure, b = stBody(t.traits), av = avatarColours({}), col = k => /^#/.test(k) ? k : f.colours[{ a: 0, b: 1, c: 2 }[k] || 0];
+// One figure in look i (an entry of the type's figure.looks), as SVG content shifted right by dx
+function stDraw(t, i, dx = 0) {
+  const f = t.figure, look = f.looks[i] || f.looks[0], b = stBody(t.traits), col = k => /^#/.test(k) ? k : f.colours[{ a: 0, b: 1, c: 2 }[k] || 0];
   const c = ST_FIG_W / 2, skin = 'fill="var(--fig-skin)" stroke="var(--muted)" stroke-opacity=".55" stroke-width="1"';
   const body = [...[-1, 1].map(s => `<path d="${stPath(stLeg(b, s))}" ${skin}/>`), ...[-1, 1].map(s => `<path d="${stPath(stArm(b, s))}" ${skin}/>`),
     `<path d="${stPath(stMirror(stTorso(b, b.hip + 2)))}" ${skin}/>`, `<path d="M${c - 4} ${b.chin - 3} L${c - 4.5} ${b.neck + 3} L${c + 4.5} ${b.neck + 3} L${c + 4} ${b.chin - 3}Z" ${skin}/>`,
     `<ellipse cx="${c}" cy="${b.head.cy}" rx="${b.head.rx}" ry="${b.head.ry}" ${skin}/>`].join('');
-  const clothes = f.pieces.map(p => (ST_G[p.g] || (() => ''))(b, col(p.c || 'a'), p)).join('');
-  return `<svg class="st-fig st-fig-${size}" viewBox="0 0 ${ST_FIG_W} ${ST_FIG_H}" role="img" aria-label="${esc(t.name)} figure: ${esc(f.alt)}" style="--fig-skin:${esc(av.skin)};--fig-hair:${esc(av.hair)}">
-    <ellipse cx="${c}" cy="${b.ground + 2}" rx="${b.hw + 10}" ry="3" fill="var(--line)" opacity=".7"/>${stHair(b, f.hair, true)}${body}${clothes}${stHair(b, f.hair, false)}</svg>`;
+  const clothes = look.pieces.map(p => (ST_G[p.g] || (() => ''))(b, col(p.c || 'a'), p)).join('');
+  return `<g${dx ? ` transform="translate(${dx} 0)"` : ''}><ellipse cx="${c}" cy="${b.ground + 2}" rx="${b.hw + 10}" ry="3" fill="var(--line)" opacity=".7"/>${stHair(b, f.hair, true)}${body}${clothes}${stHair(b, f.hair, false)}</g>`;
+}
+const ST_TRIO_STEP = 74; // the three looks overlap a little, like a line-up
+// The type's figure. size is the CSS width class (sm in the gallery, lg beside the guide). By default all three looks
+// side by side (wider); one = a look's index draws just that one (the gallery on a phone).
+function stFigure(t, size = 'sm', one) {
+  const av = avatarColours({}), looks = t.figure.looks, idx = one == null ? looks.map((_, i) => i) : [one];
+  const w = ST_FIG_W + ST_TRIO_STEP * (idx.length - 1), alt = idx.map(i => looks[i].alt).join('; ');
+  return `<svg class="st-fig st-fig-${size}${idx.length > 1 ? ' st-trio' : ''}" viewBox="0 0 ${w} ${ST_FIG_H}" role="img" aria-label="${esc(t.name)}: ${esc(alt)}" style="--fig-skin:${esc(av.skin)};--fig-hair:${esc(av.hair)}">
+    ${idx.map((i, n) => stDraw(t, i, n * ST_TRIO_STEP)).join('')}</svg>`;
 }

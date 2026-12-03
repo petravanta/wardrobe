@@ -81,10 +81,12 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   and `data/style-quiz.json`. Only `settings.styleType` (a type id) is saved; answers live in `ST` while the page is open. Two sub-tabs (`ST.view`,
   remembered per device in `localStorage` `wardrobe.kibbeView`): *Type* (`stTypeView()`: quiz, saved type) and *Recipes*
   (`stRecipesView()`: guidance for `ST.browse`, any type picked to try, never saved; it starts as the saved type).
+  Both pick from the figure grid `stGrid(mode, sel)`: on Type `data-st-pick` saves the type (`stUse(id, true)`, keeps view and scroll),
+  on Recipes `data-st-show` sets `ST.browse`. Row picks use `data-st-pick` with slashes, so the handler tells them apart.
   Answers score four axes (`length`, `breadth`, `sharp`, `soft`; each axis averages only the answers that set it) and
   `stRank()` takes the nearest `traits`. Template pieces name ids from `data/types.json` (a category matches all of it);
   `stFits()` fills them from the closet, palette items first when a colour season is set. Picks per row are `ST.picks` (`stChosen()` fills unset rows with defaults; never saved). *Start an outfit* only opens
-  `outfitForm()`, it saves nothing. **Figures**: `stFigure()` in `js/style-art.js` draws each type's flat look (body from `traits`, clothes from the type's `figure.pieces` through the garment vocabulary `ST_G`, skin and hair from `avatarColours()`); a new garment needs an `ST_G` entry and the schema's enum. **Copyright**: every description, question, template and pattern note is original
+  `outfitForm()`, it saves nothing. **Figures**: `stFigure()` in `js/style-art.js` draws each type's flat look (body from `traits`, three looks side by side (`figure.looks`, one per outfit template in the same order, which `check-data.js` checks; `stDraw()` draws one, the phone gallery only the first) whose `pieces` go through the garment vocabulary `ST_G`; shoes are drawn for the right foot and mirrored, skin and hair from `avatarColours()`); a new garment needs an `ST_G` entry and the schema's enum. **Copyright**: every description, question, template and pattern note is original
   to this app. Never copy text or diagrams from any book or site about the system, never call it official or imply
   endorsement; the type names are fine. Keep it labelled Kibbe-inspired.
 - **Make-up**: `js/cosmetics.js` (README, *Make-up*): `renderCosmetics()`, `cosForm()` (the open product is `cosEditing`,
