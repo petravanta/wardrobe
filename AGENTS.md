@@ -78,10 +78,12 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   the sampler's canvas: never pass it to `Photos.add()`, IndexedDB, Drive or Google Photos, and never save answers or
   samples. On the Colour tab a drop goes to the sampler (capture-phase listener), never into the closet. `csDerive()` reads the samples (white-corrected colours and the answers they suggest) without applying anything; `csPhotoRank()` / `csLive()` show likely seasons as you tap; only *Suggest answers*, *Use this* and *Use these colours for my make-up face* (`settings.avatar`) act, each on an explicit tap.
 - **Kibbe tab** (Kibbe-inspired style type): `renderStyle()` and the `st…` functions in `js/style.js`, data in `data/style-types.json`
-  and `data/style-quiz.json`. Only `settings.styleType` (a type id) is saved; answers live in `ST` while the page is open.
+  and `data/style-quiz.json`. Only `settings.styleType` (a type id) is saved; answers live in `ST` while the page is open. Two sub-tabs (`ST.view`,
+  remembered per device in `localStorage` `wardrobe.kibbeView`): *Type* (`stTypeView()`: quiz, saved type) and *Recipes*
+  (`stRecipesView()`: guidance for `ST.browse`, any type picked to try, never saved; it starts as the saved type).
   Answers score four axes (`length`, `breadth`, `sharp`, `soft`; each axis averages only the answers that set it) and
   `stRank()` takes the nearest `traits`. Template pieces name ids from `data/types.json` (a category matches all of it);
-  `stFits()` fills them from the closet, palette items first when a colour season is set. *Start an outfit* only opens
+  `stFits()` fills them from the closet, palette items first when a colour season is set. Picks per row are `ST.picks` (`stChosen()` fills unset rows with defaults; never saved). *Start an outfit* only opens
   `outfitForm()`, it saves nothing. **Copyright**: every description, question, template and pattern note is original
   to this app. Never copy text or diagrams from any book or site about the system, never call it official or imply
   endorsement; the type names are fine. Keep it labelled Kibbe-inspired.

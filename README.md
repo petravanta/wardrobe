@@ -381,8 +381,8 @@ harder to wear, and lists the closet items whose main colour is in the palette.
 
 ## Kibbe tab
 
-The *Kibbe* tab suggests a Kibbe-inspired style type from the lines of your body and face, then gives guidance and
-outfit templates for it. It is inspired by stylist David Kibbe's idea of balancing long and compact, sharp and soft
+The *Kibbe* tab suggests a Kibbe-inspired style type from the lines of your body and face (*Type*), then gives guidance
+and outfit templates (*Recipes*). It is inspired by stylist David Kibbe's idea of balancing long and compact, sharp and soft
 lines; it is not affiliated with or endorsed by him, and all of its text (descriptions, questions, templates, pattern
 notes) is written for this app.
 
@@ -394,9 +394,12 @@ notes) is written for this app.
   Classic, Flamboyant Gamine, Soft Gamine, Theatrical Romantic, Romantic. Each has lines that work, fabrics, details,
   what is harder to wear, and pattern guidance (scale, what to try and what to go easy on).
 - **Outfit templates**: three per type. Each piece shows the closet items of the right types (items in your colour
-  season first, outlined, when one is chosen on the Colour tab). *Start an outfit from this* opens a new outfit with
-  one item per piece, to adjust and save in the outfit panel.
-- **Override**: pick any type yourself. Only the type id is saved, as `settings.styleType`, so it syncs; answers never
+  season first, outlined, when one is chosen on the Colour tab). Tap an item to pick it for its row (each row starts with
+  the first one picked; tap again to leave the row out), then *Start an outfit with these* opens a new outfit with
+  the picks, to adjust and save in the outfit panel.
+- **Two pages**: *Type* holds the quiz, your type and the override picker; *Recipes* shows the guidance and templates
+  for your type, or for any type you pick from its list to try. Trying a type there never changes your saved type.
+- **Override**: pick any type yourself on *Type*. Only the type id is saved, as `settings.styleType`, so it syncs; answers never
   are, and nothing leaves the device.
 
 ## User data
