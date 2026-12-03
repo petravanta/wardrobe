@@ -83,7 +83,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   (`stRecipesView()`: guidance for `ST.browse`, any type picked to try, never saved; it starts as the saved type).
   Answers score four axes (`length`, `breadth`, `sharp`, `soft`; each axis averages only the answers that set it) and
   `stRank()` takes the nearest `traits`. Template pieces name ids from `data/types.json` (a category matches all of it);
-  `stFits()` fills them from the closet, palette items first when a colour season is set. *Start an outfit* only opens
+  `stFits()` fills them from the closet, palette items first when a colour season is set. Picks per row are `ST.picks` (`stChosen()` fills unset rows with defaults; never saved). *Start an outfit* only opens
   `outfitForm()`, it saves nothing. **Copyright**: every description, question, template and pattern note is original
   to this app. Never copy text or diagrams from any book or site about the system, never call it official or imply
   endorsement; the type names are fine. Keep it labelled Kibbe-inspired.

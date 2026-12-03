@@ -6,7 +6,7 @@
 // Like the Colour tab, only the type id is saved, as settings.styleType; answers live in ST while the page is open and
 // nothing leaves the device. All guidance text is original to this app.
 // view: the Type or Recipes page (remembered on this device); browse: the type Recipes shows, never saved
-const ST = { answers: {}, view: lsGet('wardrobe.kibbeView') === 'recipes' ? 'recipes' : 'type', browse: '' };
+const ST = { answers: {}, view: lsGet('wardrobe.kibbeView') === 'recipes' ? 'recipes' : 'type', browse: '', picks: {} };
 const ST_AXES = ['length', 'breadth', 'sharp', 'soft'];
 const ST_FAMILY = { dramatic: 'Dramatic', natural: 'Natural', classic: 'Classic', gamine: 'Gamine', romantic: 'Romantic' };
 const ST_GUIDE = 'A guide, not a box. These types describe the lines of a body and face, not gender, size or personality, and many people sit between two. Try the suggestions on, trust the mirror, and wear what makes you feel like yourself.';
@@ -46,21 +46,29 @@ function stFits(piece, palette) {
   return palette ? [...xs.filter(it => palette.has(it.id)), ...xs.filter(it => !palette.has(it.id))] : xs;
 }
 const stPalette = () => { const s = K.byId.colourSeasons.get(doc.settings.colourSeason); return s ? new Set(csCloset(s).in.map(it => it.id)) : null; };
-const ST_THUMBS = 6;
-function stThumb(it, inPal) {
-  const p = coverPhoto(it), t = esc(itemLabel(it)) + (inPal ? ' (in your colours)' : '');
-  return p ? `<button type="button" class="wthumb${inPal ? ' st-pal' : ''}" data-zoom="${esc(p.id)}" data-zoom-item="${esc(it.id)}" title="${t}" aria-label="Look closer at ${t}"><img alt="" data-photo="${esc(p.id)}"></button>`
-    : `<button type="button" class="btn sm ghost st-noph${inPal ? ' st-pal' : ''}" data-item="${esc(it.id)}" title="${t}">${esc(itemLabel(it))}</button>`;
+// Picks for "Start an outfit": ST.picks['type/outfit'][piece] is an item id, or null for none; unset means the default,
+// the first fitting item not already picked for an earlier piece. Kept only while the page is open.
+function stChosen(t, o, pal) {
+  const mine = ST.picks[`${t.id}/${o.id}`] || [], used = new Set();
+  return o.pieces.map((p, i) => {
+    if (mine[i] !== undefined) { if (mine[i]) used.add(mine[i]); return mine[i]; }
+    const it = stFits(p, pal).find(x => !used.has(x.id)); if (it) used.add(it.id); return it ? it.id : null;
+  });
+}
+function stThumb(it, inPal, pick, on) {
+  const p = coverPhoto(it), t = esc(itemLabel(it)) + (inPal ? ' (in your colours)' : ''), a = `data-st-pick="${esc(pick)}" aria-pressed="${on}" title="${t}"`;
+  return p ? `<button type="button" class="wthumb${inPal ? ' st-pal' : ''}" ${a} aria-label="${on ? 'Picked: ' : 'Pick '}${t}"><img alt="" data-photo="${esc(p.id)}"></button>`
+    : `<button type="button" class="btn sm ghost st-noph${inPal ? ' st-pal' : ''}" ${a}>${esc(itemLabel(it))}</button>`;
 }
 function stOutfits(t) {
   const pal = stPalette(), any = doc.items.some(visible);
   return t.outfits.map(o => {
-    const rows = o.pieces.map(p => { const xs = stFits(p, pal); return { p, xs }; }), have = rows.filter(r => r.xs.length).length;
+    const rows = o.pieces.map(p => ({ p, xs: stFits(p, pal) })), have = rows.filter(r => r.xs.length).length, chosen = stChosen(t, o, pal), n = new Set(chosen.filter(Boolean)).size;
     return `<article class="st-tpl"><div class="row"><h3>${esc(o.name)}</h3><span class="small muted">${esc(o.when)}</span><span class="grow"></span>
       ${any ? `<span class="small muted">${have} of ${rows.length} in your closet</span>` : ''}</div>
-      <ul class="st-pieces">${rows.map(({ p, xs }) => `<li><span>${esc(p.label)}</span>${any ? `<span class="wthumbs">${xs.length ? xs.slice(0, ST_THUMBS).map(it => stThumb(it, pal && pal.has(it.id))).join('') + (xs.length > ST_THUMBS ? `<span class="more-n">+${xs.length - ST_THUMBS}</span>` : '') : '<span class="small muted">Nothing yet</span>'}</span>` : ''}</li>`).join('')}</ul>
+      <ul class="st-pieces">${rows.map(({ p, xs }, i) => `<li><span>${esc(p.label)}</span>${any ? `<span class="wthumbs st-row${chosen[i] ? ' has-pick' : ''}">${xs.length ? xs.map(it => stThumb(it, pal && pal.has(it.id), `${t.id}/${o.id}/${i}/${it.id}`, chosen[i] === it.id)).join('') : '<span class="small muted">Nothing yet</span>'}</span>` : ''}</li>`).join('')}</ul>
       ${o.tip ? `<p class="small muted">${esc(o.tip)}</p>` : ''}
-      ${have ? `<div class="row"><button type="button" class="btn sm" data-st-outfit="${esc(o.id)}">Start an outfit from this</button></div>` : ''}</article>`;
+      ${have ? `<div class="row"><button type="button" class="btn sm${n ? ' primary' : ''}" data-st-outfit="${esc(o.id)}"${n ? '' : ' disabled'}>Start an outfit with ${n === 1 ? 'this piece' : `these ${n}`}</button><span class="small muted">Tap an item to pick it for its row, again to leave the row out.</span></div>` : ''}</article>`;
   }).join('');
 }
 const stList = xs => `<ul class="st-list">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -106,7 +114,7 @@ function stRecipesView() {
       <div class="st-cols"><div><h3>Try</h3>${stList(pt.try)}</div><div><h3>Go easy on</h3>${stList(pt.skip)}</div></div>
       <p class="small muted">Scale is about the size of the motif and the space between them, measured against your own features. Contrast matters too: a print that's much louder or quieter than your colouring tends to wear you.${season ? '' : ' Pick a colour season on the Colour tab to bring your palette in.'}</p></section>
     <section class="panel stack"><h2>Outfit templates</h2>
-      <p class="small muted">Recipes, not rules. Each piece shows what you already own of that kind${season ? `, with pieces in your ${esc(season.name)} colours first (outlined)` : ''}. <i>Start an outfit</i> picks one of each so you can swap things in the outfit panel.</p>
+      <p class="small muted">Recipes, not rules. Each piece shows what you already own of that kind${season ? `, with pieces in your ${esc(season.name)} colours first (outlined)` : ''}. Tap one item per row (the first is picked for you), then start an outfit with them and adjust it in the outfit panel.</p>
       ${stOutfits(cur)}</section>`;
 }
 function renderStyle() {
@@ -114,12 +122,11 @@ function renderStyle() {
   $('#main').innerHTML = `${views}<div class="stack">${ST.view === 'recipes' ? stRecipesView() : stTypeView()}<p class="small muted st-about">${ST_ABOUT}</p></div>`;
 }
 function stUse(id) { setSetting('styleType', id); ST.browse = ''; render(); scrollTo({ top: 0 }); toast(id ? `${kname('styleTypes', id)} is your type` : 'Type cleared'); }
-// One closet item for each piece that has any, never the same item twice; palette items first
+// The picked item of each piece (stChosen), each item once
 function stStartOutfit(oid) {
   const t = K.byId.styleTypes.get(ST.browse) || K.byId.styleTypes.get(doc.settings.styleType), o = t && t.outfits.find(x => x.id === oid); if (!o) return;
-  const pal = stPalette(), used = new Set();
-  o.pieces.forEach(p => { const it = stFits(p, pal).find(x => !used.has(x.id)); if (it) used.add(it.id); });
-  outfitForm({ id: uid(), name: o.name, items: [...used] });
+  const ids = [...new Set(stChosen(t, o, stPalette()).filter(Boolean))];
+  if (ids.length) outfitForm({ id: uid(), name: o.name, items: ids });
 }
 document.addEventListener('change', e => {
   const t = e.target;
@@ -128,11 +135,17 @@ document.addEventListener('change', e => {
   else if (t.id === 'stBrowse') { ST.browse = t.value; render(); }
 });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-st-act],[data-st-use],[data-st-outfit],[data-st-view],[data-st-try]'); if (!t) return;
+  const t = e.target.closest('[data-st-act],[data-st-use],[data-st-outfit],[data-st-view],[data-st-try],[data-st-pick]'); if (!t) return;
   const d = t.dataset;
   if (d.stUse) return stUse(d.stUse);
   if (d.stView) { ST.view = d.stView; lsSet('wardrobe.kibbeView', ST.view); return render(); }
   if (d.stTry) { ST.browse = d.stTry; ST.view = 'recipes'; lsSet('wardrobe.kibbeView', ST.view); render(); return scrollTo({ top: 0 }); }
   if (d.stOutfit) return stStartOutfit(d.stOutfit);
+  if (d.stPick) {
+    const [tid, oid, i, id] = d.stPick.split('/'), t = K.byId.styleTypes.get(tid), o = t && t.outfits.find(x => x.id === oid); if (!o) return;
+    const cur = stChosen(t, o, stPalette()), key = `${tid}/${oid}`;
+    ST.picks[key] = cur; ST.picks[key][+i] = cur[+i] === id ? null : id; // picking fixes the other rows' defaults too
+    const y = scrollY; render(); return scrollTo({ top: y });
+  }
   if (d.stAct === 'reset') { ST.answers = {}; return render(); }
 });

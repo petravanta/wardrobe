@@ -394,8 +394,9 @@ notes) is written for this app.
   Classic, Flamboyant Gamine, Soft Gamine, Theatrical Romantic, Romantic. Each has lines that work, fabrics, details,
   what is harder to wear, and pattern guidance (scale, what to try and what to go easy on).
 - **Outfit templates**: three per type. Each piece shows the closet items of the right types (items in your colour
-  season first, outlined, when one is chosen on the Colour tab). *Start an outfit from this* opens a new outfit with
-  one item per piece, to adjust and save in the outfit panel.
+  season first, outlined, when one is chosen on the Colour tab). Tap an item to pick it for its row (each row starts with
+  the first one picked; tap again to leave the row out), then *Start an outfit with these* opens a new outfit with
+  the picks, to adjust and save in the outfit panel.
 - **Two pages**: *Type* holds the quiz, your type and the override picker; *Recipes* shows the guidance and templates
   for your type, or for any type you pick from its list to try. Trying a type there never changes your saved type.
 - **Override**: pick any type yourself on *Type*. Only the type id is saved, as `settings.styleType`, so it syncs; answers never
