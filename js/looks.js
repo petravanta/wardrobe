@@ -9,7 +9,7 @@ let lookEd = null; // { look, zone } while the look editor is open
 const lookById = id => doc.looks.find(l => l.id === id);
 const lchOf = hex => { const [L, a, b] = labOf(hex); return { L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180 / Math.PI + 360) % 360 }; };
 const inHue = (h, [a, b]) => a <= b ? h >= a && h <= b : h >= a || h <= b;
-const zoneTypeOk = (z, c) => !c.ownType && (z.types.includes(c.type) || z.types.includes((K.byId.cosmeticTypes.get(c.type) || {}).parent));
+const zoneTypeOk = (z, c) => !c.ownType && !(z.not || []).includes(c.type) && (z.types.includes(c.type) || z.types.includes((K.byId.cosmeticTypes.get(c.type) || {}).parent));
 // How far a colour is from what a zone asks for (0: it fits its lightness, chroma and hue ranges)
 const zoneMiss = (z, hex) => { const { L, C, h } = lchOf(hex); return (z.lightness ? Math.max(0, z.lightness[0] - L, L - z.lightness[1]) : 0) + (z.minChroma ? Math.max(0, z.minChroma - C) : 0) + (z.maxChroma ? Math.max(0, C - z.maxChroma) : 0) + (z.hue && C > 12 && !inHue(h, z.hue) ? 30 : 0); };
 // The parts of a face a shade suits (its product's type fits the part, and its colour the part's ranges): a combined
@@ -265,6 +265,7 @@ function lookFace(l, big, shown) {
     ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .32)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .32)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .26)}/>`)}
     <path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z M100 212 Q120 230 140 212 Q120 217 100 212Z" fill="${esc(av.lips)}"/>
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
+    ${z('lipliner') || (big && !shown) ? g('lipliner', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 230 100 212Z" fill="none" ${z('lipliner') ? `stroke="${esc(z('lipliner'))}" stroke-width="1.4"` : 'stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 2"'} stroke-linejoin="round"/>`) : ''}
     </g>
     ${g('nails', `<g transform="translate(508 0) scale(-1 1)"><g transform="rotate(6 262 240) translate(262 286) scale(.84 1.1) translate(-262 -286)">
       <path d="M236 286 L236 274 C228 268 219 257 217.5 245 Q216.5 231 221.5 220 Q225.5 212 230.5 214.5 Q234.5 217 233.5 225 Q233.5 232 236 238 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="${esc(av.skin)}" ${ink} stroke-width="1.6"/>
@@ -311,6 +312,7 @@ function lookRead() {
 }
 function lookForm(l, zone) {
   if (l.linerStyle === 'smoky') { l = { ...l, lidStyle: 'smoky' }; delete l.linerStyle; }
+  l = lookMatch(l);
   if (!lookEd || lookEd.look.id !== l.id) lookEd = { look: l, zone: zone || null }; else { lookEd.look = l; if (zone !== undefined) lookEd.zone = zone; }
   const keep = $('#layer .op-side') ? $('#layer .op-side').scrollTop : 0, same = !!$(`#layer [data-look-ed="${CSS.escape(l.id)}"]`);
   const s = K.byId.colourSeasons.get(l.season), vb = vibeOf(l), saved = !!lookById(l.id), zid = lookEd.zone;
@@ -350,7 +352,8 @@ function zonePicker(z, s, v, vb) {
   const cur = x => v && !v.find && v.shade === x.id;
   const lv = lookEd ? lookEd.look : {};
   return `<div class="lz-pick stack">
-    ${!v || !v.none ? `<div class="row"><button type="button" class="btn ghost sm" data-look-clear>Leave this part out</button>${v && v.own ? '<button type="button" class="btn ghost sm" data-look-unpin>Let Shuffle choose</button>' : ''}</div>` : '<p class="small muted" style="margin:0">Left out of this look. Pick a colour below to add it back.</p>'}
+    ${z.match ? `<div class="row"><button type="button" class="chip" data-look-unpin aria-pressed="${!!(v && v.match)}" title="Your liner closest to the lip colour, the same or a touch deeper; it changes with the lips">Match my ${esc(kname('faceZones', z.match).toLowerCase() === 'lips' ? 'lipstick' : kname('faceZones', z.match).toLowerCase())}</button><span class="small muted">${v && v.match ? 'On: it follows the lips. Pick a liner below to choose your own.' : 'Off: you chose this one.'}</span></div>` : ''}
+    ${!v || !v.none ? `<div class="row"><button type="button" class="btn ghost sm" data-look-clear>Leave this part out</button>${v && v.own && !z.match ? '<button type="button" class="btn ghost sm" data-look-unpin>Let Shuffle choose</button>' : ''}</div>` : '<p class="small muted" style="margin:0">Left out of this look. Pick a colour below to add it back.</p>'}
     ${(sk => sk ? `<p class="small lz-skip"><b>${sk[0] === 'You' ? 'Left out of your suggestions.' : `Often skipped for ${esc(sk[0])}.`}</b> ${esc(sk[1])} Still yours to choose.</p>` : '')(zoneSkip(z, s, vb))}
     ${z.id === 'lid' ? `<div class="row liner-opts"><div class="chips" role="group" aria-label="Eyelid style">${[['soft', 'Soft'], ['smoky', 'Smoky']].map(([k, n]) => `<button type="button" class="chip" data-lid-style="${k}" aria-pressed="${(lv.lidStyle === 'smoky' || lv.linerStyle === 'smoky' ? 'smoky' : 'soft') === k}">${n}</button>`).join('')}</div><span class="small muted">Smoky: deepest on the outer lid, blended up and out, smudged under the lower lashes.</span></div>` : ''}
     ${z.id === 'liner' ? `<div class="row liner-opts"><div class="chips" role="group" aria-label="Liner style">${[['line', 'Line'], ['wing', 'Wing']].map(([k, n]) => `<button type="button" class="chip" data-liner-style="${k}" aria-pressed="${(lv.linerStyle === 'wing' ? 'wing' : 'line') === k}">${n}</button>`).join('')}</div><label class="row small"><input type="checkbox" id="lkWaterline"${lv.waterline ? ' checked' : ''}> Waterline too</label></div>` : ''}
@@ -366,6 +369,26 @@ function zonePicker(z, s, v, vb) {
 // twice. Shuffle (rand) picks at random among the closest few; a vibe or season change takes the best.
 const ownZones = l => Object.fromEntries(Object.entries(l.zones || {}).filter(([, v]) => v && (v.own || v.none)));
 // wide (Start a look's variations only): a part may take a season colour to look for even where you own a fitting shade
+// Parts that follow another (Lip liner follows the lips): your shade of that part's types closest to it, the same or a
+// touch deeper (a liner a little deeper than the lipstick keeps the edge neat; a lighter one shows as a ring), else the
+// season's colour for it nearest that, else the lip colour a touch deeper, to look for. A part you pick yourself (own)
+// or leave out stays; an older look gets its match the first time it opens.
+const MATCH_MAX = 22;
+function matchFor(z, l) {
+  const t = zoneHex((l.zones || {})[z.match]); if (!t) return null;
+  const tl = labOf(t), cost = hex => { const x = labOf(hex), dL = x[0] - tl[0]; return dE(x, tl) + (dL > 2 ? (dL - 2) * 1.5 : 0) + (dL < -12 ? -12 - dL : 0); };
+  const out = lookOut(), mine = doc.cosmetics.filter(c => zoneTypeOk(z, c)).flatMap(c => (c.shades || []).filter(x => okHex(x.hex) && !outShade(c, x, out)).map(x => ({ c, x, k: cost(x.hex) }))).sort((a, b) => a.k - b.k)[0];
+  if (mine && mine.k <= MATCH_MAX) return { cos: mine.c.id, shade: mine.x.id, hex: mine.x.hex, auto: true, match: true };
+  const s = K.byId.colourSeasons.get(l.season), c = s && zoneTargets(z, s).map(c => ({ c, k: cost(c.hex) })).sort((a, b) => a.k - b.k)[0];
+  if (c && c.k <= MATCH_MAX) return { hex: c.c.hex, name: c.c.name, find: true, auto: true, match: true };
+  const dk = rgbHex(hexRgb(t).map(v => v * .86));
+  return { hex: dk, name: 'A liner a touch deeper than the lips', find: true, auto: true, match: true };
+}
+function lookMatch(l) {
+  const zones = { ...(l.zones || {}) };
+  for (const z of K.faceZones) if (z.match && !(zones[z.id] && (zones[z.id].own || zones[z.id].none)) && !lookOut().zones.includes(z.id)) { const v = matchFor(z, { ...l, zones }); if (v) zones[z.id] = v; else delete zones[z.id]; }
+  return { ...l, zones };
+}
 function lookSuggest(l, rand, wide) {
   const s = K.byId.colourSeasons.get(l.season), zones = ownZones(l), used = new Set(Object.values(zones).map(v => v && v.shade).filter(Boolean));
   const pick = a => rand ? a[Math.floor(Math.random() * Math.min(3, a.length))] : a[0], vb = vibeOf(l);
@@ -373,6 +396,7 @@ function lookSuggest(l, rand, wide) {
   for (const z0 of K.faceZones) {
     const vr = vb && vb.zones && vb.zones[z0.id], z = vr && vr.range ? { ...z0, lightness: vr.range } : z0;
     if (z.optional && !(vb && vb.zones && vb.zones[z.id])) continue; // brow bone, inner corner: only when the vibe asks for them
+    if (z.match) continue; // lip liner: follows the lips, below
     if (zones[z.id] || zoneSkip(z, s, vb) || lookOut().zones.includes(z.id)) continue;
     const rg = vb ? vibeRange(z, s) : null, sc = (hex, fin) => vb ? vibeScore(vb, z, hex, rg, fin) : 1;
     // only shades that suit the part (a blue eyeshadow is no highlighter), even when they are in the palette
@@ -392,7 +416,7 @@ function lookSuggest(l, rand, wide) {
   }
   // a new look takes the vibe's liner and eyelid styles (Goth: a smoky lid); after that the style is yours
   const fresh = !Object.keys(l.zones || {}).length;
-  return { ...l, zones, ...(vb && vb.linerStyle && !l.linerStyle && fresh ? { linerStyle: vb.linerStyle } : {}), ...(vb && vb.lidStyle && !l.lidStyle && fresh ? { lidStyle: vb.lidStyle } : {}) };
+  return { ...lookMatch({ ...l, zones }), ...(vb && vb.linerStyle && !l.linerStyle && fresh ? { linerStyle: vb.linerStyle } : {}), ...(vb && vb.lidStyle && !l.lidStyle && fresh ? { lidStyle: vb.lidStyle } : {}) };
 }
 let lookStarts = [], startSel = 0, startVar = 0, startWide = false, startStep = 1;
 let startSeason = null; // the season picked on Start a look (yours until you change it)
@@ -529,6 +553,7 @@ const BRUSH = {
   cheeks: 'M66 176 a14 9 -12 1 0 28 0 a14 9 -12 1 0 -28 0 a10 6 -12 1 0 20 0 M146 176 a14 9 12 1 0 28 0 a14 9 12 1 0 -28 0 a10 6 12 1 0 20 0',
   highlight: 'M64 160 L72 157 L80 155 M120 156 L120 172 M160 155 L168 157 L176 160',
   lips: 'M102 212 Q110 205 120 209 Q130 205 138 212 Q120 226 102 212',
+  lipliner: 'M120 208 Q110 204 100 212 M120 208 Q130 204 140 212 M120 222 Q108 222 100 212 M120 222 Q132 222 140 212',
 };
 // Where each powder goes, shown as a dashed area while Show me plays (the same places the chart draws them)
 const AREA = {
@@ -641,7 +666,7 @@ document.addEventListener('click', e => {
   const { anchor, ...lv } = v;
   return lookForm({ ...lv, id: uid(), name: st.vb ? st.vb.name : '' });
 }, true);
-const setZone = (id, v) => { const l = lookRead(); const zones = { ...(l.zones || {}) }; if (v) zones[id] = v; else delete zones[id]; lookForm({ ...l, zones }); };
+const setZone = (id, v) => { const l = lookRead(); const zones = { ...(l.zones || {}) }; if (v) zones[id] = v; else delete zones[id]; lookForm(lookMatch({ ...l, zones })); };
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-zone]'); if (!t) return;
   const d = t.dataset;
@@ -668,7 +693,7 @@ document.addEventListener('click', e => {
   if (d.lookFind) { const i = d.lookFind.indexOf('|'); return setZone(lookEd.zone, { hex: d.lookFind.slice(0, i), name: d.lookFind.slice(i + 1), find: true, own: true }); }
   if (d.linerStyle) { const l = lookRead(); return lookForm({ ...l, linerStyle: d.linerStyle === 'line' ? undefined : d.linerStyle }); }
   if (d.lidStyle) { const l = lookRead(); return lookForm({ ...l, lidStyle: d.lidStyle === 'smoky' ? 'smoky' : undefined, linerStyle: l.linerStyle === 'smoky' ? undefined : l.linerStyle }); }
-  if (d.lookUnpin !== undefined) { const l = lookRead(), zones = { ...l.zones }; delete zones[lookEd.zone]; return lookForm(lookSuggest({ ...l, zones })); }
+  if (d.lookUnpin !== undefined) { const l = lookRead(), zones = { ...l.zones }; delete zones[lookEd.zone]; return lookForm(K.byId.faceZones.get(lookEd.zone).match ? lookMatch({ ...l, zones }) : lookSuggest({ ...l, zones })); }
   if (d.lookClear !== undefined) return setZone(lookEd.zone, { none: true }); // left out on purpose: Shuffle and vibe changes keep it empty
   if (d.lookVibe !== undefined) return lookForm(lookSuggest({ ...lookRead(), vibe: d.lookVibe || undefined }));
   if (d.lookDel) { if (!confirm('Delete this look? Your make-up stays.')) return; remove('looks', d.lookDel); lookEd = null; closeDrawer(); render(); return toast('Look deleted'); }

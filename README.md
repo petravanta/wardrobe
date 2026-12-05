@@ -300,10 +300,10 @@ The *Make-up* tab keeps the make-up you own: lipsticks, lip liners, eyeshadow pa
   multicolour shade counting on its own) comes near (within ΔE 20), up to eight a
   part, as a shopping guide. A part with none of its make-up yet (nails, say) gets its own shelf. *Season suggestions*
   at the top turns them off and on.
-- **Looks**: a look is a face palette, one colour each for lips, cheeks, contour, bronzer, highlight, eyelid,
+- **Looks**: a look is a face palette, one colour each for lips, lip liner, cheeks, contour, bronzer, highlight, eyelid,
   crease, brow bone, inner corner, liner and nails (`data/face-zones.json`), shown on a face chart. It opens in a large panel like an outfit:
   tap a part of the face, or its row, to choose from your own shades that fit it (✓ marks those in your colour
-  season's palette, the same rule as the closet on the *Colour* tab) or from the season's colours to look for (the ones your ✓ shades for that part don't already cover).
+  season's palette, the same rule as the closet on the *Colour* tab) or from the season's colours to look for (the ones your ✓ shades for that part don't already cover). Lip liner is its own part (Lips offers lipsticks, glosses, tints and balms, not liners) and is drawn as an outline on the lips. *Match my lipstick* is on until you pick a liner yourself: it takes your liner closest to the lip colour, the same or a touch deeper, else the season colour nearest that (or the lip colour a touch deeper) to look for, and follows the lips as they change; tap it again to go back to matching. How to apply has a Lip line step before Lips.
   Suggestions (`lookSuggest()`) fill every part you haven't chosen yourself (your shades in the palette first, a season colour only where you have none);
   every part you haven't picked yourself is picked again when the vibe or season changes, or at random on *Shuffle*; your picks (`own: true`, marked *Your pick*, with *Let Shuffle choose* to hand one back) and parts you leave out (`none: true`) stay. Each zone in `data/face-zones.json` says which make-up types fit it and
   which part of the palette to suggest (colours or neutrals, with lightness, chroma and hue ranges), and `ownFirst` makes Suggest take your best-suited shade even outside the palette; `prefer` lists the types to take first (highlight takes a highlighter or face palette before an eyeshadow), and `optional` parts (brow bone, inner corner) are only filled when the vibe asks for them. Looks keep a
