@@ -14,6 +14,8 @@ const cosGroup = c => { if (c.ownType) return 'own'; const t = K.byId.cosmeticTy
 const cosLabel = c => [c.brand, c.name || cosTypeName(c), (c.shades || []).length === 1 && c.shades[0].name ? c.shades[0].name : ''].filter(Boolean).join(' · ');
 // Brushes and tools (sponges, brush cleaner) are their own kind: no shades, kept apart from the colour products
 const isTool = c => !c.ownType && cosGroup(c) === 'tools';
+// Your default brush of each kind (settings.brushKinds, by type id): How to apply picks it unless a step has its own
+const kindDefault = t => { const id = (doc.settings.brushKinds || {})[t]; return id && cosById(id) || null; };
 const cosCover = c => { const p = c.photos || []; return p.find(x => x.role === 'product') || p[0]; };
 const ownTypes = () => [...new Set(doc.cosmetics.map(c => c.ownType).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 // Text that reads on a swatch: dark on light colours, light on dark ones
@@ -49,7 +51,7 @@ const shadeStrip = (c, n = 8) => (c.shades || []).filter(s => okHex(s.hex)).slic
 function cosCard(c) {
   const p = cosCover(c), sh = (c.shades || []).filter(s => okHex(s.hex));
   const ph = p ? `<img alt="" data-photo="${esc(p.id)}">` : sh.length ? `<span class="cos-blocks">${sh.slice(0, 12).map(s => `<i style="background:${esc(shadeBg(s))}"></i>`).join('')}</span>` : 'No photo';
-  const sub = [c.brand, sh.length > 1 ? `${sh.length} shades` : (sh[0] && sh[0].name) || ''].filter(Boolean).join(' · ');
+  const sub = [isTool(c) && kindDefault(c.type) === c ? '★ Default' : '', c.brand, sh.length > 1 ? `${sh.length} shades` : (sh[0] && sh[0].name) || ''].filter(Boolean).join(' · ');
   return `<li><button type="button" class="card" data-cos="${esc(c.id)}"><span class="ph">${ph}</span>
     <span class="cap"><b>${esc(c.name || cosTypeName(c))}</b><span>${shadeStrip(c)} ${esc(sub)}</span></span></button></li>`;
 }
@@ -160,6 +162,7 @@ function cosForm(c) {
   ${tool ? '<p class="small muted">A photo helps you tell your brushes apart, even ones that only have a number. Use ✂ to crop one brush out of a photo of several.</p>' : (c.photos || []).length ? '<p class="small muted">Tap <i>Pick shades</i> on a photo of the product or of a paper swatch, then tap each shade to save its colour.</p>' : '<p class="small muted">Add a photo of the product, the open palette or a swatch on white paper to pick its colours. Everything stays on this device (and in your Google Photos album, if connected).</p>'}
   <form class="form" id="cosForm">
     <label class="field">Type<select name="type">${typeSel}</select></label>
+    ${tool ? `<label class="row"><input type="checkbox" name="kindDefault"${kindDefault(c.type) === cosById(c.id) && cosById(c.id) ? ' checked' : ''}> My default of this kind <span class="small muted">(How to apply picks it first)</span></label>` : ''}
     <label class="field" id="cosOwnF" hidden>Your type<input type="text" name="ownType" value="${esc(c.ownType || '')}" placeholder="Lip oil, glitter gel…" autocomplete="off"></label>
     <div class="two"><label class="field">Brand<input type="text" name="brand" value="${esc(c.brand || '')}" list="dlCosBrand" autocomplete="off"></label>
     <label class="field">Name<input type="text" name="name" value="${esc(c.name || '')}" placeholder="${tool ? 'Name or number' : 'Matte lipstick, Nude palette…'}" autocomplete="off"></label></div>
@@ -223,6 +226,12 @@ function cosClosed() { // from closeDrawer(): a new product that was never saved
 function cosSave() {
   const c = cosRead(cosEditing);
   if (!c.ownType && $('#cosForm [name=type]').value === COS_OWN) return toast('Give your type a name, or pick one from the list'), $('#cosForm [name=ownType]').focus();
+  if (isTool(c)) { // the default of its kind: set, cleared, or moved with a change of type
+    const k = { ...(doc.settings.brushKinds || {}) }, box = $('#cosForm [name=kindDefault]');
+    for (const t of Object.keys(k)) if (k[t] === c.id && t !== c.type) delete k[t];
+    if (box && box.checked) k[c.type] = c.id; else if (k[c.type] === c.id) delete k[c.type];
+    setSetting('brushKinds', k);
+  }
   put('cosmetics', c); cosEditing = c; closeDrawer(); render(); toast('Saved');
 }
 function cosDelete(id) {
