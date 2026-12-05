@@ -83,6 +83,32 @@ function zoneSkip(z, s, vb) {
   return null;
 }
 const zoneHex = v => v && okHex(v.hex) ? v.hex : null;
+// What a look is like to wear and where it's strongest: its vibe's mood and places, then notes from what sets this one
+// apart (its key colour and where it sits, a smoky lid, a wing, how deep or light the lip is, shine). Worked out here,
+// from the look itself, so a saved look shows the same notes
+const zoneShade = v => { const c = v && cosById(v.cos); return c && (c.shades || []).find(s => s.id === v.shade) || null; };
+function lookNotes(l) {
+  const vb = vibeOf(l), z = l.zones || {}, out = [], lip = zoneHex(z.lips);
+  const an = l.anchor, nm = an && an.name;
+  const lo = nm && nm[0].toLowerCase() + nm.slice(1), art = lo && (/^[aeiou]/.test(lo) ? 'an' : 'a');
+  if (an && an.zone === 'lips') out.push(`Built around ${art} ${lo} lip: the mouth leads, so it carries across a room and in photos.${l.lidStyle === 'smoky' ? '' : ' Keep the eyes calm beside it.'}`);
+  if (an && an.zone === 'lid') out.push(`${nm} on the eyelids puts the colour on the eyes: it shows best up close, across a table or a desk, more than across a room.`);
+  if (an && an.zone === 'cheeks') out.push(`${nm} on the cheeks reads as a healthy flush: easy for daytime, outdoors and long days.`);
+  if (an && an.zone === 'nails') out.push(`${nm} nails are a detail people notice close to: holding a glass, at a desk, a handshake.`);
+  if (l.lidStyle === 'smoky') out.push('The smoky lid deepens in low light: strongest for evenings, dinners and nights out. Under bright office light it can read heavy.');
+  if (l.linerStyle === 'wing') out.push('The wing lifts the eye and holds up in photos: good for parties, dates and anywhere a camera comes out.');
+  if (l.waterline) out.push('Lining the waterline draws the eyes forward from a distance: concerts, stages, dim bars.');
+  if (lip && !(an && an.zone === 'lips')) {
+    const L = labOf(lip)[0];
+    if (L < 38) out.push('A deep lip holds its own in evening light and with dark clothes; by day it makes a statement.');
+    else if (L > 68) out.push('A light lip is forgiving in daylight and close conversation, and easy to top up.');
+  }
+  const shiny = ['lips', 'lid', 'cheeks'].filter(k => { const x = zoneShade(z[k]); return x && ['gloss', 'shimmer', 'metallic', 'glitter', 'duochrome'].includes(x.finish); });
+  if (shiny.length) out.push(`The shine on the ${shiny.map(k => kname('faceZones', k).toLowerCase()).join(' and ')} catches light: lovely by candlelight and with flash; in strong sun or on video calls it can look busy.`);
+  return { mood: vb && vb.mood, where: vb && vb.where, notes: out.slice(0, 3) };
+}
+const lookNotesHtml = l => { const n = lookNotes(l); if (!n.mood && !n.where && !n.notes.length) return '';
+  return `<div class="look-notes small">${n.mood ? `<p><b>Mood:</b> ${esc(n.mood)}</p>` : ''}${n.where ? `<p><b>Where it shines:</b> ${esc(n.where)}</p>` : ''}${n.notes.map(x => `<p>${esc(x)}</p>`).join('')}</div>`; };
 function zoneText(v) {
   if (!v) return 'Not chosen';
   if (v.none) return 'Left out';
@@ -299,6 +325,7 @@ function lookForm(l, zone) {
       <span class="grow"></span><button type="button" class="btn sm" data-look-act="shuffle" title="Pick again for every part you haven't chosen yourself">Shuffle</button></div>
     <div class="chips lk-vibes" role="group" aria-label="Vibe"><span class="small muted">Vibe</span>${[{ id: '', name: 'Any' }, ...vibesFor(l.season, l.vibe)].map(x => `<button type="button" class="chip" data-look-vibe="${esc(x.id)}" aria-pressed="${(l.vibe || '') === x.id}"${x.blurb ? ` title="${esc(x.blurb)}"` : ''}>${esc(x.name)}</button>`).join('')}</div>
     ${vb ? `<p class="small muted" style="margin:0">${esc(vb.blurb)} Parts you haven't picked yourself follow it; your picks stay.</p>` : ''}
+    ${lookNotesHtml(l)}
     ${s ? '' : '<p class="small muted" style="margin:0">With a season, suggestions come from its palette and your shades in it are marked ✓.</p>'}
     <div class="stack lz-list">${K.faceZones.map(zoneRow).join('')}</div>
     <form class="form" id="lookForm">
@@ -432,7 +459,7 @@ function lookStart(season = startSeason !== null ? startSeason : doc.settings.co
   const card = (attr, i, on, look, nm, cls = '') => `<li><button type="button" class="card${cls}" ${attr}="${i}" aria-pressed="${on}"><span class="ph look-ph">${lookFace(look)}</span><span class="cap">${sw(look)}<b>${esc(nm)}</b></span></button></li>`;
   const varName = (v, j) => [v.anchor ? `${v.anchor.name} ${kname('faceZones', v.anchor.zone).toLowerCase()}` : `Variation ${j + 1}`, v.lidStyle === 'smoky' && 'smoky', v.linerStyle === 'wing' && 'wing'].filter(Boolean).join(', ');
   const left = `<div class="start-pick stack"><div class="start-big">${lookFace(cur, true, all)}</div><div class="row"><span class="grow"></span>${eyesBtn()}</div>
-      <div><h3 style="margin:0">${esc(name)}${step === 2 ? ` · ${(vars[startVar] ? startVar : 0) ? esc(varName(cur, startVar)) : 'closest match'}` : ''}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p></div></div>`;
+      <div><h3 style="margin:0">${esc(name)}${step === 2 ? ` · ${(vars[startVar] ? startVar : 0) ? esc(varName(cur, startVar)) : 'closest match'}` : ''}</h3><p class="small muted" style="margin:2px 0 0">${esc(blurb)}</p>${st ? lookNotesHtml(cur) : ''}</div></div>`;
   const right = step === 1 ? `<div class="stack">
       <p class="small muted" style="margin:0"><b>Step 1 of 2: pick a vibe.</b> ${s ? `From your make-up and ${esc(s.name)}’s palette, one for each vibe.` : 'From your make-up, one for each vibe. Pick your colour season on the Colour tab for palette suggestions too.'}</p>
       <ul class="grid look-grid start-grid">${lookStarts.map(({ vb, look }, i) => card('data-look-start', i, startSel === i, look, vb ? vb.name : 'Season best')).join('')}${card('data-look-start', 'blank', startSel === 'blank', { season, zones: {} }, 'Blank', ' start-blank')}</ul></div>`
@@ -547,7 +574,9 @@ function applyResume() { if (applySt.playing && applySt.shown.has(applySt.playin
 // Your brushes for a step: those of the kinds it names (settings.brushes holds your default per step, by step id)
 const brushesFor = st => st.tools.filter(t => t !== 'fingers').flatMap(t => doc.cosmetics.filter(c => c.type === t));
 const brushDefault = st => { const id = (doc.settings.brushes || {})[st.id]; return id ? doc.cosmetics.find(c => c.id === id) || null : null; };
-const brushPick = (st, mine = brushesFor(st)) => { const d = brushDefault(st); return d && mine.includes(d) ? d : mine[0] || null; };
+// settings.brushKinds: your default brush of each kind (cosmetic type id), set on the Brushes view; a step's own default wins
+const brushKind = (st, mine = brushesFor(st)) => { const k = doc.settings.brushKinds || {}; for (const t of st.tools) { const c = k[t] && mine.find(x => x.id === k[t]); if (c) return c; } return null; };
+const brushPick = (st, mine = brushesFor(st)) => { const d = brushDefault(st); return d && mine.includes(d) ? d : brushKind(st, mine) || mine[0] || null; };
 // The checklist for a look, in order, placed for your face shape, with tool options (yours first)
 function applyPane(l) {
   const shape = K.byId.faceShapes.get(doc.settings.faceShape), out = lookOut();
@@ -565,7 +594,7 @@ function applyPane(l) {
     const kinds = st.tools.map(t => `<span class="chip static">${t === 'fingers' ? 'Fingers' : esc(kname('cosmeticTypes', t))}</span>`).join('');
     const mine = brushesFor(st), pick = brushPick(st, mine);
     return kinds + (mine.length ? `<span class="small muted apply-yours">Yours:</span>${mine.map(c => { const p = cosCover(c);
-      return `<button type="button" class="chip brush-pick" data-brush-pick="${esc(st.id)}" data-brush="${esc(c.id)}" aria-pressed="${pick === c}" title="${pick === c ? (brushDefault(st) === c ? 'Your default for this step' : 'Suggested: tap to make it your default') : 'Make this your default for this step'}">${p ? `<img alt="" data-photo="${esc(p.id)}">` : ''}${esc([c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' '))}</button>`; }).join('')}` : '');
+      return `<button type="button" class="chip brush-pick" data-brush-pick="${esc(st.id)}" data-brush="${esc(c.id)}" aria-pressed="${pick === c}" title="${pick === c ? (brushDefault(st) === c ? 'Your default for this step' : brushKind(st, mine) === c ? `Your default ${cosTypeName(c).toLowerCase()}` : 'Suggested: tap to make it your default for this step') : 'Make this your default for this step'}">${p ? `<img alt="" data-photo="${esc(p.id)}">` : ''}${brushKind(st, mine) === c ? '★ ' : ''}${esc([c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' '))}</button>`; }).join('')}` : '');
   };
   return `<div class="row"><span class="small muted">${shape ? `Placed for your <b>${esc(shape.name.toLowerCase())}</b> face.` : 'No face shape set yet: contour, bronzer, blush and highlight are placed for it once you pick one or take the quiz.'}</span><button type="button" class="btn ghost sm" data-tab="settings">${shape ? 'Change in Settings' : 'Set it in Settings'}</button></div>
     ${steps.length ? `<ol class="apply-list">${steps.map(({ st, name, what, hex, extra = [] }) => { const on = applySt.shown.has(st.id); return `<li class="${on ? 'on' : ''}">
@@ -575,7 +604,7 @@ function applyPane(l) {
       ${shape && st.shapes && st.shapes[shape.id] ? `<p class="small apply-shape"><b>For ${esc(shape.name.toLowerCase())} faces:</b> ${esc(st.shapes[shape.id])}</p>` : ''}
       ${st.tools.length ? `<div class="chips apply-tools"><span class="small muted">With</span>${tools(st)}</div>` : ''}
     </li>`; }).join('')}</ol>
-    <p class="small muted" style="margin:0">Tick a step to put it on the face (untick to take it off). Each step names the kind of brush; brushes you add under <i>Brushes and tools</i> on the Products tab are offered under it, one picked for you. Tap one to make it your default for that step.</p>`
+    <p class="small muted" style="margin:0">Tick a step to put it on the face (untick to take it off). Each step names the kind of brush; your brushes (the <i>Brushes</i> view) are offered under it, one picked for you: your default for that step, else your default brush of that kind (★), else the first. Tap one to make it your default for that step.</p>`
     : '<p class="small muted">Choose some colours first; the steps follow the parts of this look.</p>'}`;
 }
 // Face shape quiz: three looks in the mirror, hair pulled back. The shape matching most answers wins (the first on a tie)
