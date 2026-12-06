@@ -33,6 +33,18 @@
         "uniqueItems": true,
         "description": "Ids from cosmetic-types.json whose shades fit this zone; a group id (lips) takes every type in it."
       },
+      "not": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "description": "Type ids left out even though a group in types takes them (Lips leaves lip liners to Lip liner)."
+      },
+      "match": {
+        "type": "string",
+        "description": "Another zone's id: unless you pick this part yourself, it follows that zone's colour (Lip liner matches the lipstick: your closest liner, the same or a touch deeper, else a season colour to look for)."
+      },
       "from": {
         "enum": [
           "colours",
