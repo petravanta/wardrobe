@@ -210,16 +210,18 @@ function seasonScene(s) {
   }
   return `<g class="scene" aria-hidden="true">${sky}${art}</g>`;
 }
-function lookFace(l, big, shown) {
-  const z = id => shown && !shown.has(id) ? null : zoneHex((l.zones || {})[id]), f = (id, extra = '') => { const h = z(id); return h ? `fill="${esc(h)}" ${extra}` : shown ? 'fill="none"' : 'fill="none" stroke="var(--faint)" stroke-dasharray="3 3"'; };
-  const st = (id, w) => { const h = z(id); return h ? `stroke="${esc(h)}" stroke-width="${w}"` : shown ? 'stroke="none"' : `stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"`; };
-  const g = (id, inner) => `<g data-zone="${id}"${big && !shown ? ` class="fz${lookEd && lookEd.zone === id ? ' on' : ''}" role="button" tabindex="0" aria-label="${esc(kname('faceZones', id))}"` : ''}>${inner}</g>`;
+function lookFace(l, big, shown, clean) {
+  const z = id => shown && !shown.has(id) ? null : zoneHex((l.zones || {})[id]), f = (id, extra = '') => { const h = z(id); return h ? `fill="${esc(h)}" ${extra}` : shown || clean ? 'fill="none"' : 'fill="none" stroke="var(--faint)" stroke-dasharray="3 3"'; };
+  const st = (id, w) => { const h = z(id); return h ? `stroke="${esc(h)}" stroke-width="${w}"` : shown || clean ? 'stroke="none"' : `stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"`; };
+  const g = (id, inner) => `<g data-zone="${id}"${big && !shown && !clean ? ` class="fz${lookEd && lookEd.zone === id ? ' on' : ''}" role="button" tabindex="0" aria-label="${esc(kname('faceZones', id))}"` : ''}>${inner}</g>`;
   const ink = 'stroke="var(--muted)" stroke-linecap="round" fill="none"';
   // Mascara has no part of its own: once How to apply shows its step, the lashes come out darker and fuller
-  const lashOn = !!(shown && shown.has('mascara')), lash = op => lashOn ? `stroke="${esc(MASCARA_HEX())}" stroke-linecap="round" fill="none" stroke-width="2" opacity=".9"` : `${ink} stroke-width="1.2" opacity="${op}"`;
+  const lashOn = !shown || shown.has('mascara'), lash = op => lashOn ? `stroke="${esc(MASCARA_HEX())}" stroke-linecap="round" fill="none" stroke-width="1.8" opacity=".9"` : `stroke="${esc(avatarColours(l).hair)}" stroke-linecap="round" fill="none" stroke-width="1.2" opacity="${op}"`;
   // Eyes closed, as on a make-up artist's face chart: the whole lid shows, the lash line carries the liner
   // Liner sits under the open eye and over the lid when closed. d is -1 for the eye on the left, 1 on the right: the outer corner is cx + d*21
-  const linerG = (cx, d) => `${g('liner', `<path d="M${cx - d * 21} 131 Q${cx} 141 ${cx + d * 21} 131 ${l.linerStyle === 'wing' ? `L${cx + d * 34} 121` : `L${cx + d * 27} 127`}" fill="none" ${st('liner', 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`)}`;
+  const linerG = (cx, d) => `${g('liner', `<path d="M${cx - d * 21} 131 Q${cx} 141 ${cx + d * 21} 131 ${l.linerStyle === 'wing' ? (z('liner') ? '' : `Q${cx + d * 31} 129 ${cx + d * 38} 121`) : `L${cx + d * 27} 127`}" fill="none" ${st('liner', 2.5)} stroke-linecap="round" stroke-linejoin="round"/>${l.linerStyle === 'wing' && z('liner') ? wing(cx + d * 19.5, d) : ''}`)}`;
+  // The wing: a tapered flick from the outer corner, curving up and out (x0 is the corner)
+  const wing = (x0, d) => `<path d="M${x0 - d * 2} 129.4 Q${x0 + d * 10} 128.6 ${x0 + d * 19} 120.5 Q${x0 + d * 12} 131.6 ${x0 - d * 1} 133.2Z" fill="${esc(z('liner'))}" stroke="${esc(z('liner'))}" stroke-width=".6" stroke-linejoin="round"/>`;
   // The lid is a wash, densest at the lash line and fading up; the crease a blended shadow (never flat paint, even in black)
   const smoky = l.lidStyle === 'smoky' || l.linerStyle === 'smoky', lidId = cx => `lidH${smoky ? 's' : ''}${(z('lid') || '').slice(1)}${cx}`;
   const lidPath = (cx, d) => smoky ? `M${cx - d * 21} 131 Q${cx - d * 3} 106 ${cx + d * 26} 122 Q${cx + d * 24} 132 ${cx + d * 19} 134 Q${cx} 141 ${cx - d * 21} 131Z` : `M${cx - 21} 131 Q${cx} 112 ${cx + 21} 131 Q${cx} 141 ${cx - 21} 131Z`;
@@ -232,7 +234,7 @@ function lookFace(l, big, shown) {
     ${big ? `<g class="eye-open"><clipPath id="eyeClip${cx}"><path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z"/></clipPath>
       <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131 Q${cx} 141 ${cx - 19} 131Z" fill="#fbfaf8"/>
       <g clip-path="url(#eyeClip${cx})"><g class="iris" data-cx="${cx}"><circle cx="${cx}" cy="130" r="7" fill="${esc(av.eyes)}"/><circle cx="${cx}" cy="130" r="3" fill="#1a1a1a"/><circle cx="${cx + 2}" cy="128" r="1.3" fill="#fff"/></g></g>
-      <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - d * 19} 131 Q${cx} 118 ${cx + d * 19} 131 ${l.linerStyle === 'wing' ? `L${cx + d * 32} 121` : `L${cx + d * 25} 127`}" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${l.waterline ? `<path d="M${cx - 16} 133 Q${cx} 139.5 ${cx + 16} 133" fill="none" stroke="${esc(z('liner'))}" stroke-width="1.8" stroke-linecap="round"/>` : ''}` : ''}
+      <path d="M${cx - 19} 131 Q${cx} 118 ${cx + 19} 131" ${ink} stroke-width="1.8"/>${z('liner') ? `<path d="M${cx - d * 19} 131 Q${cx} 118 ${cx + d * 19} 131 ${l.linerStyle === 'wing' ? '' : `L${cx + d * 25} 127`}" fill="none" stroke="${esc(z('liner'))}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${l.linerStyle === 'wing' ? wing(cx + d * 19.5, d) : ''}${l.waterline ? `<path d="M${cx - 16} 133 Q${cx} 139.5 ${cx + 16} 133" fill="none" stroke="${esc(z('liner'))}" stroke-width="1.8" stroke-linecap="round"/>` : ''}` : ''}
       ${[-12, -4, 4, 12].map(x => `<path d="M${cx + x} ${124.5 + Math.abs(x) / 4} l${x / 5 + d * 1.5} ${lashOn ? -6 : -5}" ${lash('.7')}/>`).join('')}
       <path d="M${cx - 19} 131 Q${cx} 141 ${cx + 19} 131" ${ink} stroke-width="1" opacity=".5"/></g>` : ''}
     ${g('inner', `<circle cx="${cx - d * 21}" cy="131.5" r="3.4" ${z('inner') ? `fill="${esc(z('inner'))}" opacity=".8" filter="url(#fzLid)"` : big ? f('inner') : 'fill="none"'}/>`)}`;
@@ -258,14 +260,14 @@ function lookFace(l, big, shown) {
     <path d="M152 60 C140 50 118 40 96 40" fill="none" stroke="var(--surface)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
     ${g('contour', `<path d="M50 168 Q66 182 92 190" ${ps('contour', 13, .2)}/><path d="M190 168 Q174 182 148 190" ${ps('contour', 13, .2)}/>`)}
     ${g('bronze', `<ellipse cx="60" cy="112" rx="9" ry="22" transform="rotate(12 60 112)" ${pw('bronze', .2)}/><ellipse cx="180" cy="112" rx="9" ry="22" transform="rotate(-12 180 112)" ${pw('bronze', .2)}/>`)}
-    <path d="M64 108 Q84 97 106 104 M134 104 Q156 97 176 108" ${ink} stroke-width="2.4" opacity=".55"/>
+    <path d="M64 108 Q84 97 106 104 M134 104 Q156 97 176 108" stroke="${esc(av.hair)}" stroke-linecap="round" fill="none" stroke-width="2.8" opacity=".85"/>
     ${eye(86, -1)}${eye(154, 1)}
     <path d="M117 150 Q114 176 111 185 Q116 190 121 188" ${ink} stroke-width="1.4" opacity=".45"/>
     ${g('cheeks', `<ellipse cx="80" cy="176" rx="22" ry="15" transform="rotate(-12 80 176)" ${pw('cheeks', .26)}/><ellipse cx="160" cy="176" rx="22" ry="15" transform="rotate(12 160 176)" ${pw('cheeks', .26)}/>`)}
     ${g('highlight', `<ellipse cx="74" cy="158" rx="13" ry="4" transform="rotate(-12 74 158)" ${pw('highlight', .32)}/><ellipse cx="166" cy="158" rx="13" ry="4" transform="rotate(12 166 158)" ${pw('highlight', .32)}/><ellipse cx="120" cy="164" rx="2.5" ry="9" ${pw('highlight', .26)}/>`)}
     <path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z M100 212 Q120 230 140 212 Q120 217 100 212Z" fill="${esc(av.lips)}"/>
     ${g('lips', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 217 100 212Z" ${f('lips')}/><path d="M100 212 Q120 230 140 212 Q120 217 100 212Z" ${f('lips')}/>`)}
-    ${z('lipliner') || (big && !shown) ? g('lipliner', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 230 100 212Z" fill="none" ${z('lipliner') ? `stroke="${esc(z('lipliner'))}" stroke-width="1.4"` : 'stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 2"'} stroke-linejoin="round"/>`) : ''}
+    ${z('lipliner') || (big && !shown && !clean) ? g('lipliner', `<path d="M100 212 Q110 204 120 208 Q130 204 140 212 Q120 230 100 212Z" fill="none" ${z('lipliner') ? `stroke="${esc(z('lipliner'))}" stroke-width="1.4"` : 'stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 2"'} stroke-linejoin="round"/>`) : ''}
     </g>
     ${g('nails', `<g transform="translate(508 0) scale(-1 1)"><g transform="rotate(6 262 240) translate(262 286) scale(.84 1.1) translate(-262 -286)">
       <path d="M236 286 L236 274 C228 268 219 257 217.5 245 Q216.5 231 221.5 220 Q225.5 212 230.5 214.5 Q234.5 217 233.5 225 Q233.5 232 236 238 L236 198 Q236 190 242 190 Q248 190 248 198 L248 226 L250 226 L250 188 Q250 180 256 180 Q262 180 262 188 L262 226 L264 226 L264 192 Q264 184 270 184 Q276 184 276 192 L276 228 L278 228 L278 205 Q278 197 283 197 Q288 197 288 205 L288 262 Q288 276 283 286" fill="${esc(av.skin)}" ${ink} stroke-width="1.6"/>
@@ -314,14 +316,14 @@ function lookReview(l) {
   const style = id => id === 'liner' ? [l.linerStyle === 'wing' ? 'winged' : '', l.waterline ? 'waterline' : ''].filter(Boolean).join(', ') : id === 'lid' && l.lidStyle === 'smoky' ? 'smoky' : '';
   const rows = K.faceZones.map(fz => {
     const v = z[fz.id], h = zoneHex(v); if (!h) return null;
-    const st = K.application.find(x => x.zone === fz.id), b = st && brushPick(st), c = v.cos && cosById(v.cos), x = c && (c.shades || []).find(y => y.id === v.shade);
+    const c = v.cos && cosById(v.cos), x = c && (c.shades || []).find(y => y.id === v.shade);
     const what = v.find ? v.name || h : c ? [x && x.name, [c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' ')].filter(Boolean).join(' · ') : 'No longer in your make-up';
-    return `<li><i class="lz-sw" style="background:${esc(h)}"></i><span class="rev-part"><b>${esc(fz.name)}${style(fz.id) ? ` <span class="muted">(${esc(style(fz.id))})</span>` : ''}</b><span>${esc(what)}${v.find ? ' <span class="pill find">to look for</span>' : ''}${v.match ? ' <span class="muted">· matched</span>' : ''}</span>${b ? `<span class="muted">with ${esc([b.brand, b.name || cosTypeName(b)].filter(Boolean).join(' '))}</span>` : ''}</span></li>`;
+    return `<li><i class="lz-sw" style="background:${esc(h)}"></i><span class="rev-part"><b>${esc(fz.name)}${style(fz.id) ? ` <span class="muted">(${esc(style(fz.id))})</span>` : ''}</b><span>${esc(what)}${v.find ? ' <span class="pill find">to look for</span>' : ''}${v.match ? ' <span class="muted">· matched</span>' : ''}</span></span></li>`;
   }).filter(Boolean);
   const left = K.faceZones.filter(fz => z[fz.id] && z[fz.id].none).map(fz => fz.name.toLowerCase());
   const find = Object.values(z).filter(v => v && v.find).length;
   openDrawer(`<div class="look-review">
-    <div class="rev-head"><span class="rev-face">${lookFace(l)}</span><div><h2>${esc(l.name || 'This look')}</h2>
+    <div class="rev-head"><span class="rev-face">${lookFace(l, true, null, true)}<span class="row"><span class="grow"></span>${eyesBtn()}</span></span><div><h2>${esc(l.name || 'This look')}</h2>
       <p class="small muted">${esc([s && s.name, vb && vb.name].filter(Boolean).join(' · ') || 'No season or vibe')}${lookRev.saved ? '' : ' · not saved'}</p>
       ${find ? `<p class="small">${find} colour${find > 1 ? 's' : ''} to look for</p>` : ''}</div></div>
     ${rows.length ? `<ul class="rev-list">${rows.join('')}</ul>` : '<p class="small muted">No colours chosen yet.</p>'}
@@ -330,6 +332,7 @@ function lookReview(l) {
     ${l.notes ? `<p class="small rev-own"><b>Your notes:</b> ${esc(l.notes)}</p>` : ''}
     <div class="row op-actions"><button type="button" class="btn primary" data-rev-edit>Edit</button><button type="button" class="btn" data-rev-apply>How to apply</button></div>
   </div>`, 'review-panel');
+  faceWake();
 }
 
 /* The look editor: the face chart on one side, the zones on the other (like an outfit) */
