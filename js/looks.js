@@ -300,9 +300,36 @@ function renderLooks() {
     ${s ? '' : '<button type="button" class="btn sm" data-tab="colour">Find my season</button>'}<span class="grow"></span><button type="button" class="btn sm" data-look-act="out">Leave out${(o => { const n = o.zones.length + o.finishes.length + o.types.length; return n ? ` (${n})` : ''; })(lookOut())}</button></div>
   ${doc.looks.length ? `<ul class="grid look-grid">${[...doc.looks].sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(l => {
       const find = Object.values(l.zones || {}).filter(v => v && v.find).length, ls = K.byId.colourSeasons.get(l.season);
-      return `<li><button type="button" class="card" data-look="${esc(l.id)}"><span class="ph look-ph">${lookFace(l)}</span><span class="cap"><b>${esc(l.name || 'Look')}</b><span>${esc([ls && ls.name, vibeOf(l) && vibeOf(l).name, find ? `${find} to look for` : ''].filter(Boolean).join(' · '))}</span></span></button></li>`;
+      return `<li class="look-li"><button type="button" class="btn sm look-rev-btn" data-look-review="${esc(l.id)}" title="A one-screen summary of this look">Review</button><button type="button" class="card" data-look="${esc(l.id)}"><span class="ph look-ph">${lookFace(l)}</span><span class="cap"><b>${esc(l.name || 'Look')}</b><span>${esc([ls && ls.name, vibeOf(l) && vibeOf(l).name, find ? `${find} to look for` : ''].filter(Boolean).join(' · '))}</span></span></button></li>`;
     }).join('')}</ul>`
     : '<div class="empty">No looks yet. A look is a face palette, a colour each for lips, cheeks, eyes and nails, picked from your make-up or suggested from your colour season. Tap <i>New look</i> and pick a starting point.</div>'}`;
+}
+
+/* Review: a look on one screen, read-only. The face, one line per part (colour, what it is, the brush you'd use),
+   the styles, the notes, and what's left to look for. lookRev holds the look (a saved one, or the editor's unsaved draft) */
+let lookRev = null;
+function lookReview(l) {
+  l = lookMatch(l); lookRev = { look: l, saved: !!lookById(l.id) };
+  const z = l.zones || {}, s = K.byId.colourSeasons.get(l.season), vb = vibeOf(l);
+  const style = id => id === 'liner' ? [l.linerStyle === 'wing' ? 'winged' : '', l.waterline ? 'waterline' : ''].filter(Boolean).join(', ') : id === 'lid' && l.lidStyle === 'smoky' ? 'smoky' : '';
+  const rows = K.faceZones.map(fz => {
+    const v = z[fz.id], h = zoneHex(v); if (!h) return null;
+    const st = K.application.find(x => x.zone === fz.id), b = st && brushPick(st), c = v.cos && cosById(v.cos), x = c && (c.shades || []).find(y => y.id === v.shade);
+    const what = v.find ? v.name || h : c ? [x && x.name, [c.brand, c.name || cosTypeName(c)].filter(Boolean).join(' ')].filter(Boolean).join(' · ') : 'No longer in your make-up';
+    return `<li><i class="lz-sw" style="background:${esc(h)}"></i><span class="rev-part"><b>${esc(fz.name)}${style(fz.id) ? ` <span class="muted">(${esc(style(fz.id))})</span>` : ''}</b><span>${esc(what)}${v.find ? ' <span class="pill find">to look for</span>' : ''}${v.match ? ' <span class="muted">· matched</span>' : ''}</span>${b ? `<span class="muted">with ${esc([b.brand, b.name || cosTypeName(b)].filter(Boolean).join(' '))}</span>` : ''}</span></li>`;
+  }).filter(Boolean);
+  const left = K.faceZones.filter(fz => z[fz.id] && z[fz.id].none).map(fz => fz.name.toLowerCase());
+  const find = Object.values(z).filter(v => v && v.find).length;
+  openDrawer(`<div class="look-review">
+    <div class="rev-head"><span class="rev-face">${lookFace(l)}</span><div><h2>${esc(l.name || 'This look')}</h2>
+      <p class="small muted">${esc([s && s.name, vb && vb.name].filter(Boolean).join(' · ') || 'No season or vibe')}${lookRev.saved ? '' : ' · not saved'}</p>
+      ${find ? `<p class="small">${find} colour${find > 1 ? 's' : ''} to look for</p>` : ''}</div></div>
+    ${rows.length ? `<ul class="rev-list">${rows.join('')}</ul>` : '<p class="small muted">No colours chosen yet.</p>'}
+    ${left.length ? `<p class="small muted">Left out: ${esc(left.join(', '))}.</p>` : ''}
+    ${lookNotesHtml(l)}
+    ${l.notes ? `<p class="small rev-own"><b>Your notes:</b> ${esc(l.notes)}</p>` : ''}
+    <div class="row op-actions"><button type="button" class="btn primary" data-rev-edit>Edit</button><button type="button" class="btn" data-rev-apply>How to apply</button></div>
+  </div>`, 'review-panel');
 }
 
 /* The look editor: the face chart on one side, the zones on the other (like an outfit) */
@@ -333,7 +360,7 @@ function lookForm(l, zone) {
     <form class="form" id="lookForm">
       <label class="field">Notes<textarea id="lkNotes" rows="2" placeholder="When to wear it, what it goes with…">${esc(l.notes || '')}</textarea></label>
       ${wordsField(l)}
-      <div class="row op-actions"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-look-apply>How to apply</button>${saved ? `<span style="flex:1"></span><button type="button" class="btn danger" data-look-del="${esc(l.id)}">Delete</button>` : ''}</div>
+      <div class="row op-actions"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-look-apply>How to apply</button><button type="button" class="btn" data-look-review>Review</button>${saved ? `<span style="flex:1"></span><button type="button" class="btn danger" data-look-del="${esc(l.id)}">Delete</button>` : ''}</div>
     </form>
   </div>`, 'outfit-panel');
   faceWake();
@@ -672,6 +699,9 @@ document.addEventListener('click', e => {
   const d = t.dataset;
   if (d.look && !t.closest('#layer')) { lookEd = null; return lookForm(structuredClone(lookById(d.look))); }
   if (d.avatarReset) { const a = { ...(doc.settings.avatar || {}) }; delete a[d.avatarReset]; setSetting('avatar', a); return render(); }
+  if (d.lookReview !== undefined) { const l = d.lookReview ? lookById(d.lookReview) : lookEd && lookRead(); lookEd = null; return l && lookReview(structuredClone(l)); }
+  if (d.revEdit !== undefined && lookRev) { const l = lookRev.look; lookRev = null; lookEd = null; return lookForm(structuredClone(l)); }
+  if (d.revApply !== undefined && lookRev) { const { look } = lookRev; lookRev = null; applySt = { id: look.id, draft: look, shown: new Set(), quiz: null }; closeDrawer(); return setCosF('view', 'apply'); }
   if (d.lookApply !== undefined && lookEd) { applySt = { id: lookEd.look.id, draft: lookRead(), shown: new Set(), quiz: null }; lookEd = null; closeDrawer(); return setCosF('view', 'apply'); }
   if (d.applyEdit !== undefined) { const l = applyLook(); lookEd = null; return l && lookForm(structuredClone(l)); }
   if (d.applyAll) { const l = applyLook(); applySt.shown = d.applyAll === 'show' && l ? new Set(K.application.map(x => x.id)) : new Set(); return render(); }
