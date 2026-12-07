@@ -75,6 +75,17 @@
 @media (max-width:560px){.st-hero{flex-direction:column;align-items:center}.st-fig-lg{width:300px}}
 .st-glance{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .linkish{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+.es-gallery{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.es-gallery{gap:5px}}
+.st-yours.es-second{background:var(--muted)}
+.es-bars{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-width:520px}
+.es-bars li{display:grid;grid-template-columns:76px 1fr 72px;gap:8px;align-items:center;font-size:13px}
+.es-bars i{display:block;height:8px;border-radius:4px;background:linear-gradient(var(--line),var(--line)) 0 0/100% 100%;position:relative;overflow:hidden}
+.es-bars i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--muted);border-radius:4px}
+.es-bars li.on{font-weight:600}.es-bars li.on i::after{background:var(--accent)}
+.es-blend{border-left:3px solid var(--accent);padding-left:12px}
+.es-blend h3{margin:0}.es-blend p{margin:0}
+@media (max-width:560px){nav.subtabs.st-views{gap:0}nav.tabs.subtabs.st-views button{padding:6px 5px 7px;font-size:12.5px}}
 .st-about{text-align:center;max-width:60ch;margin:4px auto 0}
 .cs-photo{position:relative;margin:12px 0}
 .cs-photo canvas{display:block;width:100%;height:auto;border-radius:var(--r);cursor:crosshair;touch-action:manipulation}

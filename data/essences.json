@@ -1,0 +1,394 @@
+[
+  {
+    "id": "dramatic", "name": "Dramatic", "energy": "yang",
+    "essence": "Bold, striking, larger than life.",
+    "summary": "People notice you from across a room. Your presence is intense and a little regal, and clothes look right when they match that charge: strong shapes, high contrast and one clear statement.",
+    "keywords": ["Striking", "Intense", "Commanding", "Sleek"],
+    "lines": ["Strong, clean silhouettes with a clear edge", "Long vertical lines and bold proportions", "Statement shoulders, capes and sweeping hems", "Asymmetric and architectural shapes"],
+    "fabrics": ["Crisp or glossy surfaces: leather, satin, structured wool", "Heavy drape that falls in a straight line", "Strong textures, one at a time"],
+    "details": ["One oversized accessory instead of several small ones", "Sleek, pulled-back hair or a sharp cut", "Metal that looks sculpted rather than dainty", "A dark lip or a graphic line of liner"],
+    "harder": ["Sweet, fussy trims such as little bows", "Washed-out, low-contrast outfits", "Lots of small accessories competing for attention"],
+    "blend": ["A sharper edge: one structured or graphic piece", "More contrast than your main essence would choose", "A single bold accessory"],
+    "patterns": {
+      "scale": "large",
+      "summary": "Big, graphic and high contrast, or none at all. A print should look deliberate from across the room.",
+      "try": ["Bold abstract and geometric prints", "Animal print in a large scale or an unexpected colour", "Colour blocking in two or three strong colours"],
+      "skip": ["Tiny florals and ditsy prints", "Faded, low-contrast prints that look tired on you"]
+    },
+    "outfits": [
+      {"id": "one-colour", "name": "One-colour statement", "when": "Anywhere you want presence",
+        "pieces": [
+          {"label": "Close top or bodysuit in a dark solid", "types": ["bodysuit", "t-shirt", "jumper", "tops"]},
+          {"label": "Wide or straight trousers in the same colour", "types": ["trousers"]},
+          {"label": "Long coat or cape", "types": ["coat", "cape", "trench-coat"]},
+          {"label": "One big piece of jewellery", "types": ["earrings", "necklace", "bracelet"]}
+        ],
+        "tip": "Keep everything one colour and let the coat or the jewellery be the event."},
+      {"id": "power-tailoring", "name": "Power tailoring", "when": "Work",
+        "pieces": [
+          {"label": "Strong-shouldered blazer", "types": ["blazer"]},
+          {"label": "Sleek shirt or top", "types": ["shirt", "bodysuit", "tops"]},
+          {"label": "Sharp trousers or a long pencil skirt", "types": ["trousers", "skirt"]},
+          {"label": "Pointed heels or boots", "types": ["heels", "boots"]}
+        ],
+        "tip": "Make the shoulders the most defined thing in the room."},
+      {"id": "after-dark", "name": "After dark", "when": "Going out",
+        "pieces": [
+          {"label": "Column or one-shoulder dress, or a sleek jumpsuit", "types": ["dress", "jumpsuit"]},
+          {"label": "Leather or sharp cropped jacket", "types": ["leather-jacket", "jacket"]},
+          {"label": "Statement earrings", "types": ["earrings"]},
+          {"label": "Heels or sleek boots", "types": ["heels", "boots"]}
+        ],
+        "tip": "A high slit, one bare shoulder or a diagonal hem adds drama without adding fuss."}
+    ],
+    "traits": {"length": 0.9, "breadth": 0, "sharp": 0.9, "soft": -0.6},
+    "figure": {
+      "hair": "short",
+      "colours": ["#16161b", "#e9e6e1", "#a3122a"],
+      "looks": [
+        {"outfit": "one-colour", "alt": "black top and wide black trousers under a long open coat in the same black, with long earrings",
+          "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "top", "c": "a", "len": "hip", "sleeve": "long", "neck": "high"}, {"g": "shoes", "c": "a", "kind": "boots", "pointed": true}, {"g": "coat", "c": "a", "len": "ankle", "open": true, "sharp": true, "ease": 2.5}, {"g": "earrings", "c": "c", "long": true, "len": 12}]},
+        {"outfit": "power-tailoring", "alt": "strong-shouldered black blazer over a white shirt, narrow trousers and pointed heels",
+          "pieces": [{"g": "trousers", "c": "a", "cut": "slim"}, {"g": "shoes", "c": "a", "kind": "heels"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "sharp": true, "ease": 2}]},
+        {"outfit": "after-dark", "alt": "red floor-length column dress under a cropped black jacket, long earrings",
+          "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "c", "len": "maxi", "flare": 0.1, "neck": "v", "slit": true, "ease": 0.3}, {"g": "coat", "c": "a", "len": "waist", "open": true, "sharp": true, "ease": 1.5}, {"g": "earrings", "c": "b", "long": true, "len": 12}]}
+      ]
+    }
+  },
+  {
+    "id": "natural", "name": "Natural", "energy": "yang",
+    "essence": "Relaxed, earthy, effortless.",
+    "summary": "You look most like yourself when nothing looks forced. There is an open, outdoorsy ease about you, and clothes suit you best when they have room to move and a texture you'd want to touch.",
+    "keywords": ["Relaxed", "Approachable", "Free", "Grounded"],
+    "lines": ["Easy, unconstructed shapes with some room in them", "Relaxed tailoring: soft shoulders, rolled sleeves", "Layers that look thrown on, not arranged", "Straight or loose trousers and long skirts that swing"],
+    "fabrics": ["Textured naturals: linen, raw cotton, chunky knits, suede", "Denim with a little wear in it", "Matte surfaces rather than shine"],
+    "details": ["Natural materials: wood, leather, stone, hammered metal", "Hair that looks touched by the wind", "Shoes you can actually walk in"],
+    "harder": ["Stiff, precise suiting that looks too careful", "Delicate lace and frills", "High shine and lots of polish at once"],
+    "blend": ["A looser fit or a relaxed outer layer", "One textured or natural-fibre piece", "Less polish: rolled sleeves, an undone top button"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Organic and a little irregular: patterns that come from nature or look made by hand.",
+      "try": ["Plaids and soft checks", "Leaf and botanical prints", "Block prints and hand-drawn motifs"],
+      "skip": ["Very precise, glossy geometrics", "Tiny, prim prints"]
+    },
+    "outfits": [
+      {"id": "weekend-layers", "name": "Weekend layers", "when": "Everyday",
+        "pieces": [
+          {"label": "Soft tee or a chunky knit", "types": ["t-shirt", "jumper"]},
+          {"label": "Jeans with some ease", "types": ["jeans", "trousers"]},
+          {"label": "Overshirt, cardigan or utility jacket", "types": ["shirt", "cardigan", "jacket"]},
+          {"label": "Boots or sneakers", "types": ["boots", "sneakers"]}
+        ],
+        "tip": "Push the sleeves up and leave the top layer open."},
+      {"id": "relaxed-polish", "name": "Relaxed polish", "when": "Work",
+        "pieces": [
+          {"label": "Linen or cotton shirt", "types": ["shirt", "blouse"]},
+          {"label": "Wide, easy trousers", "types": ["trousers"]},
+          {"label": "Unstructured blazer or a long cardigan", "types": ["blazer", "cardigan"]},
+          {"label": "Leather flats or lace-ups", "types": ["flats", "derby"]}
+        ],
+        "tip": "Choose one piece with visible texture so the outfit doesn't look stiff."},
+      {"id": "earthy-evening", "name": "Earthy evening", "when": "Dinner or a party",
+        "pieces": [
+          {"label": "Midi or maxi skirt, or a dress with movement", "types": ["skirt", "dress"]},
+          {"label": "Chunky knit or suede jacket", "types": ["jumper", "jacket"]},
+          {"label": "Jewellery in natural materials", "types": ["necklace", "earrings", "bracelet"]},
+          {"label": "Boots or sandals", "types": ["boots", "sandals"]}
+        ],
+        "tip": "Dress it up with a richer fabric, not with stiffness."}
+    ],
+    "traits": {"length": 0.4, "breadth": 0.7, "sharp": -0.3, "soft": -0.2},
+    "figure": {
+      "hair": "long",
+      "colours": ["#5f6b4a", "#c9b79a", "#8a5a3b"],
+      "looks": [
+        {"outfit": "weekend-layers", "alt": "cream tee and straight jeans under an open olive overshirt, brown boots",
+          "pieces": [{"g": "trousers", "c": "#4d6a8c", "cut": "straight"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "short", "neck": "scoop"}, {"g": "shoes", "c": "c", "kind": "boots"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "ease": 3, "lapels": false}]},
+        {"outfit": "relaxed-polish", "alt": "sand linen shirt, wide olive trousers and an open soft brown blazer, flat shoes",
+          "pieces": [{"g": "trousers", "c": "a", "cut": "wide"}, {"g": "shoes", "c": "c", "kind": "flats"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "long", "neck": "collar", "collar": "#c9b79a", "ease": 1.6}, {"g": "coat", "c": "c", "len": "thigh", "open": true, "ease": 2.8}]},
+        {"outfit": "earthy-evening", "alt": "rust maxi skirt with a loose cream knit, boots and a wooden pendant",
+          "pieces": [{"g": "shoes", "c": "c", "kind": "boots"}, {"g": "skirt", "c": "c", "len": "maxi", "flare": 0.6}, {"g": "top", "c": "b", "len": "hip", "sleeve": "long", "neck": "high", "ease": 2.2, "sleeveW": 1.6}, {"g": "necklace", "c": "#7a5a3a", "long": true}]}
+      ]
+    }
+  },
+  {
+    "id": "classic", "name": "Classic", "energy": "balanced",
+    "essence": "Polished, balanced, timeless.",
+    "summary": "You give an impression of calm competence: put together, even and easy to trust. Clothes look best when they are well cut and quietly elegant, with nothing pushed to an extreme.",
+    "keywords": ["Elegant", "Composed", "Refined", "Timeless"],
+    "lines": ["Tailored, symmetrical shapes with a defined but easy waist", "Knee-length skirts and straight or tapered trousers", "Matching sets and coordinated colours", "Clean necklines: crew, boat or a neat collar"],
+    "fabrics": ["Smooth, good-quality weaves: wool crepe, fine knits, silk", "Medium weight that holds its shape without stiffness", "A subtle sheen at most"],
+    "details": ["Pearls, or simple gold or silver", "A structured bag, classic pumps or loafers", "Neat, groomed hair"],
+    "harder": ["Extremes of any kind: very oversized, very tight, very distressed", "Loud, clashing prints", "Trend pieces that date quickly"],
+    "blend": ["A neater finish: a pressed collar, a cleaner shape", "Coordinated colours instead of contrast", "One timeless piece, such as a trench or pearls"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Orderly and refined: patterns that would look right in almost any decade.",
+      "try": ["Pinstripes, fine checks and houndstooth", "Small, evenly spaced dots", "Tonal or two-colour prints"],
+      "skip": ["Wild, chaotic abstracts", "Neon or very busy prints"]
+    },
+    "outfits": [
+      {"id": "polished-office", "name": "Polished office", "when": "Work",
+        "pieces": [
+          {"label": "Fitted blazer", "types": ["blazer"]},
+          {"label": "Silk blouse or fine knit", "types": ["blouse", "jumper", "shirt"]},
+          {"label": "Tailored trousers or a knee-length skirt", "types": ["trousers", "skirt"]},
+          {"label": "Pumps or loafers", "types": ["heels", "flats", "derby"]}
+        ],
+        "tip": "Two or three colours that go together quietly look more expensive than one bold one."},
+      {"id": "weekend-classic", "name": "Weekend classic", "when": "Everyday",
+        "pieces": [
+          {"label": "Crisp shirt or striped tee", "types": ["shirt", "t-shirt"]},
+          {"label": "Straight, dark jeans", "types": ["jeans", "trousers"]},
+          {"label": "Trench or a neat coat", "types": ["trench-coat", "coat"]},
+          {"label": "Clean flats, loafers or plain sneakers", "types": ["flats", "derby", "sneakers"]}
+        ],
+        "tip": "Keep everything fitting well; a casual outfit stays classic through its fit."},
+      {"id": "little-dress", "name": "The little dress", "when": "Dinner or an event",
+        "pieces": [
+          {"label": "Sheath or fit-and-flare dress", "types": ["dress"]},
+          {"label": "Tailored jacket or fine cardigan", "types": ["jacket", "cardigan", "blazer"]},
+          {"label": "Pearls or simple studs", "types": ["necklace", "earrings"]},
+          {"label": "Mid heels", "types": ["heels"]}
+        ],
+        "tip": "One quality accessory is enough."}
+    ],
+    "traits": {"length": 0.1, "breadth": -0.1, "sharp": 0.1, "soft": 0.1},
+    "figure": {
+      "hair": "bob",
+      "colours": ["#22304a", "#f2ede4", "#b4936a"],
+      "looks": [
+        {"outfit": "polished-office", "alt": "navy blazer over a cream blouse, navy knee-length skirt and pumps",
+          "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "skirt", "c": "a", "len": "knee", "flare": 0}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "high"}, {"g": "coat", "c": "a", "len": "hip", "open": true, "ease": 1.5}, {"g": "earrings", "c": "#e8e2d6", "r": 2}]},
+        {"outfit": "weekend-classic", "alt": "striped tee and dark straight jeans under a camel trench, loafers",
+          "pieces": [{"g": "trousers", "c": "#2b3550", "cut": "straight"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "long", "neck": "high", "stripes": "#22304a"}, {"g": "shoes", "c": "#5a4632", "kind": "flats"}, {"g": "coat", "c": "c", "len": "knee", "open": true, "belt": "#9a7b55"}]},
+        {"outfit": "little-dress", "alt": "navy knee-length sheath dress, pearls and mid heels",
+          "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "knee", "flare": 0.15, "neck": "scoop", "sleeve": "short"}, {"g": "necklace", "c": "#f4efe6", "pearls": true}]}
+      ]
+    }
+  },
+  {
+    "id": "gamine", "name": "Gamine", "energy": "yang",
+    "essence": "Playful, spirited, full of spark.",
+    "summary": "There's a quick, mischievous energy to you, a sense that something fun is about to happen. Clothes suit you when they are crisp and a bit cheeky: cropped, contrasting and with a twist.",
+    "keywords": ["Lively", "Cheeky", "Quick", "Spirited"],
+    "lines": ["Cropped and shorter lengths", "Contrast between top and bottom", "Neat, fitted pieces with a playful detail", "Mixing a boyish piece with a sweet one"],
+    "fabrics": ["Crisp cottons, light denim, fine knits", "Leather and patent in small doses", "Firm fabrics that hold small, neat shapes"],
+    "details": ["Loafers, graphic flats or chunky sneakers", "A bold small accessory: a beret, statement glasses, a bright bag", "Short or choppy hair, or a strong fringe"],
+    "harder": ["Long, heavy, flowing layers", "Very soft, sweeping drapes", "Head to toe in one quiet colour"],
+    "blend": ["A crop, a turned-up hem or a shorter length", "One playful contrast: colour, stripe or check", "A cheeky accessory"],
+    "patterns": {
+      "scale": "small",
+      "summary": "Bright and graphic, with crisp edges and plenty of contrast.",
+      "try": ["Breton stripes and gingham", "Polka dots and small checks", "Colour blocking and pop-art prints"],
+      "skip": ["Large, blurry florals", "Long, sweeping paisleys"]
+    },
+    "outfits": [
+      {"id": "stripes-and-crop", "name": "Stripes and crop", "when": "Everyday",
+        "pieces": [
+          {"label": "Striped top", "types": ["t-shirt", "tops"]},
+          {"label": "Cropped trousers or straight jeans", "types": ["trousers", "jeans"]},
+          {"label": "Short jacket", "types": ["jacket", "leather-jacket"]},
+          {"label": "Loafers or sneakers", "types": ["flats", "derby", "sneakers"]}
+        ],
+        "tip": "Show a little ankle: it keeps the outfit light on its feet."},
+      {"id": "mini-and-tights", "name": "Mini and tights", "when": "Going out",
+        "pieces": [
+          {"label": "Mini skirt or shift dress", "types": ["skirt", "dress"]},
+          {"label": "Fitted knit or shirt", "types": ["jumper", "shirt", "tops"]},
+          {"label": "Coloured or opaque tights", "types": ["tights"]},
+          {"label": "Ankle boots or strap flats", "types": ["boots", "flats"]}
+        ],
+        "tip": "Pick one surprise colour and repeat it once, in the tights or the bag."},
+      {"id": "smart-twist", "name": "Smart with a twist", "when": "Work",
+        "pieces": [
+          {"label": "Cropped blazer or jacket", "types": ["blazer", "jacket"]},
+          {"label": "Crisp shirt", "types": ["shirt", "blouse"]},
+          {"label": "Slim or cropped trousers", "types": ["trousers"]},
+          {"label": "One bright accessory", "types": ["bag", "belt", "hat", "scarf"]}
+        ],
+        "tip": "Keep the tailoring neat and put the fun in one detail."}
+    ],
+    "traits": {"length": -0.7, "breadth": -0.2, "sharp": 0.6, "soft": -0.1},
+    "figure": {
+      "hair": "short",
+      "colours": ["#151a2a", "#f6f3ec", "#e8b51e"],
+      "looks": [
+        {"outfit": "stripes-and-crop", "alt": "navy and white striped top, cropped black trousers, short yellow jacket and flats",
+          "pieces": [{"g": "trousers", "c": "a", "cut": "slim", "len": "crop"}, {"g": "shoes", "c": "a", "kind": "flats"}, {"g": "top", "c": "b", "len": "hip", "sleeve": "long", "neck": "high", "stripes": "#151a2a"}, {"g": "coat", "c": "c", "len": "waist", "open": true, "ease": 1.5}]},
+        {"outfit": "mini-and-tights", "alt": "yellow mini skirt, close black knit, black tights and ankle boots",
+          "pieces": [{"g": "tights", "c": "a"}, {"g": "shoes", "c": "a", "kind": "boots"}, {"g": "skirt", "c": "c", "len": "mini", "flare": 0.3}, {"g": "top", "c": "a", "len": "waist", "sleeve": "long", "neck": "high"}]},
+        {"outfit": "smart-twist", "alt": "cropped black blazer over a white collared shirt, slim cropped trousers and a yellow belt",
+          "pieces": [{"g": "trousers", "c": "a", "cut": "slim", "len": "crop"}, {"g": "shoes", "c": "a", "kind": "flats"}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "belt", "c": "c"}, {"g": "coat", "c": "a", "len": "crop", "open": true, "sharp": true, "ease": 1.2}]}
+      ]
+    }
+  },
+  {
+    "id": "romantic", "name": "Romantic", "energy": "yin",
+    "essence": "Lush, warm, sensual.",
+    "summary": "You give off warmth and allure, and people feel drawn in. Clothes look best when they are soft and touchable and follow your shape gently, with a little luxury in the detail.",
+    "keywords": ["Alluring", "Warm", "Lush", "Luxurious"],
+    "lines": ["Soft draping that follows your shape", "A defined waist: wrap styles, belts, fit-and-flare", "Sweetheart, scoop and V necklines", "Flowing midi and maxi skirts"],
+    "fabrics": ["Silk, velvet, satin, cashmere", "Soft knits and fluid jersey", "Lace and sheer layers"],
+    "details": ["Ornate or sparkling jewellery", "Soft waves or curls with some volume", "A rich lip and a glow on the skin"],
+    "harder": ["Stiff, boxy shapes", "Severe minimalism and harsh lines", "Rough, heavy fabrics"],
+    "blend": ["A softer fabric or a touch of shine", "More shape at the waist", "One ornate detail: lace, a bow, some sparkle"],
+    "patterns": {
+      "scale": "medium",
+      "summary": "Soft and flowing: patterns with curves and blurred edges.",
+      "try": ["Rose and peony florals", "Watercolour and swirling prints", "Lace and burnout textures"],
+      "skip": ["Hard-edged geometrics", "Tight checks and stiff stripes"]
+    },
+    "outfits": [
+      {"id": "wrap-day", "name": "Wrap dress day", "when": "Everyday or work",
+        "pieces": [
+          {"label": "Wrap dress", "types": ["dress"]},
+          {"label": "Soft cardigan", "types": ["cardigan"]},
+          {"label": "Heels or heeled boots", "types": ["heels", "boots"]},
+          {"label": "A little sparkle", "types": ["earrings", "necklace"]}
+        ],
+        "tip": "Let the waist show, even under a layer."},
+      {"id": "silk-and-cashmere", "name": "Silk and cashmere", "when": "Work",
+        "pieces": [
+          {"label": "Silk blouse", "types": ["blouse"]},
+          {"label": "Draped skirt or fluid trousers", "types": ["skirt", "trousers"]},
+          {"label": "Belted coat", "types": ["coat", "trench-coat"]},
+          {"label": "Heels", "types": ["heels"]}
+        ],
+        "tip": "Choose fabrics that move when you do."},
+      {"id": "velvet-evening", "name": "Velvet evening", "when": "Going out",
+        "pieces": [
+          {"label": "Velvet or satin dress", "types": ["dress"]},
+          {"label": "Statement earrings", "types": ["earrings"]},
+          {"label": "Strappy heels", "types": ["heels", "sandals"]},
+          {"label": "Small embellished bag", "types": ["bag"]}
+        ],
+        "tip": "Deep jewel colours and soft shine are made for you."}
+    ],
+    "traits": {"length": -0.3, "breadth": 0, "sharp": -0.6, "soft": 1},
+    "figure": {
+      "hair": "long",
+      "colours": ["#7a1f3a", "#ecc9c3", "#c9a44c"],
+      "looks": [
+        {"outfit": "wrap-day", "alt": "burgundy wrap dress with a soft blush cardigan, heels and drop earrings",
+          "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "dress", "c": "a", "len": "knee", "flare": 0.5, "wrap": true, "neck": "v", "sleeve": "short"}, {"g": "coat", "c": "b", "len": "hip", "open": true, "ease": 2, "lapels": false}, {"g": "earrings", "c": "c", "long": true, "len": 7}]},
+        {"outfit": "silk-and-cashmere", "alt": "blush silk blouse, burgundy flowing midi skirt and a belted gold coat",
+          "pieces": [{"g": "shoes", "c": "a", "kind": "heels"}, {"g": "skirt", "c": "a", "len": "midi", "flare": 0.6}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "v"}, {"g": "coat", "c": "c", "len": "knee", "open": true, "belt": "#a8873c", "ease": 2.2}]},
+        {"outfit": "velvet-evening", "alt": "burgundy velvet midi dress with a scoop neck, strappy heels and gold earrings",
+          "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "dress", "c": "a", "len": "midi", "flare": 0.4, "neck": "scoop", "sleeve": "none"}, {"g": "necklace", "c": "c"}, {"g": "earrings", "c": "c", "long": true, "len": 8}]}
+      ]
+    }
+  },
+  {
+    "id": "ingenue", "name": "Ingenue", "energy": "yin",
+    "essence": "Sweet, fresh, gentle.",
+    "summary": "You come across as open and kind, with a freshness that has nothing to do with age. Clothes suit you when they are light, neat and gently pretty: soft colours, rounded shapes and small sweet details.",
+    "keywords": ["Sweet", "Fresh", "Gentle", "Open"],
+    "lines": ["Rounded collars and soft, small shapes", "Fit-and-flare and A-line skirts", "Neat cardigans and short jackets", "Gentle gathers and a little puff in the sleeve"],
+    "fabrics": ["Light cottons, broderie and chambray", "Soft fine knits and mohair", "Light chiffon"],
+    "details": ["Bows, ribbons and small hair clips", "Dainty jewellery: a small pendant, little studs", "Ballet flats and strap shoes"],
+    "harder": ["Heavy, dark, severe looks", "Hard-edged tailoring and big hardware", "Very bold or aggressive prints"],
+    "blend": ["A small sweet detail: a bow, a rounded collar", "A lighter, fresher colour", "Smaller, gentler jewellery"],
+    "patterns": {
+      "scale": "small",
+      "summary": "Small, pretty and light-hearted.",
+      "try": ["Ditsy florals", "Gingham and small dots", "Little hearts, cherries and other cheerful motifs"],
+      "skip": ["Large, dark abstracts", "Harsh, high-contrast animal print"]
+    },
+    "outfits": [
+      {"id": "cardigan-and-skirt", "name": "Cardigan and skirt", "when": "Everyday",
+        "pieces": [
+          {"label": "Fine cardigan", "types": ["cardigan"]},
+          {"label": "Light blouse, ideally with a rounded collar", "types": ["blouse", "shirt"]},
+          {"label": "A-line skirt", "types": ["skirt"]},
+          {"label": "Ballet flats", "types": ["flats"]}
+        ],
+        "tip": "Button the cardigan halfway or tie it at the shoulders."},
+      {"id": "sundress", "name": "Sundress", "when": "Warm days",
+        "pieces": [
+          {"label": "Floral or gingham dress", "types": ["dress"]},
+          {"label": "Cropped denim jacket or cardigan", "types": ["jacket", "cardigan"]},
+          {"label": "Sandals or flats", "types": ["sandals", "flats"]},
+          {"label": "Small pendant or studs", "types": ["necklace", "earrings"]}
+        ],
+        "tip": "Keep the colours light and let the print do the talking."},
+      {"id": "sweet-and-smart", "name": "Sweet and smart", "when": "Work",
+        "pieces": [
+          {"label": "Short soft jacket", "types": ["jacket", "blazer"]},
+          {"label": "Soft knit or blouse", "types": ["jumper", "blouse"]},
+          {"label": "A-line skirt or neat trousers", "types": ["skirt", "trousers"]},
+          {"label": "Strap flats or low heels", "types": ["flats", "heels"]}
+        ],
+        "tip": "Soften tailoring with a pale colour or a rounded neckline."}
+    ],
+    "traits": {"length": -0.6, "breadth": -0.3, "sharp": -0.6, "soft": 0.5},
+    "figure": {
+      "hair": "bob",
+      "colours": ["#f2c6cf", "#fbf7f1", "#9cbbd9"],
+      "looks": [
+        {"outfit": "cardigan-and-skirt", "alt": "pink cardigan over a white blouse, pale blue A-line skirt and flats",
+          "pieces": [{"g": "shoes", "c": "#c98a96", "kind": "flats"}, {"g": "skirt", "c": "c", "len": "knee", "flare": 0.6}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "collar", "collar": "#ffffff"}, {"g": "coat", "c": "a", "len": "waist", "open": true, "ease": 1.2, "lapels": false}]},
+        {"outfit": "sundress", "alt": "pale blue sundress with a scoop neck, sandals and a small pendant",
+          "pieces": [{"g": "shoes", "c": "#d9b38c", "kind": "flats"}, {"g": "dress", "c": "c", "len": "knee", "flare": 0.7, "neck": "scoop", "sleeve": "short"}, {"g": "belt", "c": "b"}, {"g": "necklace", "c": "#c9a44c"}]},
+        {"outfit": "sweet-and-smart", "alt": "short pink jacket over a cream knit, pale blue skirt and low heels",
+          "pieces": [{"g": "shoes", "c": "#9cbbd9", "kind": "heels"}, {"g": "skirt", "c": "c", "len": "knee", "flare": 0.4}, {"g": "top", "c": "b", "len": "waist", "sleeve": "long", "neck": "high"}, {"g": "coat", "c": "a", "len": "waist", "open": true, "ease": 1.4}, {"g": "earrings", "c": "#ffffff", "r": 1.6}]}
+      ]
+    }
+  },
+  {
+    "id": "ethereal", "name": "Ethereal", "energy": "yin",
+    "essence": "Dreamy, serene, otherworldly.",
+    "summary": "There's something quiet and far-off about you, as if you have drifted in from somewhere gentler. Clothes look best when they float: light layers, soft muted colour and fabrics that move with you.",
+    "keywords": ["Dreamy", "Serene", "Graceful", "Delicate"],
+    "lines": ["Long, floaty, softly flowing lines", "Layers you can see through", "Bias cuts and draped necklines", "Long sleeves that move"],
+    "fabrics": ["Chiffon, georgette, organza, tulle", "Fine silk and very light knits", "Fabrics with a gentle shimmer"],
+    "details": ["Fine jewellery: thin chains, moonstone, pearls", "Long, loose hair", "Soft, luminous skin and pale tones"],
+    "harder": ["Heavy, chunky textures and hardware", "Strong, saturated contrast", "Stiff, boxy or very structured pieces"],
+    "blend": ["One floaty or sheer layer", "A paler, misty colour", "Finer, more delicate jewellery"],
+    "patterns": {
+      "scale": "small",
+      "summary": "Faint and delicate, as if seen through mist.",
+      "try": ["Faded watercolour florals", "Soft tonal and ombré prints", "Fine, scattered motifs with lots of space"],
+      "skip": ["Bold geometrics and big blocks of colour", "Heavy, busy all-over prints"]
+    },
+    "outfits": [
+      {"id": "floating-layers", "name": "Floating layers", "when": "Everyday",
+        "pieces": [
+          {"label": "Sheer or soft blouse", "types": ["blouse"]},
+          {"label": "Long flowing skirt", "types": ["skirt"]},
+          {"label": "Fine long cardigan", "types": ["cardigan"]},
+          {"label": "Delicate flats or sandals", "types": ["flats", "sandals"]}
+        ],
+        "tip": "Layer pieces of different lightness in the same soft colour family."},
+      {"id": "quiet-office", "name": "Quiet office", "when": "Work",
+        "pieces": [
+          {"label": "Fluid blouse", "types": ["blouse", "shirt"]},
+          {"label": "Wide, soft trousers", "types": ["trousers"]},
+          {"label": "Light, long coat", "types": ["coat", "trench-coat"]},
+          {"label": "Fine jewellery", "types": ["necklace", "earrings"]}
+        ],
+        "tip": "Pale, close colours from top to toe read polished and calm."},
+      {"id": "moonlit", "name": "Moonlit evening", "when": "Evening",
+        "pieces": [
+          {"label": "Long chiffon or slip dress", "types": ["dress"]},
+          {"label": "Sheer wrap or shrug", "types": ["shrug", "scarf", "cardigan"]},
+          {"label": "Delicate heels or sandals", "types": ["heels", "sandals"]},
+          {"label": "Long, fine earrings", "types": ["earrings"]}
+        ],
+        "tip": "A soft shimmer works better on you than sparkle."}
+    ],
+    "traits": {"length": 0.6, "breadth": -0.6, "sharp": -0.3, "soft": 0.4},
+    "figure": {
+      "hair": "long",
+      "colours": ["#c8c3d8", "#d9dde6", "#9aa6b8"],
+      "looks": [
+        {"outfit": "floating-layers", "alt": "pale lilac blouse, long misty skirt and a long open cardigan, flats",
+          "pieces": [{"g": "shoes", "c": "c", "kind": "flats"}, {"g": "skirt", "c": "b", "len": "maxi", "flare": 0.5}, {"g": "top", "c": "a", "len": "waist", "sleeve": "long", "neck": "scoop", "sleeveW": 1.6}, {"g": "coat", "c": "c", "len": "knee", "open": true, "ease": 2, "lapels": false, "sleeveW": 1.8}]},
+        {"outfit": "quiet-office", "alt": "soft grey blouse, wide pale trousers and a long light coat, a fine pendant",
+          "pieces": [{"g": "trousers", "c": "b", "cut": "wide"}, {"g": "shoes", "c": "c", "kind": "flats"}, {"g": "top", "c": "a", "len": "hip", "sleeve": "long", "neck": "v", "ease": 1.6}, {"g": "coat", "c": "c", "len": "ankle", "open": true, "ease": 2.2, "lapels": false}, {"g": "necklace", "c": "#d6d9df", "long": true}]},
+        {"outfit": "moonlit", "alt": "long lilac slip dress, long fine earrings and delicate heels",
+          "pieces": [{"g": "shoes", "c": "c", "kind": "heels"}, {"g": "dress", "c": "a", "len": "maxi", "flare": 0.4, "neck": "v", "sleeve": "none", "ease": 0.4}, {"g": "earrings", "c": "#d6d9df", "long": true, "len": 12}]}
+      ]
+    }
+  }
+]

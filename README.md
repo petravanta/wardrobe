@@ -96,8 +96,9 @@ Live at **https://petravanta.github.io/wardrobe/**, or locally at http://localho
 - **Colour season**: find your colour season (12-season system) with a short questionnaire, optionally helped by
   tapping skin, hair and eyes on a photo, or pick it yourself; then see its palette and which closet items are in it
   (see *Colour season* below). *Find my season again* and *Pick your season yourself* sit above the matching items.
-- **Kibbe**: a Kibbe-inspired style type from a short questionnaire about your lines, with pattern guidance and outfit
-  templates filled from your closet (see *Kibbe tab* below).
+- **Style**: a Kibbe-inspired style type from a short questionnaire about your lines, and an essence-inspired blend of
+  style essences from one about the impression you give, each with pattern guidance and outfit templates filled from your
+  closet (see *Style tab* below).
 - Light and dark themes, the hub's *All apps* menu, and install as an app (shortcuts *Add item* and *Log
   what I wore*).
 
@@ -379,9 +380,14 @@ harder to wear, and lists the closet items whose main colour is in the palette.
   to one than to a colour to avoid. Prints and items with no colour aren't counted.
 - The app says plainly that this is a guide, not a verdict.
 
-## Kibbe tab
+## Style tab
 
-The *Kibbe* tab suggests a Kibbe-inspired style type from the lines of your body and face (*Type*), then gives guidance
+The *Style* tab (called *Kibbe* before) has four pages: *Kibbe* and *Kibbe recipes* for a body-line style type, and
+*Essence* and *Essence recipes* for style essences (below). On a phone the four page names fit on one line.
+
+### Kibbe pages
+
+The *Kibbe* pages suggest a Kibbe-inspired style type from the lines of your body and face (*Type*), then gives guidance
 and outfit templates (*Recipes*). It is inspired by stylist David Kibbe's idea of balancing long and compact, sharp and soft
 lines; it is not affiliated with or endorsed by him, and all of its text (descriptions, questions, templates, pattern
 notes) is written for this app.
@@ -401,10 +407,32 @@ notes) is written for this app.
 - **Figures**: a flat figure for each type, drawn in the style of the make-up face and in your own skin and hair colours
   (Settings, *Make-up face*). Its proportions follow the type's lines and it is drawn three times, once in each of the type's outfit
   templates (just the first on a phone's gallery). The ten figures sit in five columns, each related pair stacked.
-- **Two pages**: *Type* holds the quiz, your type and the ten figures; *Recipes* shows the guidance and templates
+- **Two pages**: *Kibbe* holds the quiz, your type and the ten figures; *Kibbe recipes* shows the guidance and templates
   for your type, or for any type you tap in its own grid of figures to try. Trying a type there never changes your saved type.
-- **Override**: tap a figure on *Type* to make it your type (the page stays where it is). Only the type id is saved, as `settings.styleType`, so it syncs; answers never
+- **Override**: tap a figure on *Kibbe* to make it your type (the page stays where it is). Only the type id is saved, as `settings.styleType`, so it syncs; answers never
   are, and nothing leaves the device.
+
+### Essence pages
+
+The *Essence* pages suggest a blend of style essences from the impression you give (*Essence*), then give guidance and
+outfit templates (*Essence recipes*). The seven essences (Dramatic, Natural, Classic, Gamine, Romantic, Ingenue,
+Ethereal) are a widely shared framework, often credited to image consultant John Kitchener; it is an influence only, the
+pages are labelled essence-inspired, nothing here is affiliated with or endorsed by anyone, and all of the text
+(descriptions, questions, templates, pattern and blending notes) is written for this app.
+
+- **Questionnaire**: ten questions in `data/essence-quiz.json` (first impression, compliments, face, expression, your
+  part in a group, movement, the film role you'd be cast in, the outfit friends see as you, what feels like a costume,
+  hair). Each answer adds points to one or more essences (the costume question takes one away). The highest total is the
+  primary essence; the next becomes the secondary when it scores at least half as much, and a close third is mentioned
+  as a hint. Bars show all seven. *Use this blend* or *Use … alone*; four answers are enough for a suggestion.
+- **Seven essences** in `data/essences.json`, each with its energy (yang, balanced or yin), keywords, lines that work,
+  fabrics, details, what is harder to wear, pattern guidance, what it adds as someone's second essence (`blend`), three
+  outfit templates and a figure per template, drawn like the Kibbe figures in your own skin and hair colours.
+- **Your blend**: tap a figure on *Essence* to make it your main essence, and pick an optional second one from the chips
+  below. Only the two ids are saved, as `settings.essence` and `settings.essence2`, so they sync; answers never are.
+- **Essence recipes**: guidance for your main essence, or any you tap to try, with a *Blend with* row to try any second
+  essence (yours to start with): it shows what that essence brings and one of its patterns. Trying never saves anything.
+  The templates work like the Kibbe ones: pick one item per row, then *Start an outfit with these*.
 
 ## User data
 
@@ -478,6 +506,10 @@ What the app knows is data, in `data/`. Each file has a JSON Schema in `data/sch
 | Skincare ingredients | `data/skincare-ingredients.json` | `data/schema/skincare-ingredients.schema.json` | Key ingredients: names on a label, goals they help, morning or night, how often, and which they clash with |
 | Skin goals | `data/skin-goals.json` | `data/schema/skin-goals.schema.json` | What someone wants help with, and a tip for each |
 | Skin types | `data/skin-types.json` | `data/schema/skin-types.schema.json` | Skin types, how to tell, and a tip |
+| Style types | `data/style-types.json` | `data/schema/style-types.schema.json` | The ten Kibbe-inspired types on the *Style* tab: traits, guidance, patterns, outfit templates and figures |
+| Style questions | `data/style-quiz.json` | `data/schema/style-quiz.schema.json` | The *Kibbe* page's questions and how each answer scores the four axes |
+| Style essences | `data/essences.json` | `data/schema/essences.schema.json` | The seven essence-inspired essences: guidance, patterns, what each adds in a blend, outfit templates and figures |
+| Essence questions | `data/essence-quiz.json` | `data/schema/essence-quiz.schema.json` | The *Essence* page's questions and the points each answer gives each essence |
 | Finishes | `data/finishes.json` | `data/schema/finishes.schema.json` | Finishes a make-up shade can have (matte, satin, shimmer…) |
 
 Check the data locally with `node scripts/check-data.js`.
