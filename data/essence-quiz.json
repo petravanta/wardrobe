@@ -1,0 +1,125 @@
+[
+  {
+    "id": "first-impression", "question": "When people meet you for the first time, what do they tend to pick up on?",
+    "help": "It's about how you come across, not how you feel inside. A friend's answer helps.",
+    "options": [
+      {"id": "striking", "label": "That I'm striking, maybe a bit intimidating", "scores": {"dramatic": 2}},
+      {"id": "easygoing", "label": "That I'm easygoing and approachable", "scores": {"natural": 2}},
+      {"id": "composed", "label": "That I'm composed and capable", "scores": {"classic": 2}},
+      {"id": "lively", "label": "That I'm lively and up to something", "scores": {"gamine": 2}},
+      {"id": "warm", "label": "That I'm warm and magnetic", "scores": {"romantic": 2}},
+      {"id": "kind", "label": "That I'm kind and sweet", "scores": {"ingenue": 2}},
+      {"id": "calm", "label": "That I'm calm and a little far away", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "compliment", "question": "Which compliment do you hear most, or would ring most true?",
+    "options": [
+      {"id": "stunning", "label": "Stunning", "scores": {"dramatic": 2}},
+      {"id": "effortless", "label": "Effortless", "scores": {"natural": 2}},
+      {"id": "elegant", "label": "Elegant", "scores": {"classic": 2, "ethereal": 0.5}},
+      {"id": "cute", "label": "Cute or fun", "scores": {"gamine": 2, "ingenue": 0.5}},
+      {"id": "gorgeous", "label": "Gorgeous", "scores": {"romantic": 2}},
+      {"id": "adorable", "label": "Lovely or adorable", "scores": {"ingenue": 2, "gamine": 0.5}},
+      {"id": "graceful", "label": "Graceful or delicate", "scores": {"ethereal": 2, "classic": 0.5}}
+    ]
+  },
+  {
+    "id": "face", "question": "Overall, your face reads as…",
+    "help": "Look at a relaxed photo, not a posed one.",
+    "options": [
+      {"id": "angular", "label": "Angular and strong-boned", "scores": {"dramatic": 2}},
+      {"id": "open", "label": "Open, fresh-air, a little sporty", "scores": {"natural": 2}},
+      {"id": "even", "label": "Even and well proportioned", "scores": {"classic": 2}},
+      {"id": "animated", "label": "Small, animated features", "scores": {"gamine": 2, "ingenue": 0.5}},
+      {"id": "full", "label": "Soft and full: lips, cheeks or eyes", "scores": {"romantic": 2}},
+      {"id": "round", "label": "Round and wide-eyed", "scores": {"ingenue": 2, "romantic": 0.5}},
+      {"id": "fine", "label": "Fine-boned and delicate", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "gaze", "question": "What do people notice about your eyes or expression?",
+    "options": [
+      {"id": "intense", "label": "An intense, direct gaze", "scores": {"dramatic": 2}},
+      {"id": "friendly", "label": "A friendly, open look", "scores": {"natural": 2}},
+      {"id": "steady", "label": "A steady, clear look", "scores": {"classic": 2}},
+      {"id": "twinkle", "label": "A twinkle, as if I'm about to laugh", "scores": {"gamine": 2}},
+      {"id": "sultry", "label": "Something sultry or heavy-lidded", "scores": {"romantic": 2}},
+      {"id": "wide", "label": "Big, trusting eyes", "scores": {"ingenue": 2}},
+      {"id": "faraway", "label": "A soft, faraway look", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "group", "question": "In a group, you're usually the one who…",
+    "options": [
+      {"id": "stands-out", "label": "Stands out without trying", "scores": {"dramatic": 2}},
+      {"id": "at-ease", "label": "Puts everyone at ease", "scores": {"natural": 2}},
+      {"id": "organises", "label": "Keeps things on track", "scores": {"classic": 2}},
+      {"id": "gets-going", "label": "Gets things going", "scores": {"gamine": 2}},
+      {"id": "drawn-to", "label": "People gravitate towards", "scores": {"romantic": 2}},
+      {"id": "looked-after", "label": "Others want to look after", "scores": {"ingenue": 2}},
+      {"id": "observes", "label": "Quietly watches from the edge", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "movement", "question": "How do you tend to move?",
+    "options": [
+      {"id": "purpose", "label": "With purpose: long strides, then very still", "scores": {"dramatic": 2}},
+      {"id": "loose", "label": "Loosely and comfortably", "scores": {"natural": 2}},
+      {"id": "smooth", "label": "Smoothly, with good posture", "scores": {"classic": 2}},
+      {"id": "bouncy", "label": "Quickly, a bit bouncy", "scores": {"gamine": 2}},
+      {"id": "sway", "label": "Unhurried, with some sway", "scores": {"romantic": 2}},
+      {"id": "light", "label": "Lightly, a little shyly", "scores": {"ingenue": 2}},
+      {"id": "float", "label": "Gracefully, almost floating", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "role", "question": "If you were cast in a film, which part would you get?",
+    "options": [
+      {"id": "star", "label": "The queen, the villain or the star", "scores": {"dramatic": 2}},
+      {"id": "adventurer", "label": "The adventurer or the loyal friend", "scores": {"natural": 2}},
+      {"id": "leader", "label": "The leader or the diplomat", "scores": {"classic": 2}},
+      {"id": "trickster", "label": "The trickster or the rebel", "scores": {"gamine": 2}},
+      {"id": "love-interest", "label": "The love interest", "scores": {"romantic": 2}},
+      {"id": "newcomer", "label": "The newcomer everyone roots for", "scores": {"ingenue": 2}},
+      {"id": "mystic", "label": "The mystic or the muse", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "outfit", "question": "Which outfit would friends say looks most like you?",
+    "options": [
+      {"id": "sleek-black", "label": "All black, sleek and sharp", "scores": {"dramatic": 2}},
+      {"id": "jeans-knit", "label": "Jeans, a soft knit and boots", "scores": {"natural": 2}},
+      {"id": "tailored", "label": "A tailored jacket and neat trousers", "scores": {"classic": 2}},
+      {"id": "stripes", "label": "A striped top, cropped trousers and loafers", "scores": {"gamine": 2}},
+      {"id": "wrap", "label": "A wrap dress and heels", "scores": {"romantic": 2}},
+      {"id": "pastel", "label": "A pastel cardigan and a pretty skirt", "scores": {"ingenue": 2}},
+      {"id": "floaty", "label": "A long, floaty dress in a pale colour", "scores": {"ethereal": 2}}
+    ]
+  },
+  {
+    "id": "costume", "question": "And which feels most like a costume on you?",
+    "help": "This one counts against the essence you pick.",
+    "options": [
+      {"id": "severe", "label": "Something severe and sharp", "scores": {"dramatic": -1}},
+      {"id": "rugged", "label": "Something rugged and casual", "scores": {"natural": -1}},
+      {"id": "prim", "label": "Something prim and matching", "scores": {"classic": -1}},
+      {"id": "quirky", "label": "Something cute and quirky", "scores": {"gamine": -1}},
+      {"id": "lush", "label": "Something lush and alluring", "scores": {"romantic": -1}},
+      {"id": "dainty", "label": "Something sweet and dainty", "scores": {"ingenue": -1}},
+      {"id": "wispy", "label": "Something wispy and floaty", "scores": {"ethereal": -1}}
+    ]
+  },
+  {
+    "id": "hair", "question": "Which hair have people most often said suits you?",
+    "options": [
+      {"id": "sleek", "label": "Sleek, sharp or very short", "scores": {"dramatic": 2, "gamine": 0.5}},
+      {"id": "tousled", "label": "Tousled, worn as it is", "scores": {"natural": 2}},
+      {"id": "neat", "label": "Neat and polished", "scores": {"classic": 2}},
+      {"id": "choppy", "label": "Short and choppy, or a strong fringe", "scores": {"gamine": 2}},
+      {"id": "waves", "label": "Big, soft waves", "scores": {"romantic": 2}},
+      {"id": "curls", "label": "Soft curls, or tied back with a ribbon", "scores": {"ingenue": 2}},
+      {"id": "long-fine", "label": "Long, fine and loose", "scores": {"ethereal": 2}}
+    ]
+  }
+]

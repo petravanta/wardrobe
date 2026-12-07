@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const DATA = path.join(__dirname, '..', 'data');
-const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application', 'skincare-steps', 'skincare-ingredients', 'skin-goals', 'skin-types', 'style-types', 'style-quiz'];
+const SETS = ['types', 'colours', 'materials', 'seasons', 'occasions', 'care', 'size-systems', 'gender-tags', 'colour-seasons', 'colour-quiz', 'cosmetic-types', 'finishes', 'face-zones', 'vibes', 'face-shapes', 'application', 'skincare-steps', 'skincare-ingredients', 'skin-goals', 'skin-types', 'style-types', 'style-quiz', 'essences', 'essence-quiz'];
 const errors = [];
 const load = set => {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, `${set}.json`), 'utf8')); }
@@ -106,6 +106,19 @@ data['style-types'].forEach(st => {
 data['style-quiz'].forEach(q => {
   const ids = q.options.map(o => o.id);
   if (new Set(ids).size !== ids.length) errors.push(`style-quiz.json: "${q.id}" has an option id used twice`);
+});
+// Style essences: the same outfit and figure rules as the style types, and quiz scores name real essences
+const essIds = new Set(data.essences.map(x => x.id));
+data.essences.forEach(st => {
+  const ids = st.outfits.map(o => o.id);
+  if (new Set(ids).size !== ids.length) errors.push(`essences.json: "${st.id}" has an outfit id used twice`);
+  if (st.figure.looks.map(l => l.outfit).join() !== ids.join()) errors.push(`essences.json: "${st.id}" figure looks must draw its outfits in order (${ids.join(', ')})`);
+  st.outfits.forEach(o => o.pieces.forEach(p => p.types.filter(t => !types.has(t)).forEach(t => errors.push(`essences.json: "${st.id}" outfit "${o.id}" names type "${t}", which types.json doesn't have`))));
+});
+data['essence-quiz'].forEach(q => {
+  const ids = q.options.map(o => o.id);
+  if (new Set(ids).size !== ids.length) errors.push(`essence-quiz.json: "${q.id}" has an option id used twice`);
+  q.options.forEach(o => Object.keys(o.scores).filter(k => !essIds.has(k)).forEach(k => errors.push(`essence-quiz.json: "${q.id}/${o.id}" scores "${k}", which essences.json doesn't have`)));
 });
 
 if (errors.length) { console.error(errors.map(e => '✗ ' + e).join('\n')); process.exit(1); }

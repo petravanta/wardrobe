@@ -17,7 +17,7 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   changing data. Item records refer to entries by id; ids are never renamed or reused.
 - **User data**: `localStorage` key `wardrobe.data`; Drive file `petravanta/Wardrobe/Wardrobe data.json` (app id `wardrobe`, key prefix
   `wardrobe.drive`). Lists: `items`, `outfits`, `wears`, `words`, `cosmetics`, `looks`, `skincare`, `routines`; settings include `showSpicy`, `filters`, `sort`, `sortReverse`,
-  `groupBy`, `cos` (the Make-up tab's view and filters), `thumbSize` (`s`, `m`, `l`), `brushes` (default brush per How to apply step), `brushKinds` (default brush per brush type id), `autoCutout` (unset means on), `colourSeason`, `styleType`, `photosAlbum` and `photosAccount`. Merge rules are
+  `groupBy`, `cos` (the Make-up tab's view and filters), `thumbSize` (`s`, `m`, `l`), `brushes` (default brush per How to apply step), `brushKinds` (default brush per brush type id), `autoCutout` (unset means on), `colourSeason`, `styleType`, `essence`, `essence2`, `photosAlbum` and `photosAccount`. Merge rules are
   `mergeDocs()`.
 - **Photos**: bytes live in IndexedDB database `wardrobe` (`photos` full size, `thumbs` 400 px), keyed by the photo
   id stored on the item. Every way of adding a photo goes through `Photos.add()` / `takePhotos()`.
@@ -77,9 +77,10 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   `data/colour-quiz.json`. Only `settings.colourSeason` (a season id) is saved. A photo used for sampling lives only on
   the sampler's canvas: never pass it to `Photos.add()`, IndexedDB, Drive or Google Photos, and never save answers or
   samples. On the Colour tab a drop goes to the sampler (capture-phase listener), never into the closet. `csDerive()` reads the samples (white-corrected colours and the answers they suggest) without applying anything; `csPhotoRank()` / `csLive()` show likely seasons as you tap; only *Suggest answers*, *Use this* and *Use these colours for my make-up face* (`settings.avatar`) act, each on an explicit tap.
-- **Kibbe tab** (Kibbe-inspired style type): `renderStyle()` and the `st…` functions in `js/style.js`, data in `data/style-types.json`
-  and `data/style-quiz.json`. Only `settings.styleType` (a type id) is saved; answers live in `ST` while the page is open. Two sub-tabs (`ST.view`,
-  remembered per device in `localStorage` `wardrobe.kibbeView`): *Type* (`stTypeView()`: quiz, saved type) and *Recipes*
+- **Style tab** (`data-tab="kibbe"`, labelled *Style*): four pages in `ST_VIEWS` (`ST.view`, remembered in `localStorage` `wardrobe.kibbeView`): `type` and `recipes` (Kibbe, below), `essence` and `erecipes` (essences, after it). `renderStyle()` draws the sub-tabs and the page.
+- **Kibbe pages** (Kibbe-inspired style type): `renderStyle()` and the `st…` functions in `js/style.js`, data in `data/style-types.json`
+  and `data/style-quiz.json`. Only `settings.styleType` (a type id) is saved; answers live in `ST` while the page is open. Two of the Style tab's pages (`ST.view`
+  `type` and `recipes`): *Kibbe* (`stTypeView()`: quiz, saved type) and *Kibbe recipes*
   (`stRecipesView()`: guidance for `ST.browse`, any type picked to try, never saved; it starts as the saved type).
   Both pick from the figure grid `stGrid(mode, sel)`: on Type `data-st-pick` saves the type (`stUse(id, true)`, keeps view and scroll),
   on Recipes `data-st-show` sets `ST.browse`. Row picks use `data-st-pick` with slashes, so the handler tells them apart.
@@ -89,6 +90,13 @@ Follow the shared standards in [petravanta/general STANDARDS.md](https://github.
   `outfitForm()`, it saves nothing. **Figures**: `stFigure()` in `js/style-art.js` draws each type's flat look (body from `traits`, three looks side by side (`figure.looks`, one per outfit template in the same order, which `check-data.js` checks; `stDraw()` draws one, the phone gallery only the first) whose `pieces` go through the garment vocabulary `ST_G`; shoes are drawn for the right foot and mirrored, skin and hair from `avatarColours()`); a new garment needs an `ST_G` entry and the schema's enum. **Copyright**: every description, question, template and pattern note is original
   to this app. Never copy text or diagrams from any book or site about the system, never call it official or imply
   endorsement; the type names are fine. Keep it labelled Kibbe-inspired.
+- **Essence pages** (essence-inspired style essences): `esView()` / `esRecipesView()` and the `es…` functions in `js/essence.js`, data in
+  `data/essences.json` and `data/essence-quiz.json`. Only `settings.essence` and `settings.essence2` (ids; the second is `''` or differs from the first) are saved,
+  by `esUse()`; answers live in `ES` while the page is open. Each answer's `scores` add points per essence; `esBlend()` takes the top as primary and the
+  second when it has at least half as much (and ≥ 1.5). Essence recipes shows `ES.browse` blended with `ES.blend` (`null` = your own second when browsing your
+  primary), never saved. Figures reuse `stFigure()` (essence `traits` only shape the drawing), and templates reuse `stOutfits(t, 'e:')`: picks, `data-st-pick`
+  and `data-st-outfit` keys carry `e:` in front of the essence id and `stOwner()` resolves them. Same copyright rule as Kibbe: all text original, labelled
+  essence-inspired, John Kitchener mentioned only as an often-credited influence, never as an endorsement.
 - **Make-up**: `js/cosmetics.js` (README, *Make-up*): `renderCosmetics()`, `cosForm()` (the open product is `cosEditing`,
   never `editing`), and the sampler `cosSampler()` (`cosSamp` while open; its × and Esc go back to the product). Its
   photos go through `Photos.add()` in `cosTake()`, and `GPhotos` finds them through `photoOwners()`: anything new that

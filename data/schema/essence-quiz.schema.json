@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://petravanta.github.io/wardrobe/data/schema/essence-quiz.schema.json",
+  "title": "Style essence questionnaire",
+  "description": "Questions on the Style tab's Essence page. Each answer adds points to one or more essences (data/essences.json); the highest total is the primary essence and a close second becomes the secondary. Answers are kept only while the tab is open.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "question",
+      "options"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "description": "Stable id: lowercase letters, digits and hyphens."
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The question as shown."
+      },
+      "help": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional hint on how to answer it."
+      },
+      "options": {
+        "type": "array",
+        "minItems": 2,
+        "description": "Answers, in display order.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "scores"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "Stable id, unique within the question."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Answer as shown."
+            },
+            "scores": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "description": "Points this answer adds to each essence (negative takes away).",
+              "properties": {
+                "dramatic": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "natural": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "classic": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "gamine": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "romantic": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "ingenue": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "ethereal": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
