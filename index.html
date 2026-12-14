@@ -7,7 +7,7 @@
 <meta name="description" content="Your clothes, outfits and what you wore, kept in an open file in your own Google Drive.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16131b" media="(prefers-color-scheme: dark)">
-<script>try{var t=localStorage.getItem('petravanta.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('petravanta.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(t==='dark'&&localStorage.getItem('petravanta.look')==='hacker')document.documentElement.dataset.look='hacker'}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
